@@ -1,75 +1,78 @@
-# Malar's Makeover Studio — Complete Brand & Motion Suite
-
-An interactive, self-contained HTML5 brand identity studio and motion graphics generator designed for **Malar's Makeover Studio**.
-
-> **Live Demo:** [https://vaishnavkuttan.github.io/malars-makeover-brand-suite/](https://vaishnavkuttan.github.io/malars-makeover-brand-suite/)  
-> *(Enable GitHub Pages on the `main` branch to activate this link.)*
-
----
-
-## Brand Identity Overview
-
-* **Brand Name:** Malar's Makeover Studio (*"Malar"* translates to *flower* in Tamil)
-* **Tagline:** `MAKEOVER • STUDIO`
-* **Emblem Anatomy:**
-  * **Architectural "M" Monogram:** Symmetrical geometric peak representing structure, artistry, and precision.
-  * **5-Petal Blooming Lotus:** Anchors the base of the monogram, celebrating timeless South Indian beauty and grace.
-  * **Imperial Gold Tilak Jewel:** Positioned above the central vertex as a mark of auspiciousness and refinement.
+<div align="center">
+  <img src="assets/Malars_Logo_Asset_Pack/01_Primary_Logo/01_RGB_Digital/03_JPG/malars-primary-logo-dark-rgb-original-on-maroon-maroon-bg.jpg" alt="Malar's Makeover Studio — Primary Logo" width="380" />
+  <h1>Malar's Makeover Studio — Brand Identity Suite</h1>
+  <p>Official logo suite, 16-page brand guidelines PDF, web favicons, and interactive brand studio for <strong>Malar's Makeover Studio</strong>.</p>
+</div>
 
 ---
 
-## Key Features
+## Repository Structure
 
-### 1. Interactive Visual Studio
-* **Live High-DPI Stage:** Tap anywhere on the stage to replay animations in real time.
-* **4 Official Color Themes:**
-  * **Royal Maroon** (`#4A0E17` background with Pearl Ivory & Imperial Gold)
-  * **Bridal Ivory** (`#FAF6F0` background with Royal Maroon & Imperial Gold)
-  * **Velvet Noir** (`#141011` background with Pearl Ivory & Imperial Gold)
-  * **Transparent** (Checkerboard preview with Royal Maroon & Imperial Gold for clean overlays)
-* **3 Signature Lockups:**
-  * **Vertical Stack** (Primary emblem + stacked typography)
-  * **Horizontal Banner** (Optically centered emblem, vertical gold rule, and wordmark)
-  * **Icon Mark Only** (Standalone M-Lotus & Tilak emblem)
-
-### 2. Six Motion Choreography Presets
-1. **Organic Lotus Bounce:** Spring-arc petal burst with golden ripple ring, tilak drop, geometric **M** draw, and staggered wordmark reveal.
-2. **Sketch-to-Grid Prism:** Hand-sketched ivory paper outline $\rightarrow$ dark architectural blueprint grid with golden ratio circles $\rightarrow$ extruded 3D metallic gold bevel $\rightarrow$ signature flourish.
-3. **Precision Guide & Brand Showcase:** Sweeping diagonal and radial construction beams $\rightarrow$ rapid brand-world cuts (velvet foil box, silk ivory card, gold medallion) $\rightarrow$ crisp primary lockup.
-4. **Luxury Reveal:** Classic sequential stroke and wordmark entrance.
-5. **Royal Shimmer:** Soft radial gold aura pulse across the emblem.
-6. **Soft Bloom:** Gentle scale and opacity blossom.
-
-### 3. One-Click Asset & HD Reel Exporter
-* **Vector & Raster Exports:** Download theme-synced **SVG**, high-resolution **PNG**, and **1:1 Social DP** files.
-* **Built-in HD Video Recorder (`MediaRecorder`):** Export ready-to-post motion reels in **9:16** (Instagram Reels / Stories), **1:1** (Square Feed), or **16:9** (YouTube / Widescreen) across **3.0s**, **4.5s**, or **6.5s** durations.
-
-### 4. Full Brand Kit Manual
-* **Golden Ratio Construction Blueprint:** `1.618:1` guide rings, `1X` clear-space boundaries, and minimum sizing specs.
-* **Social Avatar & Frame Specimens:** Ready-to-download `1080×1080` Square Post Frames and `1000×1000` Circular Social DPs.
-* **Official Color System & Usage Ratio:** Click-to-copy HEX/RGB swatches with the **55% / 30% / 15%** visual color proportion bar.
-* **Typography Hierarchy:** Specimens for **Cinzel**, **Montserrat**, and **Cormorant Garamond**.
-* **Brand Applications & Usage Rules:** Miniature mockups and clear Do's & Don'ts.
+```text
+malars-makeover-brand-suite/
+├── README.md
+├── .gitignore
+├── .gitattributes
+├── assets/
+│   ├── Malars_Logo_Asset_Pack/              # Complete production asset kit (145 files)
+│   │   ├── Malars_Logo_Guide.pdf            # 16-page official guidelines PDF
+│   │   ├── 01_Primary_Logo/                 # Ribbon 'M'-Butterfly crest + MALAR'S MAKEOVER • STUDIO
+│   │   │   ├── 01_RGB_Digital/              # SVG (5), PNG Transparent (512–4096), JPG (14), WEBP (512–4096)
+│   │   │   └── 02_CMYK_Print/               # DeviceCMYK EPS & press-ready vector PDF
+│   │   ├── 02_Logo_Mark/                    # Standalone butterfly crest
+│   │   │   ├── 01_RGB_Digital/              # SVG, PNG Transparent, JPG (14), WEBP
+│   │   │   └── 02_CMYK_Print/               # DeviceCMYK EPS & press-ready vector PDF
+│   │   └── 03_Favicon_and_App_Icons/        # favicon.ico, favicon-96.png, favicon.svg, apple-touch-icon.png, icon-1024.png, setup.html
+│   └── Malars_Logo_Asset_Pack.zip           # Compressed archive of Malars_Logo_Asset_Pack/ (25.3 MB)
+├── docs/
+│   └── Malars_Logo_Guide.pdf                # Quick-access master brand guidelines PDF
+└── web/
+    ├── brand-identity-studio.html           # Standalone offline interactive brand studio
+    └── brand-studio/                        # React + TypeScript + Vite brand showcase app (with pre-built dist/)
+```
 
 ---
 
-## Official Color Palette
+## Official Brand System
 
-| Role | Color Name | HEX | RGB |
-| :--- | :--- | :--- | :--- |
-| **Primary Dark** | Royal Maroon | `#4A0E17` | `rgb(74, 14, 23)` |
-| **Signature Accent** | Imperial Gold | `#D4AF37` | `rgb(212, 175, 55)` |
-| **Primary Light** | Bridal Ivory | `#FAF6F0` | `rgb(250, 246, 240)` |
-| **Deep Neutral** | Velvet Noir | `#141011` | `rgb(20, 16, 17)` |
+| Token | Role | HEX | RGB | CMYK |
+| :--- | :--- | :---: | :---: | :---: |
+| **Bridal Ivory** | Canvas & Dark-Mode Emblem | `#FAF6F0` | `250, 246, 240` | `0, 2, 4, 2` |
+| **Imperial Gold** | Highlight Foil & Accents | `#D4AF37` | `212, 175, 55` | `0, 17, 74, 17` |
+| **Royal Maroon** | Primary Ground & Ink | `#4A0E17` | `74, 14, 23` | `0, 81, 69, 71` |
+| **Deep Antique Gold** | Light-Ground Foil | `#8A6A12` | `138, 106, 18` | `0, 23, 87, 46` |
+
+- **Primary Typography:** `Cinzel` (`MALAR'S`) paired with `Montserrat` (`MAKEOVER • STUDIO`)
+- **Clear Space Rule:** `0.1X` minimum exclusion margin on all sides (`120px` min digital / `30mm` min print)
 
 ---
 
-## Quick Start & Hosting
+## Usage & Quick Start
 
-No build tools, npm packages, or external frameworks are required—everything runs natively inside a single self-contained HTML file (`index.html` / `malars-makeover-complete-suite.html`).
+- **Brand Guidelines & Print Mockups:** Open [`docs/Malars_Logo_Guide.pdf`](docs/Malars_Logo_Guide.pdf)
+- **Instant Offline Showcase:** Double-click [`web/brand-identity-studio.html`](web/brand-identity-studio.html) in any browser
+- **Interactive React Studio (Local Dev):**
+  ```bash
+  cd web/brand-studio
+  npm install
+  npm run dev
+  ```
+- **Production Build:** Pre-built static bundle lives in [`web/brand-studio/dist/`](web/brand-studio/dist/) (`base: './'`). Rebuild anytime with:
+  ```bash
+  cd web/brand-studio
+  npm run build
+  ```
 
-1. **Run Locally:** Download `index.html` and open it directly in Chrome, Safari, Edge, or Firefox.
-2. **Host on GitHub Pages:**
-   * Go to **Settings** $\rightarrow$ **Pages** in this repository.
-   * Under **Build and deployment**, select **Deploy from a branch**.
-   * Choose the **`main`** branch and **`/ (root)`** folder, then click **Save**.
+---
+
+## Pushing to GitHub
+
+> Note: Every file in this repository is under GitHub's `100 MB` per-file limit (the largest files are the 10 uncompressed CMYK `.eps` files at `26–40 MB` each, totaling `~350 MB` unpacked).
+
+```bash
+git init -b main
+git add .
+git commit -m "chore: organize Malar's Makeover Studio brand identity suite"
+git remote add origin https://github.com/Vaishnavkuttan/malars-makeover-brand-suite.git
+git push -u origin main
+```

@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+**/node_modules/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local environment overrides
+.env
+.env.local
+.env.*.local
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*.swo
+.vscode/
+.idea/

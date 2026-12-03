@@ -1041,9 +1041,10 @@
 
           <div class="dock-cluster">
             <span class="dock-tag">M Style</span>
-            <button class="dock-pill active" data-mstyle="editorial" title="Haute-Couture Editorial Serif M">Editorial Serif</button>
+            <button class="dock-pill" data-mstyle="editorial" title="Haute-Couture Editorial Serif M">Editorial Serif</button>
             <button class="dock-pill" data-mstyle="lotus" title="Organic Curved Lotus-Arch M">Lotus Arch</button>
             <button class="dock-pill" data-mstyle="architectural" title="Original Sharp Architectural M">Architectural</button>
+            <button class="dock-pill active" data-mstyle="crest" title="Organic 'M'-Wing Butterfly + Brush Crest">Butterfly Crest</button>
           </div>
 
           <div class="dock-cluster">
@@ -1550,11 +1551,11 @@
 
       const state = {
         theme: 'maroon',        // 'maroon' | 'ivory' | 'noir' | 'transparent'
-        mStyle: 'editorial',    // 'editorial' | 'lotus' | 'architectural'
+        mStyle: 'crest',        // 'editorial' | 'lotus' | 'architectural' | 'crest'
         lockup: 'vertical',     // 'vertical' | 'horizontal' | 'icon'
-        motion: 'organic',      // 'organic' | 'sketch' | 'precision' | 'luxury' | 'shimmer' | 'bloom' | 'cascade' | 'construct' | 'grand'
+        motion: 'grand',        // 'organic' | 'sketch' | 'precision' | 'luxury' | 'shimmer' | 'bloom' | 'cascade' | 'construct' | 'grand'
         animStart: performance.now(),
-        animDuration: 2600,
+        animDuration: 3400,
         reelAspect: '9:16',
         reelDuration: 4.5,
         isRecording: false
@@ -1633,13 +1634,26 @@
         }
       };
 
+      function hexToRgba(hex, alpha) {
+        if (!hex || hex === 'transparent') return 'transparent';
+        if (hex.startsWith('rgba') || hex.startsWith('rgb')) return hex;
+        let c = hex.replace('#', '');
+        if (c.length === 3) c = c.split('').map(x => x + x).join('');
+        const num = parseInt(c, 16);
+        if (isNaN(num)) return hex;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
       const STORAGE_KEY = 'malars_brand_studio_prefs_v1';
 
       function loadPrefs() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
           if (saved.theme && THEMES[saved.theme]) state.theme = saved.theme;
-          if (['editorial', 'lotus', 'architectural'].includes(saved.mStyle)) state.mStyle = saved.mStyle;
+          if (['crest', 'editorial', 'lotus', 'architectural'].includes(saved.mStyle)) state.mStyle = saved.mStyle;
           if (['vertical', 'horizontal', 'icon'].includes(saved.lockup)) state.lockup = saved.lockup;
           if (saved.motion && MOTION_LABELS[saved.motion]) state.motion = saved.motion;
           if (['9:16', '1:1', '16:9'].includes(saved.reelAspect)) state.reelAspect = saved.reelAspect;
@@ -1885,6 +1899,203 @@
         return head;
       }
 
+      function drawButterflyBrushCrest(ctx, opts) {
+        const {
+          palette,
+          brushProg = 1,
+          upperWingProg = 1,
+          lowerWingProg = 1,
+          haloProg = 1,
+          tilakProg = 1,
+          wingSpread = 0,
+          tilakDropY = 0,
+          rippleProg = 0,
+          sketchMode = false,
+          shimmerSweep = -1
+        } = opts;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (sketchMode) ctx.setLineDash([4, 2]);
+
+        // Tilak ripple
+        if (rippleProg > 0.01 && rippleProg < 0.99) {
+          ctx.save();
+          ctx.strokeStyle = palette.gold;
+          ctx.globalAlpha = (1 - rippleProg) * 0.72;
+          ctx.lineWidth = 1.6 * (1 - rippleProg * 0.45);
+          ctx.beginPath();
+          ctx.arc(200, 87, 6 + rippleProg * 42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 1. Pedestal Bead (center bottom gold dot below needle V tip)
+        if (haloProg > 0.01 && !sketchMode) {
+          const hp = clamp01(haloProg);
+          ctx.save();
+          ctx.globalAlpha *= hp;
+          ctx.fillStyle = palette.gold;
+          ctx.beginPath();
+          ctx.arc(200, 208, 2.8 * hp, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Upper Ivory Haute-Couture Ribbon 'M'-Wings + Gold Inner Filigree
+        if (upperWingProg > 0.01) {
+          const s = clamp01(upperWingProg);
+          const ang = wingSpread * 0.28;
+
+          const drawUpperRibbon = (sign) => {
+            ctx.save();
+            ctx.translate(200, 152);
+            ctx.rotate(sign * ang);
+            ctx.scale(0.76 + 0.24 * s, s);
+            ctx.translate(-200, -152);
+            ctx.beginPath();
+            if (sign < 0) {
+              ctx.moveTo(200, 165);
+              ctx.bezierCurveTo(185, 130, 158, 106, 120, 100);
+              ctx.bezierCurveTo(118, 122, 130, 144, 158, 148);
+              ctx.bezierCurveTo(134, 140, 125, 125, 127, 109);
+              ctx.bezierCurveTo(158, 114, 182, 136, 197, 176);
+              ctx.lineTo(200, 198);
+            } else {
+              ctx.moveTo(200, 165);
+              ctx.bezierCurveTo(215, 130, 242, 106, 280, 100);
+              ctx.bezierCurveTo(282, 122, 270, 144, 242, 148);
+              ctx.bezierCurveTo(266, 140, 275, 125, 273, 109);
+              ctx.bezierCurveTo(242, 114, 218, 136, 203, 176);
+              ctx.lineTo(200, 198);
+            }
+            ctx.closePath();
+            if (sketchMode) {
+              ctx.strokeStyle = palette.ink;
+              ctx.lineWidth = 2.0;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = palette.ink;
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+          drawUpperRibbon(-1);
+          drawUpperRibbon(1);
+        }
+
+        // 3. Slender Imperial Gold Inner 'M' S-Veins & Slim Teardrop Hindwings (R1-B)
+        if (lowerWingProg > 0.01) {
+          const s = clamp01(lowerWingProg);
+          const ang = wingSpread * 0.22;
+
+          const drawLowerRibbon = (sign) => {
+            ctx.save();
+            ctx.translate(200, 164);
+            ctx.rotate(-sign * ang);
+            ctx.scale(0.80 + 0.20 * s, s);
+            ctx.translate(-200, -164);
+            ctx.beginPath();
+            if (sign < 0) {
+              ctx.moveTo(136, 119);
+              ctx.bezierCurveTo(168, 129, 183, 151, 179, 175);
+              ctx.bezierCurveTo(175, 191, 165, 199, 150, 202);
+              ctx.bezierCurveTo(142, 183, 146, 163, 162, 153);
+              ctx.bezierCurveTo(151, 163, 148, 179, 154, 193);
+              ctx.bezierCurveTo(167, 190, 173, 181, 174, 169);
+              ctx.bezierCurveTo(175, 150, 161, 132, 136, 119);
+            } else {
+              ctx.moveTo(264, 119);
+              ctx.bezierCurveTo(232, 129, 217, 151, 221, 175);
+              ctx.bezierCurveTo(225, 191, 235, 199, 250, 202);
+              ctx.bezierCurveTo(258, 183, 254, 163, 238, 153);
+              ctx.bezierCurveTo(249, 163, 252, 179, 246, 193);
+              ctx.bezierCurveTo(233, 190, 227, 181, 226, 169);
+              ctx.bezierCurveTo(225, 150, 239, 132, 264, 119);
+            }
+            ctx.closePath();
+            if (sketchMode) {
+              ctx.strokeStyle = palette.gold;
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = palette.gold;
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+          drawLowerRibbon(-1);
+          drawLowerRibbon(1);
+        }
+
+        // 4 & 5. Fine Haute-Couture Whisper Taper Antennae (2B — Imperial Gold #D4AF37)
+        const antProg = Math.max(tilakProg, brushProg * 0.01);
+        if (antProg > 0.01) {
+          const s = clamp01(tilakProg);
+          const drawAntenna = (sign) => {
+            ctx.save();
+            ctx.translate(200, 133 + tilakDropY);
+            ctx.scale(s, s);
+            ctx.translate(-200, -133);
+            ctx.beginPath();
+            if (sign < 0) {
+              ctx.moveTo(197, 133);
+              ctx.bezierCurveTo(195, 113, 189, 96, 178, 83);
+              ctx.bezierCurveTo(176, 80, 172, 81, 173, 84);
+              ctx.bezierCurveTo(178, 94, 190, 110, 197, 133);
+            } else {
+              ctx.moveTo(203, 133);
+              ctx.bezierCurveTo(205, 113, 211, 96, 222, 83);
+              ctx.bezierCurveTo(224, 80, 228, 81, 227, 84);
+              ctx.bezierCurveTo(222, 94, 210, 110, 203, 133);
+            }
+            ctx.closePath();
+            if (sketchMode) {
+              ctx.strokeStyle = palette.gold;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = palette.gold;
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+          drawAntenna(-1);
+          drawAntenna(1);
+        }
+
+        // 6. Specular Shimmer Sweep
+        if (shimmerSweep >= -0.4 && shimmerSweep <= 1.4) {
+          ctx.save();
+          const sx = 110 + shimmerSweep * 180;
+          const gc = palette.isLight ? '236, 205, 110' : '255, 246, 214';
+          const grad = ctx.createLinearGradient(sx - 24, 100, sx + 24, 198);
+          grad.addColorStop(0, `rgba(${gc}, 0)`);
+          grad.addColorStop(0.5, `rgba(${gc}, 0.88)`);
+          grad.addColorStop(1, `rgba(${gc}, 0)`);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(200, 165);
+          ctx.bezierCurveTo(185, 130, 158, 106, 120, 100);
+          ctx.bezierCurveTo(118, 122, 130, 144, 158, 148);
+          ctx.bezierCurveTo(134, 140, 125, 125, 127, 109);
+          ctx.bezierCurveTo(158, 114, 182, 136, 197, 176);
+          ctx.lineTo(200, 198);
+          ctx.lineTo(203, 176);
+          ctx.bezierCurveTo(218, 136, 242, 114, 273, 109);
+          ctx.bezierCurveTo(275, 125, 266, 140, 242, 148);
+          ctx.bezierCurveTo(270, 144, 282, 122, 280, 100);
+          ctx.bezierCurveTo(242, 106, 215, 130, 200, 165);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
       function drawEmblemGeometry(ctx, opts) {
         const {
           palette,
@@ -1899,6 +2110,22 @@
           bevelFlash = 0,
           shimmerSweep = -1
         } = opts;
+
+        if (state.mStyle === 'crest') {
+          return drawButterflyBrushCrest(ctx, {
+            palette,
+            brushProg: mProg,
+            upperWingProg: outerLotusProg,
+            lowerWingProg: innerLotusProg,
+            haloProg: Math.max(outerLotusProg, innerLotusProg),
+            tilakProg,
+            wingSpread: petalSpread,
+            tilakDropY,
+            rippleProg,
+            sketchMode,
+            shimmerSweep
+          });
+        }
 
         ctx.save();
         ctx.lineCap = 'round';
@@ -1928,16 +2155,18 @@
           ctx.restore();
         }
 
-        // 1. OUTER 2 CRADLING LOTUS PETALS
+        // 1. OUTER 2 CRADLING LOTUS PETALS (OPTION 3: MERGED NON-CROSSING GEOMETRY + SOFT TRANSLUCENT INK FILL)
         if (outerLotusProg > 0.01) {
           ctx.save();
           ctx.strokeStyle = palette.ink;
-          ctx.lineWidth = sketchMode ? 2.4 : 4.5;
+          ctx.lineWidth = sketchMode ? 2.4 : 4.0;
           if (sketchMode) ctx.setLineDash([4, 2]);
 
           const s = clamp01(outerLotusProg);
           const spreadAngle = petalSpread * 0.38;
+          const outerFill = hexToRgba(palette.ink, sketchMode ? 0 : (palette.isLight ? 0.08 : 0.12));
 
+          // Left outer petal
           ctx.save();
           ctx.translate(200, 198);
           ctx.rotate(-spreadAngle);
@@ -1945,11 +2174,18 @@
           ctx.translate(-200, -198);
           ctx.beginPath();
           ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(152, 197, 124, 172);
-          ctx.quadraticCurveTo(164, 168, 200, 198);
+          ctx.quadraticCurveTo(152, 198, 124, 172);
+          ctx.quadraticCurveTo(146, 166, 162, 176);
+          ctx.quadraticCurveTo(170, 192, 200, 198);
+          ctx.closePath();
+          if (outerFill && !sketchMode) {
+            ctx.fillStyle = outerFill;
+            ctx.fill();
+          }
           ctx.stroke();
           ctx.restore();
 
+          // Right outer petal
           ctx.save();
           ctx.translate(200, 198);
           ctx.rotate(spreadAngle);
@@ -1957,8 +2193,14 @@
           ctx.translate(-200, -198);
           ctx.beginPath();
           ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(248, 197, 276, 172);
-          ctx.quadraticCurveTo(236, 168, 200, 198);
+          ctx.quadraticCurveTo(248, 198, 276, 172);
+          ctx.quadraticCurveTo(254, 166, 238, 176);
+          ctx.quadraticCurveTo(230, 192, 200, 198);
+          ctx.closePath();
+          if (outerFill && !sketchMode) {
+            ctx.fillStyle = outerFill;
+            ctx.fill();
+          }
           ctx.stroke();
           ctx.restore();
 
@@ -1970,50 +2212,79 @@
           drawStyledM(ctx, palette, mProg, sketchMode ? 2.4 : 4.5, sketchMode, state.mStyle);
         }
 
-        // 3. INNER 3 UPRIGHT IMPERIAL GOLD LOTUS PETALS
+        // 3. INNER 3 UPRIGHT IMPERIAL GOLD LOTUS PETALS (OPTION 3: LAYERED TRANSLUCENT FILLS)
         if (innerLotusProg > 0.01) {
           ctx.save();
           ctx.strokeStyle = palette.gold;
-          ctx.lineWidth = sketchMode ? 2.2 : 4.2;
+          ctx.lineWidth = sketchMode ? 2.2 : 3.8;
           if (sketchMode) ctx.setLineDash([4, 2]);
 
           const s = clamp01(innerLotusProg);
           const innerSpread = petalSpread * 0.28;
+          const goldFillSide = hexToRgba(palette.gold, sketchMode ? 0 : 0.18);
+          const goldFillCenter = hexToRgba(palette.gold, sketchMode ? 0 : 0.25);
 
+          // Center upright petal
           ctx.save();
-          ctx.translate(200, 198);
+          ctx.translate(200, 196);
           ctx.scale(0.82 + 0.18 * s, s);
-          ctx.translate(-200, -198);
+          ctx.translate(-200, -196);
           ctx.beginPath();
-          ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(187, 175, 200, 156);
-          ctx.quadraticCurveTo(213, 175, 200, 198);
+          ctx.moveTo(200, 196);
+          ctx.quadraticCurveTo(188, 174, 200, 154);
+          ctx.quadraticCurveTo(212, 174, 200, 196);
+          ctx.closePath();
+          if (goldFillCenter && !sketchMode) {
+            ctx.fillStyle = goldFillCenter;
+            ctx.fill();
+          }
+          ctx.lineWidth = sketchMode ? 2.2 : 4.0;
           ctx.stroke();
           ctx.restore();
 
+          // Left inner petal
           ctx.save();
-          ctx.translate(200, 198);
+          ctx.translate(200, 196);
           ctx.rotate(-innerSpread);
           ctx.scale(0.82 + 0.18 * s, s);
-          ctx.translate(-200, -198);
+          ctx.translate(-200, -196);
           ctx.beginPath();
-          ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(173, 188, 174, 165);
-          ctx.quadraticCurveTo(195, 172, 200, 198);
+          ctx.moveTo(200, 196);
+          ctx.quadraticCurveTo(174, 186, 174, 164);
+          ctx.quadraticCurveTo(193, 170, 200, 196);
+          ctx.closePath();
+          if (goldFillSide && !sketchMode) {
+            ctx.fillStyle = goldFillSide;
+            ctx.fill();
+          }
           ctx.stroke();
           ctx.restore();
 
+          // Right inner petal
           ctx.save();
-          ctx.translate(200, 198);
+          ctx.translate(200, 196);
           ctx.rotate(innerSpread);
           ctx.scale(0.82 + 0.18 * s, s);
-          ctx.translate(-200, -198);
+          ctx.translate(-200, -196);
           ctx.beginPath();
-          ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(227, 188, 226, 165);
-          ctx.quadraticCurveTo(205, 172, 200, 198);
+          ctx.moveTo(200, 196);
+          ctx.quadraticCurveTo(226, 186, 226, 164);
+          ctx.quadraticCurveTo(207, 170, 200, 196);
+          ctx.closePath();
+          if (goldFillSide && !sketchMode) {
+            ctx.fillStyle = goldFillSide;
+            ctx.fill();
+          }
           ctx.stroke();
           ctx.restore();
+
+          // Delicate gold pedestal bead at base node
+          if (!sketchMode) {
+            ctx.fillStyle = palette.goldLight || palette.gold;
+            ctx.beginPath();
+            ctx.arc(200, 198, 3.5 * s, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           ctx.restore();
         }
@@ -2058,19 +2329,19 @@
           grad.addColorStop(1, `rgba(${gc}, 0)`);
 
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 4.5;
+          ctx.lineWidth = 4.0;
           ctx.beginPath();
-          ctx.moveTo(200, 198); ctx.quadraticCurveTo(152, 197, 124, 172); ctx.quadraticCurveTo(164, 168, 200, 198);
-          ctx.moveTo(200, 198); ctx.quadraticCurveTo(248, 197, 276, 172); ctx.quadraticCurveTo(236, 168, 200, 198);
+          ctx.moveTo(200, 198); ctx.quadraticCurveTo(152, 198, 124, 172); ctx.quadraticCurveTo(146, 166, 162, 176); ctx.quadraticCurveTo(170, 192, 200, 198);
+          ctx.moveTo(200, 198); ctx.quadraticCurveTo(248, 198, 276, 172); ctx.quadraticCurveTo(254, 166, 238, 176); ctx.quadraticCurveTo(230, 192, 200, 198);
           ctx.moveTo(M_POINTS[0].x, M_POINTS[0].y);
           for (let i = 1; i < M_POINTS.length; i++) ctx.lineTo(M_POINTS[i].x, M_POINTS[i].y);
           ctx.stroke();
 
-          ctx.lineWidth = 4.2;
+          ctx.lineWidth = 3.8;
           ctx.beginPath();
-          ctx.moveTo(200, 198); ctx.quadraticCurveTo(187, 175, 200, 156); ctx.quadraticCurveTo(213, 175, 200, 198);
-          ctx.moveTo(200, 198); ctx.quadraticCurveTo(173, 188, 174, 165); ctx.quadraticCurveTo(195, 172, 200, 198);
-          ctx.moveTo(200, 198); ctx.quadraticCurveTo(227, 188, 226, 165); ctx.quadraticCurveTo(205, 172, 200, 198);
+          ctx.moveTo(200, 196); ctx.quadraticCurveTo(188, 174, 200, 154); ctx.quadraticCurveTo(212, 174, 200, 196);
+          ctx.moveTo(200, 196); ctx.quadraticCurveTo(174, 186, 174, 164); ctx.quadraticCurveTo(193, 170, 200, 196);
+          ctx.moveTo(200, 196); ctx.quadraticCurveTo(226, 186, 226, 164); ctx.quadraticCurveTo(207, 170, 200, 196);
           ctx.stroke();
 
           ctx.fillStyle = grad;
@@ -2129,18 +2400,18 @@
         ctx.strokeStyle = palette.gold;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(200 - halfW, 214);
-        ctx.lineTo(200 + halfW, 214);
+        ctx.moveTo(200 - halfW, 221);
+        ctx.lineTo(200 + halfW, 221);
         ctx.stroke();
 
         ctx.fillStyle = palette.ink;
         ctx.font = "600 28px 'Cinzel', Georgia, serif";
         ctx.textBaseline = 'alphabetic';
-        drawSpacedCentered(ctx, "MALAR'S", 200, 248 + liftY, 6.5);
+        drawSpacedCentered(ctx, "MALAR'S", 200, 254 + liftY, 6.5);
 
         ctx.fillStyle = palette.goldText || palette.gold;
         ctx.font = "500 9.8px 'Montserrat', sans-serif";
-        drawSpacedCentered(ctx, "MAKEOVER • STUDIO", 200, 274 + liftY, 3.3);
+        drawSpacedCentered(ctx, "MAKEOVER • STUDIO", 200, 280 + liftY, 3.3);
 
         ctx.restore();
       }
@@ -2473,11 +2744,11 @@
       }
 
       const X_PETALS = {
-        outerL: { c: 'ink',  lw: 4.5, pivot: [162, 183], q: [[200, 198, 152, 197, 124, 172], [124, 172, 164, 168, 200, 198]] },
-        outerR: { c: 'ink',  lw: 4.5, pivot: [238, 183], q: [[200, 198, 248, 197, 276, 172], [276, 172, 236, 168, 200, 198]] },
-        innerC: { c: 'gold', lw: 4.2, pivot: [200, 177], q: [[200, 198, 187, 175, 200, 156], [200, 156, 213, 175, 200, 198]] },
-        innerL: { c: 'gold', lw: 4.2, pivot: [187, 181], q: [[200, 198, 173, 188, 174, 165], [174, 165, 195, 172, 200, 198]] },
-        innerR: { c: 'gold', lw: 4.2, pivot: [213, 181], q: [[200, 198, 227, 188, 226, 165], [226, 165, 205, 172, 200, 198]] }
+        outerL: { c: 'ink',  lw: 4.0, fillAlpha: 0.12, pivot: [162, 183], q: [[200, 198, 152, 198, 124, 172], [124, 172, 146, 166, 162, 176], [162, 176, 170, 192, 200, 198]] },
+        outerR: { c: 'ink',  lw: 4.0, fillAlpha: 0.12, pivot: [238, 183], q: [[200, 198, 248, 198, 276, 172], [276, 172, 254, 166, 238, 176], [238, 176, 230, 192, 200, 198]] },
+        innerC: { c: 'gold', lw: 4.0, fillAlpha: 0.25, pivot: [200, 175], q: [[200, 196, 188, 174, 200, 154], [200, 154, 212, 174, 200, 196]] },
+        innerL: { c: 'gold', lw: 3.8, fillAlpha: 0.18, pivot: [187, 180], q: [[200, 196, 174, 186, 174, 164], [174, 164, 193, 170, 200, 196]] },
+        innerR: { c: 'gold', lw: 3.8, fillAlpha: 0.18, pivot: [213, 180], q: [[200, 196, 226, 186, 226, 164], [226, 164, 207, 170, 200, 196]] }
       };
 
       function xPetalPath(ctx, def) {
@@ -2613,6 +2884,11 @@
           ctx.rotate(f.rot * k);
           ctx.scale(sc, sc);
           ctx.translate(-def.pivot[0], -def.pivot[1]);
+          if (def.fillAlpha && qq >= 0.85) {
+            ctx.fillStyle = hexToRgba(def.c === 'ink' ? palette.ink : palette.gold, palette.isLight && def.c === 'ink' ? 0.08 : def.fillAlpha);
+            xPetalPath(ctx, def);
+            ctx.fill();
+          }
           ctx.strokeStyle = def.c === 'ink' ? palette.ink : palette.gold;
           ctx.lineWidth = def.lw;
           xPetalPath(ctx, def);
@@ -2626,6 +2902,17 @@
       }
 
       function drawCascadeEmblem(ctx, palette, p) {
+        if (state.mStyle === 'crest') {
+          return drawButterflyBrushCrest(ctx, {
+            palette,
+            brushProg: easeOutBack(subProg(p, 0.45, 0.72)),
+            upperWingProg: easeOutBack(subProg(p, 0.08, 0.44)),
+            lowerWingProg: easeOutBack(subProg(p, 0.25, 0.58)),
+            haloProg: easeOutCubic(subProg(p, 0.50, 0.78)),
+            tilakProg: easeOutBack(subProg(p, 0.68, 0.86)),
+            tilakDropY: -28 * (1 - xEaseOutBounce(subProg(p, 0.68, 0.86)))
+          });
+        }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
@@ -2686,7 +2973,7 @@
           for (let i = 0; i <= n; i++) {
             const t = i / n;
             const x = 146 + (x1 - 146) * t;
-            const y = 214 + Math.sin(t * 8) * 2.6 * (1 - rp);
+            const y = 221 + Math.sin(t * 8) * 2.6 * (1 - rp);
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
@@ -2699,7 +2986,7 @@
           ctx.save();
           ctx.globalAlpha = clamp01(q * 3);
           ctx.fillStyle = palette.ink;
-          ctx.fillText(g.ch, g.x, 248 + (1 - easeOutBack(q)) * 24);
+          ctx.fillText(g.ch, g.x, 254 + (1 - easeOutBack(q)) * 24);
           ctx.restore();
         });
 
@@ -2711,7 +2998,7 @@
           L2.forEach((g, i) => {
             const u = (i - half) / half;
             const px = 200 + (g.x + g.w / 2 - 200) * (1 + 0.38 * (1 - fp));
-            const py = 274 + 40 * (1 - fp) * (1 - u * u);
+            const py = 280 + 40 * (1 - fp) * (1 - u * u);
             ctx.save();
             ctx.globalAlpha = clamp01(fp * 2.2);
             ctx.translate(px, py);
@@ -2726,6 +3013,17 @@
 
       /* ---------------- 8. GOLDEN CONSTRUCTION ---------------- */
       function drawConstructEmblem(ctx, palette, p) {
+        if (state.mStyle === 'crest') {
+          return drawButterflyBrushCrest(ctx, {
+            palette,
+            brushProg: easeOutCubic(subProg(p, 0.34, 0.52)),
+            upperWingProg: easeOutCubic(subProg(p, 0.20, 0.40)),
+            lowerWingProg: easeOutCubic(subProg(p, 0.46, 0.64)),
+            haloProg: easeOutCubic(subProg(p, 0.55, 0.74)),
+            tilakProg: easeOutBack(subProg(p, 0.60, 0.72)),
+            shimmerSweep: p >= 0.72 && p <= 0.88 ? subProg(p, 0.72, 0.88) : -1
+          });
+        }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
@@ -2800,8 +3098,8 @@
           ctx.lineWidth = 1.6;
           ctx.lineCap = 'butt';
           ctx.beginPath();
-          ctx.moveTo(200 - 54 * rp, 214);
-          ctx.lineTo(200 + 54 * rp, 214);
+          ctx.moveTo(200 - 54 * rp, 221);
+          ctx.lineTo(200 + 54 * rp, 221);
           ctx.stroke();
         }
 
@@ -2811,7 +3109,7 @@
           ctx.save();
           ctx.globalAlpha = e1;
           ctx.fillStyle = palette.ink;
-          xLetterLayout(ctx, "MALAR'S", 200, xLerp(16, 6.5, e1)).forEach(g => ctx.fillText(g.ch, g.x, 248 + (1 - e1) * 6));
+          xLetterLayout(ctx, "MALAR'S", 200, xLerp(16, 6.5, e1)).forEach(g => ctx.fillText(g.ch, g.x, 254 + (1 - e1) * 6));
           ctx.restore();
         }
         const e2 = easeOutCubic(subProg(p, 0.82, 1.0));
@@ -2820,7 +3118,7 @@
           ctx.save();
           ctx.globalAlpha = e2;
           ctx.fillStyle = palette.goldText || palette.gold;
-          xLetterLayout(ctx, 'MAKEOVER • STUDIO', 200, xLerp(9, 3.3, e2)).forEach(g => ctx.fillText(g.ch, g.x, 274 + (1 - e2) * 4));
+          xLetterLayout(ctx, 'MAKEOVER • STUDIO', 200, xLerp(9, 3.3, e2)).forEach(g => ctx.fillText(g.ch, g.x, 280 + (1 - e2) * 4));
           ctx.restore();
         }
         ctx.restore();
@@ -2836,6 +3134,104 @@
          6) Soft Bloom (bloom) gentle scale breath & wordmark reveal   [0.84 -> 1.00]
          ---------------------------------------------------------- */
       function drawGrandEmblem(ctx, palette, p) {
+        if (state.mStyle === 'crest') {
+          const bloomP = easeOutBack(subProg(p, 0.82, 1.0));
+          const bloomScale = p > 0.82 ? (0.96 + 0.04 * bloomP) : 1;
+          ctx.save();
+          if (p > 0.82) {
+            ctx.translate(200, 152);
+            ctx.scale(bloomScale, bloomScale);
+            ctx.translate(-200, -152);
+          }
+
+          // Ambient warm gold aura
+          const glowAmt = Math.sin(Math.PI * subProg(p, 0.68, 1.0));
+          if (glowAmt > 0.01) {
+            const rg = ctx.createRadialGradient(200, 148, 6, 200, 148, 138);
+            rg.addColorStop(0, `rgba(212,175,55,${(0.30 * glowAmt).toFixed(3)})`);
+            rg.addColorStop(1, 'rgba(212,175,55,0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(-100, -100, 600, 600);
+          }
+
+          // Stage 1: Brush rises smoothly with sparkle trail
+          const brushP = subProg(p, 0.0, 0.22);
+          const brushQ = easeOutBack(brushP);
+          const lowerQ = easeOutBack(subProg(p, 0.18, 0.44));
+
+          // Stage 3: Ivory 'M'-wings unfold with graceful butterfly wing-beat flutter
+          const upperP = subProg(p, 0.38, 0.64);
+          const upperQ = clamp01(easeOutBack(upperP));
+          const flutter = upperP > 0 && upperP < 1
+            ? Math.sin(upperP * Math.PI * 2.5) * (1 - upperP) * 0.45
+            : 0;
+
+          const haloQ = easeOutCubic(subProg(p, 0.44, 0.66));
+          const tilakP = subProg(p, 0.58, 0.76);
+          const tilakQ = easeOutBack(tilakP);
+          const tilakDropY = tilakP > 0 ? (1 - easeOutElastic(tilakP)) * -28 : 0;
+          const rippleP = subProg(p, 0.64, 0.86);
+          const swP = subProg(p, 0.72, 0.90);
+
+          drawButterflyBrushCrest(ctx, {
+            palette,
+            brushProg: brushQ,
+            upperWingProg: upperQ,
+            lowerWingProg: lowerQ,
+            haloProg: haloQ,
+            tilakProg: tilakQ,
+            wingSpread: flutter,
+            tilakDropY,
+            rippleProg: rippleP,
+            shimmerSweep: (swP > 0 && swP < 1) ? swP : -1
+          });
+
+          // Secondary outer golden ripple ring for Tilak drop
+          if (rippleP > 0.14 && rippleP < 0.99) {
+            const r2 = (rippleP - 0.14) / 0.86;
+            ctx.save();
+            ctx.strokeStyle = palette.goldLight || palette.gold;
+            ctx.globalAlpha = (1 - r2) * 0.48;
+            ctx.lineWidth = 1.2 * (1 - r2 * 0.5);
+            ctx.beginPath();
+            ctx.arc(200, 79, 8 + r2 * 56, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Gold dust motes drifting from butterfly wingtips during Stage 3 & 4
+          const dustP = subProg(p, 0.42, 0.80);
+          if (dustP > 0 && dustP < 1) {
+            const dustAlpha = Math.sin(Math.PI * dustP) * 0.85;
+            const motes = [
+              [-1, -18, -22], [-1, -34, -8], [-1, -24, 14],
+              [1, -18, -22],  [1, -34, -8],  [1, -24, 14]
+            ];
+            motes.forEach(([side, dx, dy], idx) => {
+              const mx = 200 + side * (82 + Math.abs(dx) * dustP);
+              const my = 114 + dy * dustP;
+              const mr = (2.2 - (idx % 3) * 0.5) * Math.sin(Math.PI * dustP);
+              if (mr > 0.1) {
+                ctx.save();
+                ctx.globalAlpha = dustAlpha;
+                ctx.fillStyle = palette.goldLight || palette.gold;
+                ctx.beginPath();
+                ctx.arc(mx, my, mr, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+            });
+          }
+
+          // Stage 1: Brush tip sparkle burst
+          const initSpkQ = subProg(p, 0.08, 0.24);
+          if (initSpkQ > 0 && initSpkQ < 1) {
+            const spkEnv = Math.sin(Math.PI * initSpkQ);
+            xSparkle(ctx, palette, 200, 102, 18 * spkEnv, spkEnv);
+          }
+          ctx.restore();
+          return;
+        }
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
@@ -2926,6 +3322,8 @@
           const s = clamp01(easeOutBack(outerP));
           const spreadAngle = Math.sin(outerP * Math.PI) * 0.55 * 0.38;
 
+          const outerFill = hexToRgba(palette.ink, palette.isLight ? 0.08 : 0.12);
+
           // Left outer petal
           ctx.save();
           ctx.translate(200, 198);
@@ -2934,8 +3332,11 @@
           ctx.translate(-200, -198);
           ctx.beginPath();
           ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(152, 197, 124, 172);
-          ctx.quadraticCurveTo(164, 168, 200, 198);
+          ctx.quadraticCurveTo(152, 198, 124, 172);
+          ctx.quadraticCurveTo(146, 166, 162, 176);
+          ctx.quadraticCurveTo(170, 192, 200, 198);
+          ctx.closePath();
+          if (outerFill) { ctx.fillStyle = outerFill; ctx.fill(); }
           ctx.stroke();
           ctx.restore();
 
@@ -2947,8 +3348,11 @@
           ctx.translate(-200, -198);
           ctx.beginPath();
           ctx.moveTo(200, 198);
-          ctx.quadraticCurveTo(248, 197, 276, 172);
-          ctx.quadraticCurveTo(236, 168, 200, 198);
+          ctx.quadraticCurveTo(248, 198, 276, 172);
+          ctx.quadraticCurveTo(254, 166, 238, 176);
+          ctx.quadraticCurveTo(230, 192, 200, 198);
+          ctx.closePath();
+          if (outerFill) { ctx.fillStyle = outerFill; ctx.fill(); }
           ctx.stroke();
           ctx.restore();
 
@@ -3319,9 +3723,9 @@
 
         if (lockup === 'vertical') {
           textSvg = `
-            <line x1="146" y1="214" x2="254" y2="214" stroke="${palette.gold}" stroke-width="1.6" />
-            ${outlineText('cinzel', "MALAR'S", 28, 6.5, 200, 248, 'middle', palette.ink)}
-            ${outlineText('montserrat', 'MAKEOVER \u2022 STUDIO', 9.8, 3.3, 200, 274, 'middle', palette.goldText)}
+            <line x1="146" y1="221" x2="254" y2="221" stroke="${palette.gold}" stroke-width="1.6" />
+            ${outlineText('cinzel', "MALAR'S", 28, 6.5, 200, 254, 'middle', palette.ink)}
+            ${outlineText('montserrat', 'MAKEOVER \u2022 STUDIO', 9.8, 3.3, 200, 280, 'middle', palette.goldText)}
           `;
         } else if (lockup === 'horizontal') {
           const subtitle = 'MAKEOVER \u2022 STUDIO';
@@ -3351,8 +3755,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="1600" height="1600">
   ${bgRect}
   <g ${emblemTransform} fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 200 198 Q 152 197 124 172 Q 164 168 200 198 Z" stroke="${palette.ink}" stroke-width="4.5" />
-    <path d="M 200 198 Q 248 197 276 172 Q 236 168 200 198 Z" stroke="${palette.ink}" stroke-width="4.5" />
+    ${state.mStyle === 'crest' ? `
+    <path d="M 197 133 C 195 113, 189 96, 178 83 C 176 80, 172 81, 173 84 C 178 94, 190 110, 197 133 Z" fill="${palette.gold}" stroke="none" />
+    <path d="M 203 133 C 205 113, 211 96, 222 83 C 224 80, 228 81, 227 84 C 222 94, 210 110, 203 133 Z" fill="${palette.gold}" stroke="none" />
+    <path d="M 200 165 C 185 130, 158 106, 120 100 C 118 122, 130 144, 158 148 C 134 140, 125 125, 127 109 C 158 114, 182 136, 197 176 L 200 198 L 203 176 C 218 136, 242 114, 273 109 C 275 125, 266 140, 242 148 C 270 144, 282 122, 280 100 C 242 106, 215 130, 200 165 Z" fill="${palette.ink}" stroke="none" />
+    <path d="M 136 119 C 168 129, 183 151, 179 175 C 175 191, 165 199, 150 202 C 142 183, 146 163, 162 153 C 151 163, 148 179, 154 193 C 167 190, 173 181, 174 169 C 175 150, 161 132, 136 119 Z" fill="${palette.gold}" stroke="none" />
+    <path d="M 264 119 C 232 129, 217 151, 221 175 C 225 191, 235 199, 250 202 C 258 183, 254 163, 238 153 C 249 163, 252 179, 246 193 C 233 190, 227 181, 226 169 C 225 150, 239 132, 264 119 Z" fill="${palette.gold}" stroke="none" />
+    <circle cx="200" cy="208" r="2.8" fill="${palette.gold}" stroke="none" />
+    ` : `
+    <!-- Outer Cradling Lotus Petals (Option 3: Merged Non-crossing Geometry + Translucent Fill) -->
+    <path d="M 200 198 Q 152 198 124 172 Q 146 166 162 176 Q 170 192 200 198 Z" fill="${palette.isLight ? 'rgba(74, 14, 23, 0.08)' : 'rgba(250, 246, 240, 0.12)'}" stroke="${palette.ink}" stroke-width="4.0" />
+    <path d="M 200 198 Q 248 198 276 172 Q 254 166 238 176 Q 230 192 200 198 Z" fill="${palette.isLight ? 'rgba(74, 14, 23, 0.08)' : 'rgba(250, 246, 240, 0.12)'}" stroke="${palette.ink}" stroke-width="4.0" />
     ${
       state.mStyle === 'lotus'
         ? `<path d="M 158 176 Q 155 140 164 112 Q 184 122 200 146 Q 216 122 236 112 Q 245 140 242 176" stroke="${palette.ink}" stroke-width="4.5" />`
@@ -3369,10 +3782,15 @@
              </g>`
           : `<polyline points="${M_POINTS.map(p => p.x + ',' + p.y).join(' ')}" stroke="${palette.ink}" stroke-width="4.5" />`
     }
-    <path d="M 200 198 Q 187 175 200 156 Q 213 175 200 198 Z" stroke="${palette.gold}" stroke-width="4.2" />
-    <path d="M 200 198 Q 173 188 174 165 Q 195 172 200 198 Z" stroke="${palette.gold}" stroke-width="4.2" />
-    <path d="M 200 198 Q 227 188 226 165 Q 205 172 200 198 Z" stroke="${palette.gold}" stroke-width="4.2" />
+    <!-- Inner 3 Upright Imperial Gold Petals (Option 3: Layered Nested Fills) -->
+    <path d="M 200 196 Q 174 186 174 164 Q 193 170 200 196 Z" fill="rgba(212, 175, 55, 0.18)" stroke="${palette.gold}" stroke-width="3.8" />
+    <path d="M 200 196 Q 226 186 226 164 Q 207 170 200 196 Z" fill="rgba(212, 175, 55, 0.18)" stroke="${palette.gold}" stroke-width="3.8" />
+    <path d="M 200 196 Q 188 174 200 154 Q 212 174 200 196 Z" fill="rgba(212, 175, 55, 0.25)" stroke="${palette.gold}" stroke-width="4.0" />
+    <!-- Auspicious Gold Tilak Jewel -->
     <path d="M 200 114 Q 209 124 200 134 Q 191 124 200 114 Z" fill="${palette.gold}" stroke="none" />
+    <!-- Central Pedestal Gold Bead -->
+    <circle cx="200" cy="198" r="3.5" fill="${palette.goldLight || palette.gold}" stroke="none" />
+    `}
   </g>
   ${textSvg}
 </svg>`;
