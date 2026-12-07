@@ -44,7 +44,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           </p>
 
           <p className="hero-description">
-            Skin-first South Indian bridal makeup, fresh jasmine hairstyling, heritage Kanjeevaram
+            Skin-first South Indian bridal makeup, hairstyling, heritage Kanjeevaram saree draping,
             saree draping, and coordinated party looks—prepared in studio or right at your wedding
             venue.
           </p>
@@ -61,7 +61,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
 
         <ul className="hero-footnote" aria-label="Core disciplines">
           <li>Bridal Makeup</li>
-          <li>Fresh Jasmine Hair</li>
+          <li>Hairstyling</li>
           <li>Kanjeevaram Draping</li>
           <li>Party &amp; Family Looks</li>
         </ul>

@@ -63,7 +63,7 @@ export default function App() {
   const whatsappMessage = useMemo(() => {
     const addOns: string[] = [];
     if (includeDraping) addOns.push('Saree Draping');
-    if (includeHair) addOns.push('Hairstyling / Jasmine Braid');
+    if (includeHair) addOns.push('Hairstyling');
     if (homeVisit) addOns.push('Home / Venue Visit');
 
     const lines = [

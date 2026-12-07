@@ -33,7 +33,7 @@ export function StudioServicesSection({
         <p className="section-label">Atelier Services</p>
         <h2 id="studio-heading">Beauty, made personal.</h2>
         <p className="story-intro">
-          Malar’s Makeover Studio brings skin-first bridal makeup, heritage jasmine hairstyling,
+          Malar’s Makeover Studio brings skin-first bridal makeup, bridal hairstyling,
           precision saree draping, and entourage styling under one calm standard—tuned to your silk
           weave, jewellery, and lighting.
         </p>

@@ -207,7 +207,7 @@ export function ConsultationSection({
                 <SquishSwitch
                   checked={includeHair}
                   onChange={onIncludeHairChange}
-                  label="Jasmine Hairstyling"
+                  label="Hairstyling"
                   trackColor="rgba(255,255,255,0.16)"
                   trackOnColor="#D4AF37"
                   thumbColor="#FAF6F0"
