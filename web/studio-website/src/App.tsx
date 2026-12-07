@@ -8,10 +8,12 @@ import { PackagesSection } from './components/PackagesSection';
 import { FaqSection } from './components/FaqSection';
 import { ConsultationSection } from './components/ConsultationSection';
 import { SiteFooter } from './components/SiteFooter';
+import { LogoRevealIntro } from './components/LogoRevealIntro';
 import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { CONSULTATION_OPTIONS, NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
 
@@ -115,6 +117,8 @@ export default function App() {
 
   return (
     <div className="studio-page" id="top">
+      {showIntro && <LogoRevealIntro onEnter={() => setShowIntro(false)} />}
+
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
