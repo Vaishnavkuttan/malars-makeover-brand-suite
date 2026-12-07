@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Award, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Award, MapPin } from 'lucide-react';
 import artistCertification from '../assets/artist-certification.jpg';
 
 interface MeetArtistSectionProps {
@@ -30,13 +30,6 @@ export function MeetArtistSection({ onBookClick }: MeetArtistSectionProps) {
                 <span>Certification</span>
               </dt>
               <dd>Plush Academy, Chennai (ISO 9001:2015 Certified)</dd>
-            </div>
-            <div className="credential-row">
-              <dt>
-                <ShieldCheck size={15} aria-hidden="true" />
-                <span>Training</span>
-              </dt>
-              <dd>18-Day Professional Makeup &amp; Hairstyling Master Class · Feb 2026</dd>
             </div>
             <div className="credential-row">
               <dt>
