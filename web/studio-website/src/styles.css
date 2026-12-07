@@ -631,7 +631,24 @@ a {
   color: var(--ink-on-dark-muted);
 }
 
+.branch-menus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+
+.branch-menus-grid .branched-menu {
+  width: 100%;
+  max-width: 100%;
+}
+
 /* Brand-matched React Bits overrides */
+.animated-service-shell .animated-list {
+  width: 100%;
+  max-width: 100%;
+}
+
 .animated-service-shell .animated-list--framed {
   background: rgba(34, 6, 11, 0.58) !important;
   border-color: rgba(212, 175, 55, 0.28) !important;
@@ -2071,6 +2088,7 @@ a {
   .lookbook-grid,
   .timeline-grid,
   .packages-grid,
+  .branch-menus-grid,
   .booking-row-2 {
     grid-template-columns: 1fr;
   }

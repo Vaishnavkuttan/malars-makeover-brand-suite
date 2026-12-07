@@ -75,6 +75,9 @@ export function StudioServicesSection({
           <p className="panel-caption">Select a specialty to inspect inclusions</p>
           <AnimatedList
             items={animatedServiceItems}
+            width="100%"
+            maxHeight="none"
+            animation="none"
             initialSelectedIndex={selectedServiceIdx}
             onItemSelect={(_, index) => setSelectedServiceIdx(index)}
           />
@@ -85,16 +88,21 @@ export function StudioServicesSection({
             <p className="panel-caption">Quick booking shortcuts by ceremony</p>
             <p className="branch-wrap__sub">Pick an occasion to prefill your WhatsApp consultation note.</p>
           </div>
-          <BranchedMenu
-            items={BRANCH_OCCASIONS}
-            defaultOpen={[0, 1]}
-            defaultActive={selectedOccasion}
-            color="#FAF6F0"
-            accentColor="#D4AF37"
-            lineColor="rgba(212, 175, 55, 0.38)"
-            width={240}
-            onSelect={onSelectPreset}
-          />
+          <div className="branch-menus-grid">
+            {BRANCH_OCCASIONS.map((group) => (
+              <BranchedMenu
+                key={group.label}
+                items={[group]}
+                defaultOpen={[0]}
+                defaultActive={selectedOccasion}
+                color="#FAF6F0"
+                accentColor="#D4AF37"
+                lineColor="rgba(212, 175, 55, 0.38)"
+                width={260}
+                onSelect={onSelectPreset}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
