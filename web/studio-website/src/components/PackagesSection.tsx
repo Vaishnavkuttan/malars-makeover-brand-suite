@@ -14,8 +14,9 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
           <p className="section-label">Curated Packages</p>
           <h2 id="packages-heading">Tailored to every ceremony.</h2>
           <p className="section-intro">
-            Choose a signature bridal bundle or standalone draping and hairstyling session. Select
-            any package to prefill your consultation details and receive a custom quote on WhatsApp.
+            Choose a signature bridal bundle or standalone draping and hairstyling session.
+            Starting rates are listed transparently below; final quotes are confirmed on WhatsApp
+            based on venue location and look count.
           </p>
         </div>
 
@@ -48,7 +49,10 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
               </ul>
 
               <div className="package-card__footer">
-                <span className="package-quote-note">Custom quote via WhatsApp</span>
+                <div className="package-price-wrap">
+                  <span className="package-quote-note">Starting from</span>
+                  <strong className="package-price-value">{pkg.startingFrom}</strong>
+                </div>
                 <button
                   type="button"
                   className="package-cta"

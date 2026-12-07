@@ -296,6 +296,7 @@ export interface BridalPackage {
   title: string;
   idealFor: string;
   duration: string;
+  startingFrom: string;
   highlights: string[];
   presetValue: string;
   featured?: boolean;
@@ -308,6 +309,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: 'Muhurtham Bridal Signature',
     idealFor: 'Complete dawn-to-ceremony South Indian bridal preparation.',
     duration: '3 – 3.5 hrs',
+    startingFrom: '₹15,000',
     highlights: [
       'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
@@ -323,6 +325,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: 'Engagement & Reception Glam',
     idealFor: 'Dewy, flash-balanced looks for engagements, sangeet, and receptions.',
     duration: '2 – 2.5 hrs',
+    startingFrom: '₹12,000',
     highlights: [
       'Luminous soft-sculpted evening makeup',
       'Textured waves, soft curls, or sleek low bun',
@@ -337,6 +340,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: 'Saree Draping & Floral Hair',
     idealFor: 'Half-saree ceremonies, baby showers, puberty functions, and festivals.',
     duration: '60 – 90 mins',
+    startingFrom: '₹2,500',
     highlights: [
       'Box-folded & iron-pressed Kanjeevaram draping',
       'Fresh mallipoo floral braiding or poola jada',
@@ -351,6 +355,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: 'Bridesmaids & Family Entourage',
     idealFor: 'Coordinated looks for mothers, sisters, bridesmaids, and close guests.',
     duration: '2 – 15 guests',
+    startingFrom: '₹3,000 / guest',
     highlights: [
       'Fresh, breathable party makeup per guest',
       'Custom saree draping & neat floral hairstyling',
