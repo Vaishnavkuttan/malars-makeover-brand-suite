@@ -17,7 +17,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           <img
             className="hero-bg-photo"
             src={bridalPortraitHero}
-            alt="South Indian bride styled in Royal Maroon Kanjeevaram silk and antique temple gold jewellery"
+            alt="South Indian bride styled in a maroon silk saree and antique temple gold jewellery"
             fetchPriority="high"
           />
           <div className="hero-bg-scrim" />
@@ -44,8 +44,8 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           </p>
 
           <p className="hero-description">
-            Natural, skin-matched South Indian bridal makeup, hairstyling, heritage Kanjeevaram
-            saree draping, and coordinated party looks—prepared in studio or right at your wedding
+            Natural, skin-matched South Indian bridal makeup, hairstyling, saree draping, and
+            coordinated party looks—prepared in studio or right at your wedding
             venue.
           </p>
 
@@ -62,7 +62,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
         <ul className="hero-footnote" aria-label="Core disciplines">
           <li>Bridal Makeup</li>
           <li>Hairstyling</li>
-          <li>Kanjeevaram Draping</li>
+          <li>Saree Draping</li>
           <li>Party &amp; Family Looks</li>
         </ul>
       </section>

@@ -16,7 +16,7 @@ export function FaqSection({ whatsappHref }: FaqSectionProps) {
           <p className="section-label">Before You Book</p>
           <h2 id="faq-heading">Questions brides ask most.</h2>
           <p className="section-intro">
-            Clear answers on venue travel, booking timelines, Kanjeevaram pre-pleating, fresh
+            Clear answers on venue travel, booking timelines, saree pre-pleating, fresh
             jasmine styling, and family bookings.
           </p>
 

@@ -48,7 +48,7 @@ export const SERVICES: ServiceDetail[] = [
     title: 'Bridal & Engagement Makeup',
     shortDesc: 'Natural, skin-matched HD & luminous South Indian bridal artistry',
     detail:
-      'Humidity-resistant bridal artistry built around your natural undertone, Kanjeevaram silk palette, and temple jewellery—crafted to look effortless in dawn Muhurtham rituals and evening photography alike.',
+      'Humidity-resistant bridal artistry built around your natural undertone, saree colours, and jewellery—crafted to look effortless in dawn Muhurtham rituals and evening photography alike.',
     duration: '2.5 – 3 hrs',
     includes: ['Custom skin prep', 'Undertone-matched HD base', 'Waterproof eye & lash styling'],
     presetValue: 'Bridal & Engagement Makeup',
@@ -56,12 +56,12 @@ export const SERVICES: ServiceDetail[] = [
   {
     id: 'draping',
     number: '02',
-    title: 'Kanjeevaram & Designer Saree Draping',
+    title: 'Saree Draping',
     shortDesc: 'Box-pleated silk symmetry & sculpted all-day security',
     detail:
-      'Pre-ironed box-folding and pin-locked South Indian Kanjeevaram, tissue, and designer saree draping balanced for crisp zari alignment, effortless movement, and graceful posture.',
+      'Neat, pre-ironed pleating and secure pinning for silk, traditional, and designer sarees, so the drape stays in place and feels comfortable all day.',
     duration: '30 – 45 mins',
-    includes: ['Pre-pleating & iron-press', 'Zari border balancing', 'Comfort-locked pinning'],
+    includes: ['Pre-pleating & iron-press', 'Neat border alignment', 'Comfort-locked pinning'],
     presetValue: 'Saree Draping (Traditional / Designer)',
   },
   {
@@ -93,15 +93,17 @@ export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
     label: 'Bridal Ceremonies',
     children: [
       { label: 'Muhurtham Bride', value: 'Bridal Muhurtham (Full Package)' },
+      { label: '2-Look Wedding Combo', value: '2-Look Wedding Combo (Muhurtham + Reception)' },
       { label: 'Engagement Look', value: 'Bridal & Engagement Makeup' },
       { label: 'Reception Glam', value: 'Reception & Sangeet Glam' },
+      { label: 'Bridal Trial', value: 'Bridal Trial Session (1 hr · Adjustable)' },
     ],
   },
   {
     label: 'Draping & Entourage',
     children: [
-      { label: 'Kanjeevaram Drape', value: 'Saree Draping (Traditional / Designer)' },
-      { label: 'Jasmine Braid & Hair', value: 'Bridal & Party Hairstyling' },
+      { label: 'Saree Draping', value: 'Saree Draping (Traditional / Designer)' },
+      { label: 'Bridal & Party Hair', value: 'Bridal & Party Hairstyling' },
       { label: 'Bridesmaids & Family', value: 'Party & Bridesmaid Looks' },
     ],
   },
@@ -163,9 +165,9 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     id: 'ig-kanjeevaram-drape',
     category: 'draping',
     tag: 'Saree Draping',
-    title: 'Graceful Kanjeevaram Silk Draping',
+    title: 'Graceful Silk Saree Draping',
     caption:
-      'Crisp pleated zari draping with temple gold layering—traditional, secure, and comfortable all day.',
+      'Crisp pleated draping with temple gold layering—traditional, secure, and comfortable all day.',
     details:
       'Real client showcase from @malarsmakeover. Pre-pleated silk pallu engineered to frame heirloom necklaces cleanly without slipping.',
     image: igKanjeevaramDrape,
@@ -205,11 +207,11 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     id: 'kanjeevaram-pleats',
     category: 'draping',
     tag: 'Editorial Drape',
-    title: 'Royal Maroon Zari Silhouette',
+    title: 'Royal Maroon Saree Drape',
     caption:
-      'Precision zari border alignment and waist-sculpted pleating tailored to stay crisp through every ceremony.',
+      'Neat border alignment and waist-sculpted pleating tailored to stay crisp through every ceremony.',
     details:
-      'Signature house drape study demonstrating Royal Maroon Kanjeevaram pallu geometry and low-bun jasmine finishing.',
+      'Studio drape study showing a neatly pleated maroon silk pallu with a low-bun jasmine finish.',
     image: silkDrapeLook,
     objectPosition: '50% 15%',
     preset: 'Saree Draping (Traditional / Designer)',
@@ -242,9 +244,9 @@ export const BRIDAL_TIMELINE: TimelineStep[] = [
   {
     step: '03',
     phase: 'Hair & Draping',
-    title: 'Jasmine Braid & Zari Pleating',
+    title: 'Hairstyling & Saree Draping',
     description:
-      'Fresh mallipoo floral pinning, secure antique hair ornaments, and precision box-pleated Kanjeevaram draping built for all-day posture.',
+      'Fresh mallipoo floral pinning, secure antique hair ornaments, and neat, pre-pleated saree draping built for all-day comfort.',
   },
   {
     step: '04',
@@ -285,7 +287,7 @@ export const BENTO_FEATURES: MagicBentoItem[] = [
     label: 'Complete Entourage',
     title: 'Bride, Bridesmaids & Family',
     description:
-      'One cohesive studio handling bridal makeup, fresh floral hairstyling, Kanjeevaram draping, and family looks together.',
+      'One cohesive studio handling bridal makeup, hairstyling, saree draping, and family looks together.',
     colSpan: 2,
   },
 ];
@@ -314,10 +316,25 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
       'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
       'Temple jewellery, netti chutti & jada setting',
-      'Pre-pleated Kanjeevaram silk saree draping',
+      'Pre-pleated saree draping',
     ],
     presetValue: 'Bridal Muhurtham (Full Package)',
     featured: true,
+  },
+  {
+    id: 'pkg-combo',
+    badge: 'Best Value',
+    title: '2-Look Wedding Combo',
+    idealFor: 'Muhurtham + Reception or Engagement handled with cohesive styling.',
+    duration: '2 Ceremonies',
+    startingFrom: '₹26,000',
+    highlights: [
+      'Two distinct full looks across Muhurtham & Reception/Engagement',
+      'Natural, skin-matched HD bridal makeup for both events',
+      'Hairstyling & pre-pleated saree draping for each look',
+      'Includes 1 complimentary saree drape for Mother of the Bride',
+    ],
+    presetValue: '2-Look Wedding Combo (Muhurtham + Reception)',
   },
   {
     id: 'pkg-reception',
@@ -337,14 +354,14 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
   {
     id: 'pkg-drape-hair',
     badge: 'Standalone Craft',
-    title: 'Saree Draping & Floral Hair',
+    title: 'Saree Draping & Hairstyling',
     idealFor: 'Half-saree ceremonies, baby showers, puberty functions, and festivals.',
     duration: '60 – 90 mins',
     startingFrom: '₹2,500',
     highlights: [
-      'Box-folded & iron-pressed Kanjeevaram draping',
-      'Fresh mallipoo floral braiding or poola jada',
-      'Pin-locked waist & zari border balance',
+      'Box-folded & iron-pressed saree draping',
+      'Fresh mallipoo floral braiding or sleek bun',
+      'Pin-locked waist & neat border alignment',
       'Available at studio or home visit',
     ],
     presetValue: 'Saree Draping (Traditional / Designer)',
@@ -358,11 +375,26 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     startingFrom: '₹3,000 / guest',
     highlights: [
       'Fresh, breathable party makeup per guest',
-      'Custom saree draping & neat floral hairstyling',
+      'Custom saree draping & neat hairstyling',
       'Synchronised ready-by-ceremony timeline',
       'Tailored group quotes via WhatsApp',
     ],
     presetValue: 'Party & Bridesmaid Looks',
+  },
+  {
+    id: 'pkg-trial',
+    badge: 'Try Before Booking',
+    title: 'Bridal Trial Session',
+    idealFor: 'Preview your base finish, undertone match & eye look before locking your date.',
+    duration: '60 mins · Studio',
+    startingFrom: '₹2,500',
+    highlights: [
+      'In-studio foundation shade & undertone matching',
+      'Custom eye look & coverage finish preview',
+      'Saree, jewellery & ceremony timeline planning',
+      '100% adjusted into your bridal bill if booked within 7 days',
+    ],
+    presetValue: 'Bridal Trial Session (1 hr · Adjustable)',
   },
 ];
 
@@ -387,9 +419,9 @@ export const BRIDAL_FAQS: FaqItem[] = [
   },
   {
     id: 'faq-prepleating',
-    question: 'Can you pre-pleat and box-fold my Kanjeevaram saree before the wedding day?',
+    question: 'Can you pre-pleat and box-fold my saree before the wedding day?',
     answer:
-      'Yes. Pre-ironed box-folding makes wedding morning dressing faster and keeps zari borders sharp throughout the ceremony. Let us know when you message on WhatsApp so we can coordinate saree drop-off or on-venue steaming.',
+      'Yes. Pre-ironed box-folding makes wedding morning dressing faster and keeps the pleats and borders sharp throughout the ceremony. Let us know when you message on WhatsApp so we can coordinate saree drop-off or on-venue steaming.',
   },
   {
     id: 'faq-flowers',
@@ -413,9 +445,11 @@ export const BRIDAL_FAQS: FaqItem[] = [
 
 export const CONSULTATION_OPTIONS: GlideSelectOption[] = [
   { value: 'Bridal Muhurtham (Full Package)', label: 'Bridal Muhurtham (Full Package)', tag: 'Signature' },
+  { value: '2-Look Wedding Combo (Muhurtham + Reception)', label: '2-Look Wedding Combo (Muhurtham + Reception)', tag: 'Best Value' },
   { value: 'Bridal & Engagement Makeup', label: 'Bridal & Engagement Makeup', tag: 'Bridal' },
   { value: 'Reception & Sangeet Glam', label: 'Reception & Sangeet Glam', tag: 'Evening' },
   { value: 'Saree Draping (Traditional / Designer)', label: 'Saree Draping (Traditional / Designer)', tag: 'Draping' },
   { value: 'Bridal & Party Hairstyling', label: 'Bridal & Party Hairstyling', tag: 'Hair' },
   { value: 'Party & Bridesmaid Looks', label: 'Party & Bridesmaid Looks', tag: 'Group' },
+  { value: 'Bridal Trial Session (1 hr · Adjustable)', label: 'Bridal Trial Session (1 hr · Adjustable)', tag: 'Trial' },
 ];
