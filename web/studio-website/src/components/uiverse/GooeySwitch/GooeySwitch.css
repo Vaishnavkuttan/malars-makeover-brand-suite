@@ -1,0 +1,139 @@
+/*
+ * From Uiverse.io by njesenberger - https://uiverse.io/njesenberger/friendly-otter-40
+ * MIT License, Copyright (c) njesenberger (Nicolas Jesenberger)
+ */
+
+.uiverse-gooey-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uiverse-gooey-toggle__control {
+  --ugt-active-color: #d4af37;
+  --ugt-inactive-color: rgba(255, 255, 255, 0.22);
+  --ugt-off-icon-color: rgba(250, 246, 240, 0.72);
+  --ugt-knob-color: #faf6f0;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  aspect-ratio: 292 / 142;
+  height: 2rem;
+}
+
+.uiverse-gooey-toggle__input {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.uiverse-gooey-toggle__input:focus-visible {
+  outline: 2px solid var(--ugt-active-color);
+  outline-offset: 3px;
+}
+
+.uiverse-gooey-toggle__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.uiverse-gooey-toggle__bg {
+  fill: var(--ugt-inactive-color);
+  transition: fill 0.4s ease;
+}
+
+.uiverse-gooey-toggle__input:checked + .uiverse-gooey-toggle__svg .uiverse-gooey-toggle__bg {
+  fill: var(--ugt-active-color);
+}
+
+.uiverse-gooey-toggle__circle-center {
+  fill: var(--ugt-knob-color);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s ease;
+}
+
+.uiverse-gooey-toggle__input:checked
+  + .uiverse-gooey-toggle__svg
+  .uiverse-gooey-toggle__circle-center {
+  transform: translateX(150px);
+}
+
+.uiverse-gooey-toggle__circle {
+  fill: var(--ugt-knob-color);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s ease;
+  backface-visibility: hidden;
+}
+
+.uiverse-gooey-toggle__circle--left {
+  transform: scale(1);
+}
+
+.uiverse-gooey-toggle__input:checked
+  + .uiverse-gooey-toggle__svg
+  .uiverse-gooey-toggle__circle--left {
+  transform: scale(0);
+}
+
+.uiverse-gooey-toggle__circle--right {
+  transform: scale(0);
+}
+
+.uiverse-gooey-toggle__input:checked
+  + .uiverse-gooey-toggle__svg
+  .uiverse-gooey-toggle__circle--right {
+  transform: scale(1);
+}
+
+.uiverse-gooey-toggle__icon {
+  transition: fill 0.4s ease;
+}
+
+.uiverse-gooey-toggle__icon--on {
+  fill: var(--ugt-inactive-color);
+}
+
+.uiverse-gooey-toggle__input:checked
+  + .uiverse-gooey-toggle__svg
+  .uiverse-gooey-toggle__icon--on {
+  fill: var(--ugt-knob-color);
+}
+
+.uiverse-gooey-toggle__icon--off {
+  fill: var(--ugt-off-icon-color);
+}
+
+.uiverse-gooey-toggle__input:checked
+  + .uiverse-gooey-toggle__svg
+  .uiverse-gooey-toggle__icon--off {
+  fill: var(--ugt-active-color);
+}
+
+.uiverse-gooey-toggle__label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--brand-ivory, #faf6f0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-gooey-toggle__bg,
+  .uiverse-gooey-toggle__circle-center,
+  .uiverse-gooey-toggle__circle,
+  .uiverse-gooey-toggle__icon {
+    transition-duration: 0.01ms !important;
+  }
+}

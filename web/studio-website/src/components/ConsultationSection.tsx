@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Instagram, MessageCircle, Phone } from 'lucide-react';
 import GlideSelect from './reactbits/GlideSelect/GlideSelect';
 import ScrubField from './reactbits/ScrubField/ScrubField';
-import SquishSwitch from './reactbits/SquishSwitch/SquishSwitch';
+import GooeySwitch from './uiverse/GooeySwitch/GooeySwitch';
 import Stepper, { Step } from './reactbits/Stepper/Stepper';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
 import { ConsultationProgressCard } from './ConsultationProgressCard';
@@ -242,32 +242,20 @@ export function ConsultationSection({
                 <fieldset className="switches-fieldset">
                   <legend className="field-label">Styling Preferences</legend>
                   <div className="switches-row">
-                    <SquishSwitch
+                    <GooeySwitch
                       checked={homeVisit}
                       onChange={onHomeVisitChange}
                       label="Home / Venue Visit"
-                      trackColor="rgba(255,255,255,0.16)"
-                      trackOnColor="#D4AF37"
-                      thumbColor="#FAF6F0"
-                      thumbOnColor="#2B070C"
                     />
-                    <SquishSwitch
+                    <GooeySwitch
                       checked={includeDraping}
                       onChange={onIncludeDrapingChange}
                       label="Saree Draping"
-                      trackColor="rgba(255,255,255,0.16)"
-                      trackOnColor="#D4AF37"
-                      thumbColor="#FAF6F0"
-                      thumbOnColor="#2B070C"
                     />
-                    <SquishSwitch
+                    <GooeySwitch
                       checked={includeHair}
                       onChange={onIncludeHairChange}
                       label="Hairstyling"
-                      trackColor="rgba(255,255,255,0.16)"
-                      trackOnColor="#D4AF37"
-                      thumbColor="#FAF6F0"
-                      thumbOnColor="#2B070C"
                     />
                   </div>
                 </fieldset>
