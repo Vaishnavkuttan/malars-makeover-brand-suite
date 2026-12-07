@@ -57,12 +57,16 @@ export const SERVICES: ServiceDetail[] = [
     id: 'draping',
     number: '02',
     title: 'Saree Draping',
-    shortDesc: 'Box-pleated silk symmetry & sculpted all-day security',
+    shortDesc: 'Classic Gujarati drape, box-pleating & designer silhouettes',
     detail:
-      'Neat, pre-ironed pleating and secure pinning for silk, traditional, and designer sarees, so the drape stays in place and feels comfortable all day.',
+      'Neat, pre-ironed pleating and secure pinning for Classic Gujarati drapes, traditional styling, and modern designer sarees—so the pallu and pleats stay crisp and comfortable all day.',
     duration: '30 – 45 mins',
-    includes: ['Pre-pleating & iron-press', 'Neat border alignment', 'Comfort-locked pinning'],
-    presetValue: 'Saree Draping (Traditional / Designer)',
+    includes: [
+      'Classic Gujarati & traditional drapes',
+      'Pre-pleating & iron-press',
+      'Comfort-locked pinning',
+    ],
+    presetValue: 'Classic Gujarati Drape & Traditional Styling',
   },
   {
     id: 'hairstyling',
@@ -102,6 +106,7 @@ export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
   {
     label: 'Draping & Entourage',
     children: [
+      { label: 'Classic Gujarati Drape', value: 'Classic Gujarati Drape & Traditional Styling' },
       { label: 'Saree Draping', value: 'Saree Draping (Traditional / Designer)' },
       { label: 'Bridal & Party Hair', value: 'Bridal & Party Hairstyling' },
       { label: 'Bridesmaids & Family', value: 'Party & Bridesmaid Looks' },
@@ -355,14 +360,15 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     id: 'pkg-drape-hair',
     badge: 'Standalone Craft',
     title: 'Saree Draping & Hairstyling',
-    idealFor: 'Half-saree ceremonies, baby showers, puberty functions, and festivals.',
+    idealFor:
+      'Classic Gujarati drape, traditional Gujarati styling, half-saree ceremonies, and festivals.',
     duration: '60 – 90 mins',
     startingFrom: '₹2,500',
     highlights: [
+      'Classic Gujarati drape (seedha pallu) & traditional Gujarati styling',
       'Box-folded & iron-pressed saree draping',
       'Fresh mallipoo floral braiding or sleek bun',
-      'Pin-locked waist & neat border alignment',
-      'Available at studio or home visit',
+      'Pin-locked waist & neat border alignment (studio or home visit)',
     ],
     presetValue: 'Saree Draping (Traditional / Designer)',
   },
@@ -449,6 +455,7 @@ export const CONSULTATION_OPTIONS: GlideSelectOption[] = [
   { value: 'Bridal & Engagement Makeup', label: 'Bridal & Engagement Makeup', tag: 'Bridal' },
   { value: 'Reception & Sangeet Glam', label: 'Reception & Sangeet Glam', tag: 'Evening' },
   { value: 'Saree Draping (Traditional / Designer)', label: 'Saree Draping (Traditional / Designer)', tag: 'Draping' },
+  { value: 'Classic Gujarati Drape & Traditional Styling', label: 'Classic Gujarati Drape & Traditional Styling', tag: 'Gujarati' },
   { value: 'Bridal & Party Hairstyling', label: 'Bridal & Party Hairstyling', tag: 'Hair' },
   { value: 'Party & Bridesmaid Looks', label: 'Party & Bridesmaid Looks', tag: 'Group' },
   { value: 'Bridal Trial Session (1 hr · Adjustable)', label: 'Bridal Trial Session (1 hr · Adjustable)', tag: 'Trial' },
