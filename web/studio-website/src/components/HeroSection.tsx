@@ -18,6 +18,8 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             className="hero-bg-photo"
             src={bridalPortraitHero}
             alt="South Indian bride styled in a maroon silk saree and antique temple gold jewellery"
+            width={1024}
+            height={640}
             fetchPriority="high"
           />
           <div className="hero-bg-scrim" />
@@ -33,6 +35,8 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             className="hero-logo"
             src={primaryDarkLogo}
             alt="Malar’s Makeover Studio butterfly emblem and wordmark"
+            width={204}
+            height={250}
           />
 
           <h1 className="hero-title" id="hero-title">

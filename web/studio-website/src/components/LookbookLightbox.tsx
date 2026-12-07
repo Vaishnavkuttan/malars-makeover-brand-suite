@@ -18,6 +18,7 @@ export function LookbookLightbox({
   onRequestLook,
 }: LookbookLightboxProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
   const activeLook = isOpen ? items[activeIndex!] : null;
@@ -35,6 +36,22 @@ export function LookbookLightbox({
         onNavigate((activeIndex + 1) % items.length);
       } else if (e.key === 'ArrowLeft') {
         onNavigate((activeIndex - 1 + items.length) % items.length);
+      } else if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -57,7 +74,7 @@ export function LookbookLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="lightbox-panel">
+      <div className="lightbox-panel" ref={panelRef}>
         <button
           ref={closeBtnRef}
           type="button"
@@ -69,7 +86,12 @@ export function LookbookLightbox({
         </button>
 
         <div className="lightbox-media">
-          <img src={activeLook.image} alt={activeLook.title} />
+          <img
+            src={activeLook.image}
+            alt={activeLook.title}
+            width={activeLook.width}
+            height={activeLook.height}
+          />
 
           {items.length > 1 && (
             <div className="lightbox-nav">

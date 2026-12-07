@@ -38,8 +38,15 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <a className="header-brand" href="#top" aria-label="Malar’s Makeover Studio home">
-        <img className="header-mark" src={markLightLogo} alt="" aria-hidden="true" />
-        <span className="header-wordmark">
+        <img
+          className="header-mark"
+          src={markLightLogo}
+          alt=""
+          aria-hidden="true"
+          width={34}
+          height={28}
+        />
+        <span className="header-wordmark" translate="no">
           <span className="header-wordmark__name">Malar’s</span>
           <span className="header-wordmark__descriptor">Makeover · Studio</span>
         </span>

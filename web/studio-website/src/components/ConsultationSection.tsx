@@ -135,8 +135,10 @@ export function ConsultationSection({
                 </label>
                 <input
                   id="event-date"
+                  name="eventDate"
                   className="text-input date-input"
                   type="date"
+                  autoComplete="off"
                   min={todayIso}
                   value={eventDate}
                   onClick={(e) => {
@@ -159,10 +161,11 @@ export function ConsultationSection({
                 </label>
                 <input
                   id="client-name"
+                  name="clientName"
                   className="text-input"
                   type="text"
                   autoComplete="name"
-                  placeholder="e.g., Ananya"
+                  placeholder="e.g., Ananya…"
                   value={clientName}
                   onChange={(e) => onClientNameChange(e.target.value)}
                 />
@@ -174,9 +177,11 @@ export function ConsultationSection({
                 </label>
                 <input
                   id="venue-city"
+                  name="venueCity"
                   className="text-input"
                   type="text"
-                  placeholder="e.g., Guduvanchery / Chennai / Outstation"
+                  autoComplete="off"
+                  placeholder="e.g., Guduvanchery / Chennai / Outstation…"
                   value={venueCity}
                   onChange={(e) => onVenueCityChange(e.target.value)}
                 />
@@ -229,6 +234,9 @@ export function ConsultationSection({
                 {noteCopied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
                 <span>{noteCopied ? 'Copied' : 'Copy note'}</span>
               </button>
+              <span className="sr-only" role="status" aria-live="polite">
+                {noteCopied ? 'WhatsApp consultation note copied to clipboard.' : ''}
+              </span>
             </div>
 
             <div className="wa-preview-msg">{whatsappMessage}</div>
@@ -246,9 +254,16 @@ export function ConsultationSection({
             </div>
 
             <div className="ig-qr-strip">
-              <img src={instagramQr} alt="Scan QR code for @malarsmakeover on Instagram" />
+              <img
+                src={instagramQr}
+                alt="Scan QR code for @malarsmakeover on Instagram"
+                width={68}
+                height={68}
+                loading="lazy"
+                decoding="async"
+              />
               <div>
-                <strong>@malarsmakeover</strong>
+                <strong translate="no">@malarsmakeover</strong>
                 <p>Scan on your phone or open Instagram to browse recent brides and reels.</p>
                 <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
                   <Instagram size={13} aria-hidden="true" />

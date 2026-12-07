@@ -124,6 +124,8 @@ export interface LookbookItem {
   caption: string;
   details: string;
   image: string;
+  width: number;
+  height: number;
   objectPosition: string;
   preset: string;
   igUrl: string;
@@ -148,6 +150,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real client showcase from @malarsmakeover. Crafted with breathable undertone-matched base and balanced blush to let natural features and heritage gold stand out.',
     image: igClassicBridal,
+    width: 1440,
+    height: 1440,
     objectPosition: '50% 18%',
     preset: 'Bridal & Engagement Makeup',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/Dflu9q6EhbP/',
@@ -162,6 +166,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real client showcase from @malarsmakeover. Designed to stay fresh and radiant through warm mandapam lighting and hours of traditional rituals.',
     image: igMuhurthamBride,
+    width: 640,
+    height: 640,
     objectPosition: '50% 16%',
     preset: 'Bridal Muhurtham (Full Package)',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/De6OCBlDDTT/',
@@ -176,6 +182,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real client showcase from @malarsmakeover. Pre-pleated silk pallu engineered to frame heirloom necklaces cleanly without slipping.',
     image: igKanjeevaramDrape,
+    width: 360,
+    height: 640,
     objectPosition: '50% 16%',
     preset: 'Saree Draping (Traditional / Designer)',
     igUrl: 'https://www.instagram.com/malarsmakeover/reel/DfPI-QWT4yh/',
@@ -190,6 +198,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real client showcase from @malarsmakeover. Hand-secured volume braiding paired with fresh jasmine florals that hold shape throughout the ceremony.',
     image: igJasmineHairstyle,
+    width: 1440,
+    height: 1440,
     objectPosition: '50% 20%',
     preset: 'Bridal & Party Hairstyling',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/DemFRNTTpe1/',
@@ -204,6 +214,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real client showcase from @malarsmakeover. Paired with pastel beaded blouse styling, stone jewellery, and soft dew-lit cheek highlights.',
     image: igReceptionGlam,
+    width: 640,
+    height: 640,
     objectPosition: '50% 16%',
     preset: 'Reception & Sangeet Glam',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/DY1booOE49Z/',
@@ -218,6 +230,8 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Studio drape study showing a neatly pleated maroon silk pallu with a low-bun jasmine finish.',
     image: silkDrapeLook,
+    width: 819,
+    height: 1024,
     objectPosition: '50% 15%',
     preset: 'Saree Draping (Traditional / Designer)',
     igUrl: INSTAGRAM_URL,

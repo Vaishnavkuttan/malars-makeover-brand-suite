@@ -16,7 +16,7 @@ export function SiteFooter({ whatsappHref }: SiteFooterProps) {
     <>
       <footer className="site-footer">
         <div className="footer-brand-col">
-          <a className="footer-wordmark" href="#top">
+          <a className="footer-wordmark" href="#top" translate="no">
             <span>Malar’s</span>
             <span>Makeover · Studio</span>
           </a>

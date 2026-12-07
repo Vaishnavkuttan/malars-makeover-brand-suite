@@ -61,6 +61,25 @@ html {
   max-width: 100%;
 }
 
+section[id],
+.process-block[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+button,
+a,
+input,
+[role='tab'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(212, 175, 55, 0.22);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 body {
   background: var(--surface-canvas);
   color: var(--ink-primary);
@@ -800,6 +819,7 @@ a {
 
 .filter-pill__count {
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
 
@@ -973,6 +993,7 @@ a {
   padding: var(--space-6);
   background: rgba(22, 4, 7, 0.88);
   backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
 }
 
 .lightbox-panel {
@@ -982,6 +1003,7 @@ a {
   width: min(980px, 100%);
   max-height: 90vh;
   overflow: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-lg);
   background: var(--brand-maroon-deep);
   border: 1px solid var(--border-gold-strong);
@@ -1022,6 +1044,7 @@ a {
 
 .lightbox-media img {
   width: 100%;
+  height: auto;
   max-height: 76vh;
   object-fit: contain;
 }
@@ -1056,6 +1079,7 @@ a {
 .lightbox-counter {
   font-size: 0.875rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--brand-gold-soft);
 }
 
@@ -1372,6 +1396,7 @@ a {
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.15;
   color: var(--ink-primary);
 }
@@ -2075,7 +2100,9 @@ a {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right, 0px))
+      calc(var(--space-3) + env(safe-area-inset-bottom, 0px))
+      max(var(--space-4), env(safe-area-inset-left, 0px));
     background: rgba(43, 7, 12, 0.96);
     border-top: 1px solid var(--border-gold);
     backdrop-filter: blur(10px);

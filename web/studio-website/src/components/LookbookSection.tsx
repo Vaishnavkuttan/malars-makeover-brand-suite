@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Expand, Instagram } from 'lucide-react';
 import MagicBento from './reactbits/MagicBento/MagicBento';
 import { LookbookLightbox } from './LookbookLightbox';
@@ -15,10 +15,29 @@ interface LookbookSectionProps {
   onSelectPreset: (preset: string) => void;
 }
 
+const VALID_CATEGORIES = new Set<LookCategory>(LOOKBOOK_FILTERS.map((f) => f.key));
+
+function readInitialFilter(): LookCategory {
+  if (typeof window === 'undefined') return 'all';
+  const param = new URLSearchParams(window.location.search).get('look') as LookCategory | null;
+  return param && VALID_CATEGORIES.has(param) ? param : 'all';
+}
+
 export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
-  const [lookFilter, setLookFilter] = useState<LookCategory>('all');
+  const [lookFilter, setLookFilter] = useState<LookCategory>(readInitialFilter);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (lookFilter === 'all') {
+      url.searchParams.delete('look');
+    } else {
+      url.searchParams.set('look', lookFilter);
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [lookFilter]);
 
   const filteredLooks = useMemo(
     () =>
@@ -106,7 +125,10 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                   <img
                     src={look.image}
                     alt={look.title}
+                    width={look.width}
+                    height={look.height}
                     style={{ objectPosition: look.objectPosition }}
+                    loading="lazy"
                     decoding="async"
                   />
                   <span className="look-card__badge">{look.tag}</span>

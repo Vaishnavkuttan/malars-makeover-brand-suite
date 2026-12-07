@@ -51,6 +51,9 @@ export function MeetArtistSection({ onBookClick }: MeetArtistSectionProps) {
             <img
               src={artistCertification}
               alt="Malarvizhi M. receiving her Makeup and Hairstyling Master Class Certificate of Achievement and trophy from educator Santhoshi K. at Plush Academy, Chennai"
+              width={1024}
+              height={968}
+              loading="lazy"
               decoding="async"
             />
             <span className="artist-cert-pill">
