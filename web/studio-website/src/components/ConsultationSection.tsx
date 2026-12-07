@@ -112,7 +112,7 @@ export function ConsultationSection({
                     href={whatsappHref}
                     label="Continue on WhatsApp"
                     hoverTitle="Malarvizhi · Bridal Studio"
-                    hoverSubtitle={`${PHONE_DISPLAY} · Open WhatsApp ↗`}
+                    hoverSubtitle="Open WhatsApp"
                     icon={<MessageCircle size={17} />}
                     badge={<ArrowUpRight size={12} strokeWidth={2.4} />}
                     variant="primary"
