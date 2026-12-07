@@ -16,11 +16,11 @@ export function MeetArtistSection({ onBookClick }: MeetArtistSectionProps) {
           <p className="artist-role">Founder &amp; Certified Bridal Makeup Artist</p>
 
           <p className="artist-bio">
-            Professionally certified in Makeup &amp; Hairstyling at{' '}
-            <strong>Plush Academy, Chennai</strong> (ISO 9001:2015) under renowned educator{' '}
-            <strong>Santhoshi K.</strong>, Malarvizhi brings calm, skin-first artistry to every
-            bridal morning—honouring each bride’s natural skin tone, silk weave, and heirloom
-            jewellery without heavy or cakey finishes.
+            Trained and certified in Makeup &amp; Hairstyling at{' '}
+            <strong>Plush Academy, Chennai</strong> (an ISO 9001:2015 certified academy) under
+            educator <strong>Santhoshi K.</strong>, Malarvizhi brings calm, natural skin-matched
+            artistry to every bridal morning—honouring each bride’s real undertone, silk weave,
+            and heirloom jewellery without heavy or cakey finishes.
           </p>
 
           <dl className="artist-credentials">
@@ -29,7 +29,7 @@ export function MeetArtistSection({ onBookClick }: MeetArtistSectionProps) {
                 <Award size={15} aria-hidden="true" />
                 <span>Certification</span>
               </dt>
-              <dd>Plush Academy, Chennai (ISO 9001:2015 Certified)</dd>
+              <dd>Trained at Plush Academy, Chennai (ISO 9001:2015 certified academy)</dd>
             </div>
             <div className="credential-row">
               <dt>
@@ -55,7 +55,7 @@ export function MeetArtistSection({ onBookClick }: MeetArtistSectionProps) {
             />
             <span className="artist-cert-pill">
               <Award size={13} aria-hidden="true" />
-              <span>Plush Academy Certified</span>
+              <span>Certified at Plush Academy</span>
             </span>
           </div>
           <figcaption className="artist-caption">

@@ -46,7 +46,7 @@ export const SERVICES: ServiceDetail[] = [
     id: 'bridal',
     number: '01',
     title: 'Bridal & Engagement Makeup',
-    shortDesc: 'Skin-first HD & luminous South Indian bridal artistry',
+    shortDesc: 'Natural, skin-matched HD & luminous South Indian bridal artistry',
     detail:
       'Humidity-resistant bridal artistry built around your natural undertone, Kanjeevaram silk palette, and temple jewellery—crafted to look effortless in dawn Muhurtham rituals and evening photography alike.',
     duration: '2.5 – 3 hrs',
@@ -235,7 +235,7 @@ export const BRIDAL_TIMELINE: TimelineStep[] = [
   {
     step: '02',
     phase: 'Bridal Prep',
-    title: 'Breathable Skin-First Base',
+    title: 'Breathable, Skin-Matched Base',
     description:
       'Calm hydration, colour correction, and weightless HD blending tailored to Chennai humidity and temple lighting—never cakey or grey.',
   },
@@ -309,7 +309,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     idealFor: 'Complete dawn-to-ceremony South Indian bridal preparation.',
     duration: '3 – 3.5 hrs',
     highlights: [
-      'Skin-first HD & waterproof bridal makeup',
+      'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
       'Temple jewellery, netti chutti & jada setting',
       'Pre-pleated Kanjeevaram silk saree draping',

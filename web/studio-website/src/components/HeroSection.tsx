@@ -44,7 +44,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           </p>
 
           <p className="hero-description">
-            Skin-first South Indian bridal makeup, hairstyling, heritage Kanjeevaram saree draping,
+            Natural, skin-matched South Indian bridal makeup, hairstyling, heritage Kanjeevaram
             saree draping, and coordinated party looks—prepared in studio or right at your wedding
             venue.
           </p>
