@@ -51,8 +51,8 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
 
               <div className="package-card__footer">
                 <div className="package-price-wrap">
-                  <span className="package-quote-note">Starting from</span>
-                  <strong className="package-price-value">{pkg.startingFrom}</strong>
+                  <span className="package-quote-note">{pkg.priceCaption}</span>
+                  <strong className="package-price-value">{pkg.priceValue}</strong>
                 </div>
                 <SpecularButton
                   size="sm"

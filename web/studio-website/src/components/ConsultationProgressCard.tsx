@@ -1,17 +1,14 @@
 import React from 'react';
 import { Calendar, Check, FileText, Sparkles, SlidersHorizontal, UserCheck } from 'lucide-react';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
+import { SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
+import type { BookingSummary, ConsultationState } from '../utils/bookingLogic';
 
 interface ConsultationProgressCardProps {
   bookingStep: number;
   onSelectStep: (step: number) => void;
-  serviceChoice: string;
-  guestCount: number;
-  eventDate: string;
-  venueCity: string;
-  homeVisit: boolean;
-  includeDraping: boolean;
-  includeHair: boolean;
+  state: ConsultationState;
+  summary: BookingSummary;
 }
 
 const TOTAL_STEPS = 4;
@@ -19,62 +16,60 @@ const TOTAL_STEPS = 4;
 export function ConsultationProgressCard({
   bookingStep,
   onSelectStep,
-  serviceChoice,
-  guestCount,
-  eventDate,
-  venueCity,
-  homeVisit,
-  includeDraping,
-  includeHair,
+  state,
+  summary,
 }: ConsultationProgressCardProps) {
-  const activeCount = [homeVisit, includeDraping, includeHair].filter(Boolean).length;
+  const brideService = SERVICE_BY_ID[state.bride.serviceId];
+  const bridesmaidCount = state.includeBridesmaids ? state.bridesmaids.length : 0;
+  const peopleLabel =
+    bridesmaidCount > 0
+      ? `Bride + ${bridesmaidCount} bridesmaid${bridesmaidCount > 1 ? 's' : ''}`
+      : 'Bride only';
 
-  const formattedDate = eventDate
-    ? new Date(`${eventDate}T00:00:00`).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-      })
-    : '';
+  const earliestDateLabel = summary.cancellation.earliestEventDateDisplay;
 
   const headerMeta = [
-    `${guestCount} ${guestCount === 1 ? 'person' : 'people'}`,
-    formattedDate || null,
-    venueCity.trim() || null,
-    bookingStep >= 4 ? 'Ready to send' : `Step ${bookingStep} of 3`,
+    peopleLabel,
+    earliestDateLabel || null,
+    state.venueCity.trim() || null,
+    bookingStep >= 4 ? 'Review ready' : `Step ${bookingStep} of 3`,
   ]
     .filter(Boolean)
     .join(' · ');
 
-  // Rail fills smoothly from node 1 down to the currently active / completed node
   const clampedStep = Math.max(1, Math.min(TOTAL_STEPS, bookingStep));
   const railScale = (clampedStep - 1) / (TOTAL_STEPS - 1);
+
+  const reviewMeta = summary.hasKnownPrices
+    ? `Est. ${formatInr(summary.knownTotalInr)}${summary.hasPriceOnRequest ? '+' : ''}`
+    : 'Price on request';
 
   const steps = [
     {
       num: 1,
-      label: 'Occasion & Guests',
-      meta: `${guestCount} ${guestCount === 1 ? 'person' : 'people'}`,
+      label: 'Service & Occasion',
+      meta: peopleLabel,
       icon: Sparkles,
     },
     {
       num: 2,
       label: 'Date & Venue',
-      meta:
-        formattedDate && venueCity.trim()
-          ? `${formattedDate} · ${venueCity.trim()}`
-          : formattedDate || venueCity.trim() || 'Optional',
+      meta: earliestDateLabel || state.venueCity.trim() || `${summary.rows.length} event${summary.rows.length > 1 ? 's' : ''}`,
       icon: Calendar,
     },
     {
       num: 3,
       label: 'Styling Preferences',
-      meta: activeCount > 0 ? `${activeCount} selected` : 'Custom',
+      meta:
+        summary.validationIssues.some((v) => v.step === 3)
+          ? 'Needs selection'
+          : `${summary.rows.length} look${summary.rows.length > 1 ? 's' : ''}`,
       icon: SlidersHorizontal,
     },
     {
       num: 4,
-      label: 'WhatsApp Note Preview',
-      meta: bookingStep >= 4 ? 'Prepared' : 'Next',
+      label: 'Review & Confirm',
+      meta: bookingStep >= 4 ? reviewMeta : 'Next',
       icon: FileText,
     },
   ];
@@ -89,25 +84,23 @@ export function ConsultationProgressCard({
       grain={0.07}
     >
       <div className="mb-flow" style={{ '--mb-progress': railScale } as React.CSSProperties}>
-        {/* Header Trigger Tile — inspired by MagicBento AutomationVisual */}
         <div className="mb-flow__trigger">
           <span className="mb-flow__glyph" aria-hidden="true">
             <UserCheck size={16} />
           </span>
           <span className="mb-flow__copy">
-            <span className="mb-flow__name">{serviceChoice}</span>
+            <span className="mb-flow__name">{brideService.name}</span>
             <span className="mb-flow__meta">{headerMeta}</span>
           </span>
         </div>
 
-        {/* Connected Progressive Vertical Rail */}
         <ol className="mb-flow__steps" aria-label="Consultation progress">
           <span className="mb-flow__rail" aria-hidden="true">
             <span className="mb-flow__rail-fill" />
           </span>
 
           {steps.map((item) => {
-            const state =
+            const stateTag =
               bookingStep > item.num || (item.num === 4 && bookingStep === 4)
                 ? 'done'
                 : bookingStep === item.num
@@ -115,17 +108,17 @@ export function ConsultationProgressCard({
                   : 'pending';
 
             return (
-              <li key={item.num} className="mb-flow__item" data-state={state}>
+              <li key={item.num} className="mb-flow__item" data-state={stateTag}>
                 <button
                   type="button"
                   className="mb-flow__step-btn"
-                  aria-current={state === 'active' ? 'step' : undefined}
+                  aria-current={stateTag === 'active' ? 'step' : undefined}
                   onClick={() => onSelectStep(item.num)}
                 >
                   <span className="mb-flow__status" aria-hidden="true">
-                    {state === 'pending' && <span className="mb-flow__pending" />}
-                    {state === 'active' && <span className="mb-flow__spinner" />}
-                    {state === 'done' && (
+                    {stateTag === 'pending' && <span className="mb-flow__pending" />}
+                    {stateTag === 'active' && <span className="mb-flow__spinner" />}
+                    {stateTag === 'done' && (
                       <span className="mb-flow__done">
                         <Check size={11} strokeWidth={2.8} />
                       </span>
@@ -143,7 +136,7 @@ export function ConsultationProgressCard({
         <div className="mb-flow__footer">
           <span className="mb-flow__title">Live Booking Pipeline</span>
           <span className="mb-flow__subtitle">
-            Click any stage to jump directly or inspect your live enquiry status.
+            Click any stage to jump directly or review your live consultation estimate.
           </span>
         </div>
       </div>

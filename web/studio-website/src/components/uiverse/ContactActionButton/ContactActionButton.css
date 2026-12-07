@@ -45,6 +45,31 @@
   --ucp-bg-sup: rgba(43, 7, 12, 0.16);
 }
 
+.uiverse-contact-pill--disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.uiverse-contact-pill--disabled:hover,
+.uiverse-contact-pill--disabled:focus-visible {
+  height: 44px;
+  padding: 6px 14px 6px 6px;
+  background-color: var(--ucp-bg);
+}
+
+.uiverse-contact-pill--disabled:hover .uiverse-contact-pill__avatar-wrap,
+.uiverse-contact-pill--disabled:focus-visible .uiverse-contact-pill__avatar-wrap {
+  width: 32px;
+  height: 32px;
+}
+
+.uiverse-contact-pill--disabled:hover .uiverse-contact-pill__resting,
+.uiverse-contact-pill--disabled:focus-visible .uiverse-contact-pill__resting {
+  height: auto;
+  transform: scaleY(1);
+}
+
 .uiverse-contact-pill:hover,
 .uiverse-contact-pill:focus-visible {
   height: 56px;

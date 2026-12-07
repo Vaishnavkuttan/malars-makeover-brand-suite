@@ -1,0 +1,779 @@
+import {
+  BOOKING_ASSUMPTIONS,
+  DEFAULT_SLOT_BY_EVENT,
+  DRAPE_CATEGORIES,
+  EVENT_LABELS,
+  SERVICE_BY_ID,
+  TIME_SLOTS,
+  formatInr,
+  type BridesmaidEventKey,
+  type DrapeCategoryId,
+  type EventKey,
+  type ServiceId,
+  type StylingOptionKey,
+  type TimeSlotId,
+} from '../config/bookingConfig';
+
+export interface DrapeSelection {
+  traditional: number;
+  bridalModern: number;
+  custom: number;
+  customNote: string;
+}
+
+export interface EventStylingState {
+  makeup: boolean;
+  hairstyling: boolean;
+  sareeDraping: boolean;
+}
+
+export interface PersonEventEntry {
+  eventKey: EventKey;
+  date: string; // YYYY-MM-DD or ''
+  slot: TimeSlotId;
+  readyBy: string;
+  inheritBrideSchedule: boolean;
+  styling: EventStylingState;
+  drapes: DrapeSelection;
+}
+
+export interface PersonBooking {
+  id: string;
+  role: 'bride' | 'bridesmaid';
+  label: string;
+  serviceId: ServiceId;
+  events: PersonEventEntry[];
+}
+
+export interface ConsultationState {
+  bride: PersonBooking;
+  includeBridesmaids: boolean;
+  bridesmaidCount: number;
+  bridesmaids: PersonBooking[];
+  clientName: string;
+  venueCity: string;
+}
+
+export interface SummaryRow {
+  rowKey: string;
+  person: string;
+  service: string;
+  event: string;
+  eventKey: EventKey;
+  dateIso: string;
+  dateDisplay: string;
+  slotLabel: string;
+  readyBy: string;
+  timeDisplay: string;
+  stylingDisplay: string;
+  drapeDisplay: string;
+  priceDisplay: string;
+  numericChargeInr: number | null;
+  isPackageIncludedRow?: boolean;
+  hasPriceOnRequest: boolean;
+}
+
+export interface CancellationSummary {
+  status: 'no_date' | 'cancellable' | 'locked';
+  earliestEventDateIso: string | null;
+  earliestEventDateDisplay: string | null;
+  lastCancellationDateIso: string | null;
+  lastCancellationDateDisplay: string | null;
+  daysUntil: number | null;
+  isLocked: boolean;
+  headline: string;
+  detail: string;
+}
+
+export interface ValidationIssue {
+  step: 1 | 2 | 3;
+  message: string;
+}
+
+export interface BookingSummary {
+  rows: SummaryRow[];
+  venueDisplay: string;
+  clientNameDisplay: string;
+  knownTotalInr: number;
+  hasKnownPrices: boolean;
+  hasPriceOnRequest: boolean;
+  totalDisplay: string;
+  totalNote: string;
+  cancellation: CancellationSummary;
+  validationIssues: ValidationIssue[];
+  isValidForConfirmation: boolean;
+}
+
+export function createEmptyDrapes(): DrapeSelection {
+  return { traditional: 0, bridalModern: 0, custom: 0, customNote: '' };
+}
+
+export function createDefaultActiveDrapes(): DrapeSelection {
+  return { traditional: 1, bridalModern: 0, custom: 0, customNote: '' };
+}
+
+export function getTotalDrapes(drapes: DrapeSelection): number {
+  return drapes.traditional + drapes.bridalModern + drapes.custom;
+}
+
+export function createEventEntry(
+  serviceId: ServiceId,
+  eventKey: EventKey,
+  isBridesmaid: boolean
+): PersonEventEntry {
+  const svc = SERVICE_BY_ID[serviceId];
+  const slotDefault = DEFAULT_SLOT_BY_EVENT[eventKey];
+  const makeup =
+    svc.stylingRules.makeup === 'included_locked' || svc.stylingRules.makeup === 'selected_locked';
+  const hairstyling =
+    svc.stylingRules.hairstyling === 'included_locked' ||
+    svc.stylingRules.hairstyling === 'selected_locked';
+  const sareeDraping =
+    svc.stylingRules.sareeDraping === 'included_locked' ||
+    svc.stylingRules.sareeDraping === 'selected_locked';
+
+  return {
+    eventKey,
+    date: '',
+    slot: slotDefault.slot,
+    readyBy: slotDefault.readyBy,
+    inheritBrideSchedule: isBridesmaid,
+    styling: {
+      makeup,
+      hairstyling,
+      sareeDraping,
+    },
+    drapes: sareeDraping ? createDefaultActiveDrapes() : createEmptyDrapes(),
+  };
+}
+
+export function createPersonBooking(
+  id: string,
+  role: 'bride' | 'bridesmaid',
+  label: string,
+  serviceId: ServiceId
+): PersonBooking {
+  const svc = SERVICE_BY_ID[serviceId];
+  return {
+    id,
+    role,
+    label,
+    serviceId,
+    events: svc.defaultEvents.map((ev) => createEventEntry(serviceId, ev, role === 'bridesmaid')),
+  };
+}
+
+export function createInitialConsultationState(
+  initialBrideService: ServiceId = 'bridal-muhurtham'
+): ConsultationState {
+  const safeBrideService = SERVICE_BY_ID[initialBrideService]?.brideEligible
+    ? initialBrideService
+    : 'bridal-muhurtham';
+  return {
+    bride: createPersonBooking('bride', 'bride', 'Bride', safeBrideService),
+    includeBridesmaids: false,
+    bridesmaidCount: 1,
+    bridesmaids: [],
+    clientName: '',
+    venueCity: '',
+  };
+}
+
+export function setBrideService(state: ConsultationState, serviceId: ServiceId): ConsultationState {
+  if (!SERVICE_BY_ID[serviceId]?.brideEligible) return state;
+  return {
+    ...state,
+    bride: createPersonBooking('bride', 'bride', 'Bride', serviceId),
+  };
+}
+
+export function setIncludeBridesmaids(
+  state: ConsultationState,
+  enabled: boolean
+): ConsultationState {
+  if (!enabled) {
+    return {
+      ...state,
+      includeBridesmaids: false,
+      bridesmaids: [],
+    };
+  }
+  const count = clampInt(
+    state.bridesmaidCount,
+    BOOKING_ASSUMPTIONS.minBridesmaids,
+    BOOKING_ASSUMPTIONS.maxBridesmaids
+  );
+  const existing = state.bridesmaids.slice(0, count);
+  while (existing.length < count) {
+    const idx = existing.length + 1;
+    existing.push(
+      createPersonBooking(`bridesmaid-${idx}`, 'bridesmaid', `Bridesmaid ${idx}`, 'bridesmaid-looks')
+    );
+  }
+  return {
+    ...state,
+    includeBridesmaids: true,
+    bridesmaidCount: count,
+    bridesmaids: existing,
+  };
+}
+
+export function setBridesmaidCount(state: ConsultationState, nextCount: number): ConsultationState {
+  const count = clampInt(
+    nextCount,
+    BOOKING_ASSUMPTIONS.minBridesmaids,
+    BOOKING_ASSUMPTIONS.maxBridesmaids
+  );
+  if (!state.includeBridesmaids) {
+    return { ...state, bridesmaidCount: count };
+  }
+  // Reducing count clears removed bridesmaids cleanly
+  const nextList = state.bridesmaids.slice(0, count);
+  while (nextList.length < count) {
+    const idx = nextList.length + 1;
+    nextList.push(
+      createPersonBooking(`bridesmaid-${idx}`, 'bridesmaid', `Bridesmaid ${idx}`, 'bridesmaid-looks')
+    );
+  }
+  return {
+    ...state,
+    bridesmaidCount: count,
+    bridesmaids: nextList,
+  };
+}
+
+export function setBridesmaidService(
+  state: ConsultationState,
+  bridesmaidIndex: number,
+  serviceId: ServiceId
+): ConsultationState {
+  if (!SERVICE_BY_ID[serviceId]?.bridesmaidEligible) return state;
+  const next = state.bridesmaids.map((bm, idx) =>
+    idx === bridesmaidIndex
+      ? createPersonBooking(bm.id, 'bridesmaid', bm.label, serviceId)
+      : bm
+  );
+  return { ...state, bridesmaids: next };
+}
+
+export function toggleBridesmaidEvent(
+  state: ConsultationState,
+  bridesmaidIndex: number,
+  eventKey: BridesmaidEventKey
+): ConsultationState {
+  const next = state.bridesmaids.map((bm, idx) => {
+    if (idx !== bridesmaidIndex || bm.serviceId !== 'bridesmaid-looks') return bm;
+    const exists = bm.events.some((e) => e.eventKey === eventKey);
+    let nextEvents: PersonEventEntry[];
+    if (exists) {
+      // Keep at least one event selected for Bridesmaid Looks
+      if (bm.events.length <= 1) return bm;
+      nextEvents = bm.events.filter((e) => e.eventKey !== eventKey);
+    } else {
+      const order: BridesmaidEventKey[] = ['muhurtham', 'reception', 'sangeet'];
+      nextEvents = [...bm.events, createEventEntry('bridesmaid-looks', eventKey, true)].sort(
+        (a, b) => order.indexOf(a.eventKey as BridesmaidEventKey) - order.indexOf(b.eventKey as BridesmaidEventKey)
+      );
+    }
+    return { ...bm, events: nextEvents };
+  });
+  return { ...state, bridesmaids: next };
+}
+
+export function updatePersonEvent(
+  state: ConsultationState,
+  personId: string,
+  eventKey: EventKey,
+  updater: (entry: PersonEventEntry, person: PersonBooking) => PersonEventEntry
+): ConsultationState {
+  if (state.bride.id === personId) {
+    return {
+      ...state,
+      bride: {
+        ...state.bride,
+        events: state.bride.events.map((e) =>
+          e.eventKey === eventKey ? updater(e, state.bride) : e
+        ),
+      },
+    };
+  }
+  return {
+    ...state,
+    bridesmaids: state.bridesmaids.map((bm) =>
+      bm.id === personId
+        ? {
+            ...bm,
+            events: bm.events.map((e) => (e.eventKey === eventKey ? updater(e, bm) : e)),
+          }
+        : bm
+    ),
+  };
+}
+
+export function toggleEventStyling(
+  entry: PersonEventEntry,
+  serviceId: ServiceId,
+  option: StylingOptionKey,
+  checked: boolean
+): PersonEventEntry {
+  const rule = SERVICE_BY_ID[serviceId].stylingRules[option];
+  if (rule !== 'optional') return entry;
+
+  const nextStyling: EventStylingState = {
+    ...entry.styling,
+    [option]: checked,
+  };
+
+  let nextDrapes = entry.drapes;
+  if (option === 'sareeDraping') {
+    nextDrapes = checked ? createDefaultActiveDrapes() : createEmptyDrapes();
+  }
+
+  return {
+    ...entry,
+    styling: nextStyling,
+    drapes: nextDrapes,
+  };
+}
+
+export function updateDrapeCategoryQty(
+  drapes: DrapeSelection,
+  categoryId: DrapeCategoryId,
+  rawQty: number
+): DrapeSelection {
+  if (!Number.isFinite(rawQty)) return drapes;
+  const sanitized = Math.max(0, Math.floor(rawQty));
+  const otherTotal = getTotalDrapes(drapes) - drapes[categoryId];
+  const maxForCat = Math.max(0, BOOKING_ASSUMPTIONS.maxSareeQtyPerEvent - otherTotal);
+  const minForCat = otherTotal === 0 ? BOOKING_ASSUMPTIONS.minSareeQtyPerEvent : 0;
+  const nextQty = clampInt(sanitized, minForCat, maxForCat);
+
+  const next: DrapeSelection = {
+    ...drapes,
+    [categoryId]: nextQty,
+  };
+  if (categoryId === 'custom' && nextQty === 0) {
+    next.customNote = '';
+  }
+  return next;
+}
+
+export function clampInt(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.floor(value)));
+}
+
+export function getBrideEventForKey(
+  bride: PersonBooking,
+  eventKey: EventKey
+): PersonEventEntry | undefined {
+  return bride.events.find((e) => e.eventKey === eventKey);
+}
+
+export function resolveEventSchedule(
+  person: PersonBooking,
+  entry: PersonEventEntry,
+  bride: PersonBooking
+): { date: string; slot: TimeSlotId; readyBy: string; inherited: boolean } {
+  if (person.role === 'bridesmaid' && entry.inheritBrideSchedule) {
+    const brideMatch = getBrideEventForKey(bride, entry.eventKey);
+    if (brideMatch) {
+      return {
+        date: brideMatch.date,
+        slot: brideMatch.slot,
+        readyBy: brideMatch.readyBy,
+        inherited: true,
+      };
+    }
+  }
+  return {
+    date: entry.date,
+    slot: entry.slot,
+    readyBy: entry.readyBy,
+    inherited: false,
+  };
+}
+
+/**
+ * Check if Bride's Reception & Sangeet Glam has both events on the same date
+ * (or neither dated yet -> treated as combined 1-drape allowance until split across dates).
+ */
+export function isReceptionSangeetSameDate(bride: PersonBooking): boolean {
+  if (bride.serviceId !== 'reception-sangeet') return false;
+  const rec = bride.events.find((e) => e.eventKey === 'reception');
+  const san = bride.events.find((e) => e.eventKey === 'sangeet');
+  if (!rec || !san) return true;
+  if (!rec.date && !san.date) return true;
+  if (rec.date && san.date && rec.date === san.date) return true;
+  if (!rec.date || !san.date) return true;
+  return false;
+}
+
+/**
+ * Asia/Kolkata (IST) calendar helpers — immune to browser timezone differences.
+ */
+export function getTodayIstIso(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BOOKING_ASSUMPTIONS.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const year = parts.find((p) => p.type === 'year')?.value ?? '2026';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${year}-${month}-${day}`;
+}
+
+function parseIsoToUtcMs(iso: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+export function diffCalendarDays(fromIso: string, toIso: string): number | null {
+  const a = parseIsoToUtcMs(fromIso);
+  const b = parseIsoToUtcMs(toIso);
+  if (a === null || b === null) return null;
+  return Math.round((b - a) / 86_400_000);
+}
+
+export function addCalendarDays(iso: string, deltaDays: number): string {
+  const ms = parseIsoToUtcMs(iso);
+  if (ms === null) return iso;
+  const dt = new Date(ms + deltaDays * 86_400_000);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function formatCalendarDate(iso: string): string {
+  const ms = parseIsoToUtcMs(iso);
+  if (ms === null) return 'Not selected';
+  const dt = new Date(ms);
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(dt);
+}
+
+export function evaluateCancellationPolicy(
+  eventDateIsos: string[],
+  todayIst: string = getTodayIstIso()
+): CancellationSummary {
+  const validDates = eventDateIsos.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (validDates.length === 0) {
+    return {
+      status: 'no_date',
+      earliestEventDateIso: null,
+      earliestEventDateDisplay: null,
+      lastCancellationDateIso: null,
+      lastCancellationDateDisplay: null,
+      daysUntil: null,
+      isLocked: false,
+      headline: '7-day cancellation policy applies',
+      detail:
+        'Bookings cannot be cancelled within 7 days of the earliest event date (exactly 7 days before counts as locked). Select your event date(s) to see the exact cutoff date.',
+    };
+  }
+
+  const earliest = validDates[0];
+  const earliestDisplay = formatCalendarDate(earliest);
+  const daysUntil = diffCalendarDays(todayIst, earliest) ?? 0;
+  // Cutoff: exactly 7 days before counts as locked -> last cancellable day is 8 days before event
+  const lastCancelIso = addCalendarDays(earliest, -(BOOKING_ASSUMPTIONS.cancellationCutoffDays + 1));
+  const lastCancelDisplay = formatCalendarDate(lastCancelIso);
+  const isLocked = daysUntil <= BOOKING_ASSUMPTIONS.cancellationCutoffDays;
+
+  if (isLocked) {
+    const timingDesc =
+      daysUntil < 0
+        ? 'in the past'
+        : daysUntil === 0
+          ? 'today'
+          : daysUntil === 1
+            ? '1 day away'
+            : `${daysUntil} days away`;
+    return {
+      status: 'locked',
+      earliestEventDateIso: earliest,
+      earliestEventDateDisplay: earliestDisplay,
+      lastCancellationDateIso: lastCancelIso,
+      lastCancellationDateDisplay: lastCancelDisplay,
+      daysUntil,
+      isLocked: true,
+      headline: 'Non-cancellable once confirmed',
+      detail: `Your earliest event (${earliestDisplay}) is ${timingDesc} — within the 7-day lock window (last cancellation date was ${lastCancelDisplay}). This booking cannot be cancelled once confirmed.`,
+    };
+  }
+
+  return {
+    status: 'cancellable',
+    earliestEventDateIso: earliest,
+    earliestEventDateDisplay: earliestDisplay,
+    lastCancellationDateIso: lastCancelIso,
+    lastCancellationDateDisplay: lastCancelDisplay,
+    daysUntil,
+    isLocked: false,
+    headline: `Last cancellation date: ${lastCancelDisplay}`,
+    detail: `Free cancellation up to ${lastCancelDisplay} (IST). Starting 7 days before your earliest event (${earliestDisplay}), the booking is locked and non-cancellable.`,
+  };
+}
+
+export function formatDrapeSelection(drapes: DrapeSelection): string {
+  const parts: string[] = [];
+  for (const cat of DRAPE_CATEGORIES) {
+    const qty = drapes[cat.id];
+    if (qty > 0) {
+      if (cat.id === 'custom' && drapes.customNote.trim()) {
+        parts.push(`${cat.label} × ${qty} (${drapes.customNote.trim()})`);
+      } else {
+        parts.push(`${cat.label} × ${qty}`);
+      }
+    }
+  }
+  return parts.length > 0 ? parts.join(', ') : 'None';
+}
+
+export function formatStylingSelection(styling: EventStylingState): string {
+  const chosen: string[] = [];
+  if (styling.makeup) chosen.push('Makeup');
+  if (styling.hairstyling) chosen.push('Hairstyling');
+  if (styling.sareeDraping) chosen.push('Saree Draping');
+  return chosen.length > 0 ? chosen.join(', ') : 'None selected';
+}
+
+export function buildBookingSummary(
+  state: ConsultationState,
+  todayIst: string = getTodayIstIso()
+): BookingSummary {
+  const people: PersonBooking[] = [
+    state.bride,
+    ...(state.includeBridesmaids ? state.bridesmaids : []),
+  ];
+  const rows: SummaryRow[] = [];
+  const validationIssues: ValidationIssue[] = [];
+  const allDates: string[] = [];
+  let knownTotalInr = 0;
+  let hasKnownPrices = false;
+  let hasPriceOnRequest = false;
+
+  const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride);
+
+  for (const person of people) {
+    const svc = SERVICE_BY_ID[person.serviceId];
+
+    person.events.forEach((entry, eventIdx) => {
+      const schedule = resolveEventSchedule(person, entry, state.bride);
+      if (schedule.date) {
+        allDates.push(schedule.date);
+        const days = diffCalendarDays(todayIst, schedule.date);
+        if (days !== null && days < 0) {
+          validationIssues.push({
+            step: 2,
+            message: `${person.label} (${EVENT_LABELS[entry.eventKey]}): Event date cannot be in the past.`,
+          });
+        }
+      }
+
+      // Validate Bridesmaid Looks requires at least one toggle per selected event
+      const selectedToggleCount =
+        (entry.styling.makeup ? 1 : 0) +
+        (entry.styling.hairstyling ? 1 : 0) +
+        (entry.styling.sareeDraping ? 1 : 0);
+      if (person.serviceId === 'bridesmaid-looks' && selectedToggleCount === 0) {
+        validationIssues.push({
+          step: 3,
+          message: `${person.label} (${EVENT_LABELS[entry.eventKey]}): Select at least one styling option (Makeup, Hairstyling, or Saree Draping).`,
+        });
+      }
+
+      const isSharedSangeetRow =
+        person.role === 'bride' &&
+        person.serviceId === 'reception-sangeet' &&
+        sameDateRecSangeet &&
+        entry.eventKey === 'sangeet';
+
+      const effectiveDrapes = isSharedSangeetRow ? createEmptyDrapes() : entry.drapes;
+      const totalDrapeQty = getTotalDrapes(effectiveDrapes);
+
+      if (entry.styling.sareeDraping && !isSharedSangeetRow) {
+        if (
+          totalDrapeQty < BOOKING_ASSUMPTIONS.minSareeQtyPerEvent ||
+          totalDrapeQty > BOOKING_ASSUMPTIONS.maxSareeQtyPerEvent
+        ) {
+          validationIssues.push({
+            step: 3,
+            message: `${person.label} (${EVENT_LABELS[entry.eventKey]}): Saree quantity must be between ${BOOKING_ASSUMPTIONS.minSareeQtyPerEvent} and ${BOOKING_ASSUMPTIONS.maxSareeQtyPerEvent}.`,
+          });
+        }
+      }
+
+      // Compute price & extra sarees for this row
+      let priceDisplay = 'Price on request';
+      let numericChargeInr: number | null = null;
+      let rowHasPor = false;
+      let isPackageIncludedRow = false;
+
+      if (svc.isFullPackage && svc.basePriceInr !== null) {
+        const includedDrapes = isSharedSangeetRow ? 0 : 1;
+        const extraSarees = isSharedSangeetRow ? 0 : Math.max(0, totalDrapeQty - includedDrapes);
+
+        if (eventIdx === 0) {
+          numericChargeInr = svc.basePriceInr;
+          knownTotalInr += svc.basePriceInr;
+          hasKnownPrices = true;
+          priceDisplay = `Starting from ${formatInr(svc.basePriceInr)}`;
+        } else {
+          isPackageIncludedRow = true;
+          numericChargeInr = null;
+          priceDisplay = 'Included in package';
+        }
+
+        if (extraSarees > 0) {
+          rowHasPor = true;
+          hasPriceOnRequest = true;
+          priceDisplay += ` + ${extraSarees} extra saree${extraSarees > 1 ? 's' : ''} (Price on request)`;
+        }
+      } else if (person.serviceId === 'bridal-trial' && svc.basePriceInr !== null) {
+        numericChargeInr = svc.basePriceInr;
+        knownTotalInr += svc.basePriceInr;
+        hasKnownPrices = true;
+        priceDisplay = `Starting from ${formatInr(svc.basePriceInr)}`;
+      } else if (person.serviceId === 'bridesmaid-looks') {
+        const allThree =
+          entry.styling.makeup && entry.styling.hairstyling && entry.styling.sareeDraping;
+        if (allThree && svc.fullBundlePriceInr) {
+          numericChargeInr = svc.fullBundlePriceInr;
+          knownTotalInr += svc.fullBundlePriceInr;
+          hasKnownPrices = true;
+          const extraSarees = Math.max(0, totalDrapeQty - 1);
+          priceDisplay = `Starting from ${formatInr(svc.fullBundlePriceInr)}`;
+          if (extraSarees > 0) {
+            rowHasPor = true;
+            hasPriceOnRequest = true;
+            priceDisplay += ` + ${extraSarees} extra saree${extraSarees > 1 ? 's' : ''} (Price on request)`;
+          }
+        } else {
+          rowHasPor = true;
+          hasPriceOnRequest = true;
+          priceDisplay = 'Price on request';
+        }
+      } else {
+        // Saree Draping (Traditional/Modern) and Party Makeup & Hairstyling -> Price on request
+        rowHasPor = true;
+        hasPriceOnRequest = true;
+        priceDisplay = 'Price on request';
+      }
+
+      const drapeDisplay = !entry.styling.sareeDraping
+        ? '—'
+        : isSharedSangeetRow
+          ? 'Included with Reception (same date)'
+          : formatDrapeSelection(effectiveDrapes);
+
+      const slotCfg = TIME_SLOTS[schedule.slot];
+      rows.push({
+        rowKey: `${person.id}-${entry.eventKey}`,
+        person: person.label,
+        service: svc.name,
+        event: EVENT_LABELS[entry.eventKey],
+        eventKey: entry.eventKey,
+        dateIso: schedule.date,
+        dateDisplay: schedule.date ? formatCalendarDate(schedule.date) : 'Date not chosen',
+        slotLabel: slotCfg.label,
+        readyBy: schedule.readyBy,
+        timeDisplay: `${slotCfg.label} · Ready by ${schedule.readyBy}`,
+        stylingDisplay: formatStylingSelection(entry.styling),
+        drapeDisplay,
+        priceDisplay,
+        numericChargeInr,
+        isPackageIncludedRow,
+        hasPriceOnRequest: rowHasPor,
+      });
+    });
+  }
+
+  let totalDisplay: string;
+  let totalNote: string;
+
+  if (hasKnownPrices && hasPriceOnRequest) {
+    totalDisplay = `Estimated Total: Starting from ${formatInr(knownTotalInr)}`;
+    totalNote =
+      'Excludes "Price on request" items (custom/extra sarees, standalone draping, party or partial bridesmaid selections). Final quote confirmed on WhatsApp or call.';
+  } else if (hasKnownPrices) {
+    totalDisplay = `Estimated Total: Starting from ${formatInr(knownTotalInr)}`;
+    totalNote =
+      'Estimate based on "Starting from" package rates. Final quote confirmed after reviewing venue and ceremony details.';
+  } else {
+    totalDisplay = 'Estimated Total: Price on request';
+    totalNote =
+      'All selected items are "Price on request" and excluded from a fixed numeric total (never ₹0). Final quote confirmed on WhatsApp or call.';
+  }
+
+  const cancellation = evaluateCancellationPolicy(allDates, todayIst);
+
+  return {
+    rows,
+    venueDisplay: state.venueCity.trim() || 'Not specified yet',
+    clientNameDisplay: state.clientName.trim() || 'Not provided',
+    knownTotalInr,
+    hasKnownPrices,
+    hasPriceOnRequest,
+    totalDisplay,
+    totalNote,
+    cancellation,
+    validationIssues,
+    isValidForConfirmation: validationIssues.length === 0,
+  };
+}
+
+/**
+ * Single shared formatter for BOTH the on-screen WhatsApp Note Preview
+ * and the URL-encoded https://wa.me/... message.
+ */
+export function buildWhatsAppNote(summary: BookingSummary): string {
+  const lines: string[] = [
+    `Hello Malar's Makeover Studio,`,
+    `I would like to enquire about booking a consultation:`,
+    '',
+  ];
+
+  if (summary.clientNameDisplay !== 'Not provided') {
+    lines.push(`Client Name: ${summary.clientNameDisplay}`);
+  }
+  lines.push(`Venue / City: ${summary.venueDisplay}`);
+  lines.push('');
+
+  summary.rows.forEach((row, idx) => {
+    lines.push(`${idx + 1}. ${row.person} — ${row.event}`);
+    lines.push(`   • Service: ${row.service}`);
+    lines.push(`   • Date: ${row.dateDisplay}`);
+    lines.push(`   • Time: ${row.timeDisplay}`);
+    lines.push(`   • Styling: ${row.stylingDisplay}`);
+    if (row.drapeDisplay !== '—') {
+      lines.push(`   • Saree Draping: ${row.drapeDisplay}`);
+    }
+    lines.push(`   • Price: ${row.priceDisplay}`);
+  });
+
+  lines.push('');
+  lines.push(summary.totalDisplay);
+  if (summary.hasPriceOnRequest) {
+    lines.push(`Note: ${summary.totalNote}`);
+  }
+
+  lines.push('');
+  lines.push(`Cancellation Policy: ${summary.cancellation.headline}`);
+  lines.push(summary.cancellation.detail);
+  lines.push('');
+  lines.push('Please share availability and final quote details. Thank you!');
+
+  return lines.join('\n');
+}
+
+export function getBookingFingerprint(state: ConsultationState): string {
+  return JSON.stringify(state);
+}

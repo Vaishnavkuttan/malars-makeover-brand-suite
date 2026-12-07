@@ -1,6 +1,6 @@
 import type { BranchedMenuItem } from '../components/reactbits/BranchedMenu/BranchedMenu';
-import type { GlideSelectOption } from '../components/reactbits/GlideSelect/GlideSelect';
 import type { MagicBentoItem } from '../components/reactbits/MagicBento/MagicBento';
+import { SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
 
 import silkDrapeLook from '../assets/silk-drape-look.jpg';
 
@@ -45,50 +45,50 @@ export const SERVICES: ServiceDetail[] = [
   {
     id: 'bridal',
     number: '01',
-    title: 'Bridal & Engagement Makeup',
+    title: 'Bridal Engagement Makeover',
     shortDesc: 'Natural, skin-matched HD & luminous South Indian bridal artistry',
     detail:
-      'Humidity-resistant bridal artistry built around your natural undertone, saree colours, and jewellery—crafted to look effortless in dawn Muhurtham rituals and evening photography alike.',
+      'Humidity-resistant bridal artistry built around your natural undertone, saree colours, and jewellery—crafted to look effortless in dawn Muhurtham rituals, engagements, and evening photography alike.',
     duration: '2.5 – 3 hrs',
     includes: ['Custom skin prep', 'Undertone-matched HD base', 'Waterproof eye & lash styling'],
-    presetValue: 'Bridal & Engagement Makeup',
+    presetValue: 'Bridal Engagement Makeover',
   },
   {
     id: 'draping',
     number: '02',
-    title: 'Saree Draping',
-    shortDesc: 'Classic Gujarati drape, box-pleating & designer silhouettes',
+    title: 'Saree Draping (Traditional/Modern)',
+    shortDesc: 'Traditional & regional drapes, bridal & modern variations, and custom styling',
     detail:
-      'Neat, pre-ironed pleating and secure pinning for Classic Gujarati drapes, traditional styling, and modern designer sarees—so the pallu and pleats stay crisp and comfortable all day.',
+      'Neat, pre-ironed pleating and secure pinning for traditional & regional drapes, bridal & modern variations, and custom saree styles—so the pallu and pleats stay crisp and comfortable all day.',
     duration: '30 – 45 mins',
     includes: [
-      'Classic Gujarati & traditional drapes',
+      'Traditional, regional & modern drapes',
       'Pre-pleating & iron-press',
       'Comfort-locked pinning',
     ],
-    presetValue: 'Classic Gujarati Drape & Traditional Styling',
+    presetValue: 'Saree Draping (Traditional/Modern)',
   },
   {
     id: 'hairstyling',
     number: '03',
-    title: 'Heritage Floral & Bridal Hairstyling',
-    shortDesc: 'Fresh mallipoo braids, poola jada & reception waves',
+    title: 'Party Makeup & Hairstyling',
+    shortDesc: 'Luminous party makeup paired with fresh jasmine braids & sculpted waves',
     detail:
-      'From traditional South Indian fresh jasmine braids and temple jada billa ornamentation to soft sculpted buns and modern textured reception waves secured for long celebrations.',
+      'Camera-ready party makeup paired with traditional South Indian floral braids, antique jada setting, or soft sculpted buns and modern waves tailored for weddings and festive occasions.',
     duration: '60 – 90 mins',
-    includes: ['Fresh jasmine & floral pinning', 'Antique jada & netti chutti set', 'Reception change-over ready'],
-    presetValue: 'Bridal & Party Hairstyling',
+    includes: ['Natural party makeup finish', 'Fresh jasmine & floral pinning', 'Long-wear hair styling'],
+    presetValue: 'Party Makeup & Hairstyling',
   },
   {
     id: 'party',
     number: '04',
-    title: 'Party, Bridesmaid & Family Looks',
-    shortDesc: 'Coordinated radiant styling for mothers, sisters & guests',
+    title: 'Bridesmaid Looks',
+    shortDesc: 'Flexible Makeup, Hairstyling & Saree Draping per ceremony for bridesmaids',
     detail:
-      'Refined, camera-ready makeup, draping, and hairstyling for bridesmaids, mothers of the bride, and family members so the entire wedding party looks harmonious without feeling overdone.',
-    duration: '45 – 75 mins / guest',
-    includes: ['Soft luminous skin finish', 'Custom hair & floral pin-up', 'Group booking scheduling'],
-    presetValue: 'Party & Bridesmaid Looks',
+      'Coordinated makeup, hairstyling, and saree draping for up to 3 bridesmaids directly in the booking planner—choose individual services or the complete 3-service bundle per event.',
+    duration: '45 – 75 mins / event',
+    includes: ['Optional Makeup, Hair & Draping per event', 'Muhurtham, Reception & Sangeet support', 'Synchronised bridal timeline'],
+    presetValue: 'Bridesmaid Looks',
   },
 ];
 
@@ -96,20 +96,22 @@ export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
   {
     label: 'Bridal Ceremonies',
     children: [
-      { label: 'Muhurtham Bride', value: 'Bridal Muhurtham (Full Package)' },
-      { label: '2-Look Wedding Combo', value: '2-Look Wedding Combo (Muhurtham + Reception)' },
-      { label: 'Engagement Look', value: 'Bridal & Engagement Makeup' },
-      { label: 'Reception Glam', value: 'Reception & Sangeet Glam' },
-      { label: 'Bridal Trial', value: 'Bridal Trial Session (1 hr · Adjustable)' },
+      { label: 'Bridal Muhurtham (Full Package)', value: 'Bridal Muhurtham (Full Package)' },
+      {
+        label: '2-Look Wedding Combo (Muhurtham + Reception)',
+        value: '2-Look Wedding Combo (Muhurtham + Reception)',
+      },
+      { label: 'Bridal Engagement Makeover', value: 'Bridal Engagement Makeover' },
+      { label: 'Reception & Sangeet Glam', value: 'Reception & Sangeet Glam' },
+      { label: 'Bridal Trial Session', value: 'Bridal Trial Session' },
     ],
   },
   {
     label: 'Draping & Entourage',
     children: [
-      { label: 'Classic Gujarati Drape', value: 'Classic Gujarati Drape & Traditional Styling' },
-      { label: 'Saree Draping', value: 'Saree Draping (Traditional / Designer)' },
-      { label: 'Bridal & Party Hair', value: 'Bridal & Party Hairstyling' },
-      { label: 'Bridesmaids & Family', value: 'Party & Bridesmaid Looks' },
+      { label: 'Saree Draping (Traditional/Modern)', value: 'Saree Draping (Traditional/Modern)' },
+      { label: 'Party Makeup & Hairstyling', value: 'Party Makeup & Hairstyling' },
+      { label: 'Bridesmaid Looks', value: 'Bridesmaid Looks' },
     ],
   },
 ];
@@ -153,7 +155,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     width: 1440,
     height: 1440,
     objectPosition: '50% 18%',
-    preset: 'Bridal & Engagement Makeup',
+    preset: 'Bridal Engagement Makeover',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/Dflu9q6EhbP/',
   },
   {
@@ -185,7 +187,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     width: 360,
     height: 640,
     objectPosition: '50% 16%',
-    preset: 'Saree Draping (Traditional / Designer)',
+    preset: 'Saree Draping (Traditional/Modern)',
     igUrl: 'https://www.instagram.com/malarsmakeover/reel/DfPI-QWT4yh/',
   },
   {
@@ -201,7 +203,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     width: 1440,
     height: 1440,
     objectPosition: '50% 20%',
-    preset: 'Bridal & Party Hairstyling',
+    preset: 'Party Makeup & Hairstyling',
     igUrl: 'https://www.instagram.com/malarsmakeover/p/DemFRNTTpe1/',
   },
   {
@@ -233,7 +235,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     width: 819,
     height: 1024,
     objectPosition: '50% 15%',
-    preset: 'Saree Draping (Traditional / Designer)',
+    preset: 'Saree Draping (Traditional/Modern)',
     igUrl: INSTAGRAM_URL,
   },
 ];
@@ -317,7 +319,8 @@ export interface BridalPackage {
   title: string;
   idealFor: string;
   duration: string;
-  startingFrom: string;
+  priceCaption: string;
+  priceValue: string;
   highlights: string[];
   presetValue: string;
   featured?: boolean;
@@ -327,94 +330,131 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
   {
     id: 'pkg-muhurtham',
     badge: 'Most Requested',
-    title: 'Muhurtham Bridal Signature',
+    title: SERVICE_BY_ID['bridal-muhurtham'].name,
     idealFor: 'Complete dawn-to-ceremony South Indian bridal preparation.',
     duration: '3 – 3.5 hrs',
-    startingFrom: '₹15,000',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['bridal-muhurtham'].basePriceInr!),
     highlights: [
       'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
       'Temple jewellery, netti chutti & jada setting',
-      'Pre-pleated saree draping',
+      'Includes 1 pre-pleated saree drape (extra sarees: Price on request)',
     ],
-    presetValue: 'Bridal Muhurtham (Full Package)',
+    presetValue: SERVICE_BY_ID['bridal-muhurtham'].name,
     featured: true,
   },
   {
     id: 'pkg-combo',
     badge: 'Best Value',
-    title: '2-Look Wedding Combo',
-    idealFor: 'Muhurtham + Reception or Engagement handled with cohesive styling.',
+    title: SERVICE_BY_ID['two-look-combo'].name,
+    idealFor: 'Muhurtham + Reception handled across separate dates or slots with cohesive styling.',
     duration: '2 Ceremonies',
-    startingFrom: '₹26,000',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['two-look-combo'].basePriceInr!),
     highlights: [
-      'Two distinct full looks across Muhurtham & Reception/Engagement',
+      'Two distinct full looks for Muhurtham & Reception',
       'Natural, skin-matched HD bridal makeup for both events',
-      'Hairstyling & pre-pleated saree draping for each look',
-      'Includes 1 complimentary saree drape for Mother of the Bride',
+      'Hairstyling & 1 saree drape included per look',
+      'Extra sarees quoted on request',
     ],
-    presetValue: '2-Look Wedding Combo (Muhurtham + Reception)',
+    presetValue: SERVICE_BY_ID['two-look-combo'].name,
+  },
+  {
+    id: 'pkg-engagement',
+    badge: 'Engagement',
+    title: SERVICE_BY_ID['bridal-engagement'].name,
+    idealFor: 'Soft, radiant bridal finish tailored for engagement ceremonies & daylight photography.',
+    duration: '2 – 2.5 hrs',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['bridal-engagement'].basePriceInr!),
+    highlights: [
+      'Undertone-matched HD engagement makeup',
+      'Floral braid, sleek bun, or soft waves hairstyling',
+      'Includes 1 saree drape (extra sarees: Price on request)',
+      'Jewellery & lash styling included',
+    ],
+    presetValue: SERVICE_BY_ID['bridal-engagement'].name,
   },
   {
     id: 'pkg-reception',
-    badge: 'Evening & Engagement',
-    title: 'Engagement & Reception Glam',
-    idealFor: 'Dewy, flash-balanced looks for engagements, sangeet, and receptions.',
+    badge: 'Evening Glam',
+    title: SERVICE_BY_ID['reception-sangeet'].name,
+    idealFor: 'Dewy, flash-balanced looks for Reception and Sangeet celebrations.',
     duration: '2 – 2.5 hrs',
-    startingFrom: '₹12,000',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['reception-sangeet'].basePriceInr!),
     highlights: [
       'Luminous soft-sculpted evening makeup',
       'Textured waves, soft curls, or sleek low bun',
-      'Designer saree, tissue silk, or lehenga draping',
+      '1 drape included on same date (1 per event if dates differ)',
       'Lash styling & long-wear lip finish',
     ],
-    presetValue: 'Reception & Sangeet Glam',
+    presetValue: SERVICE_BY_ID['reception-sangeet'].name,
   },
   {
-    id: 'pkg-drape-hair',
+    id: 'pkg-drape',
     badge: 'Standalone Craft',
-    title: 'Saree Draping & Hairstyling',
-    idealFor:
-      'Classic Gujarati drape, traditional Gujarati styling, half-saree ceremonies, and festivals.',
-    duration: '60 – 90 mins',
-    startingFrom: '₹2,500',
+    title: SERVICE_BY_ID['saree-draping'].name,
+    idealFor: 'Traditional & regional drapes, bridal & modern variations, and custom drape styles.',
+    duration: '30 – 45 mins',
+    priceCaption: 'Custom Quote',
+    priceValue: 'Price on request',
     highlights: [
-      'Classic Gujarati drape (seedha pallu) & traditional Gujarati styling',
-      'Box-folded & iron-pressed saree draping',
-      'Fresh mallipoo floral braiding or sleek bun',
-      'Pin-locked waist & neat border alignment (studio or home visit)',
+      'Traditional & Regional Drapes (including Classic Gujarati)',
+      'Bridal & Modern Variations',
+      'Custom Drapes tailored to your outfit note',
+      'Box-folded, pre-pleated & pin-locked comfort',
     ],
-    presetValue: 'Saree Draping (Traditional / Designer)',
+    presetValue: SERVICE_BY_ID['saree-draping'].name,
   },
   {
-    id: 'pkg-entourage',
-    badge: 'Group Bookings',
-    title: 'Bridesmaids & Family Entourage',
-    idealFor: 'Coordinated looks for mothers, sisters, bridesmaids, and close guests.',
-    duration: '2 – 15 guests',
-    startingFrom: '₹3,000 / guest',
+    id: 'pkg-party',
+    badge: 'Events & Festive',
+    title: SERVICE_BY_ID['party-makeup-hair'].name,
+    idealFor: 'Polished makeup and hairstyling for receptions, festive gatherings, and family events.',
+    duration: '60 – 90 mins',
+    priceCaption: 'Custom Quote',
+    priceValue: 'Price on request',
     highlights: [
-      'Fresh, breathable party makeup per guest',
-      'Custom saree draping & neat hairstyling',
-      'Synchronised ready-by-ceremony timeline',
-      'Tailored group quotes via WhatsApp',
+      'Breathable, luminous party makeup finish',
+      'Custom hairstyling (braids, buns, or soft waves)',
+      'Long-wear eye & lip styling',
+      'Available at studio or event venue',
     ],
-    presetValue: 'Party & Bridesmaid Looks',
+    presetValue: SERVICE_BY_ID['party-makeup-hair'].name,
+  },
+  {
+    id: 'pkg-bridesmaid',
+    badge: 'Up to 3 Bridesmaids',
+    title: SERVICE_BY_ID['bridesmaid-looks'].name,
+    idealFor: 'Flexible per-event styling across Muhurtham, Reception, and Sangeet Glam.',
+    duration: 'Per ceremony',
+    priceCaption: 'All 3 services · Starting from',
+    priceValue: `${formatInr(SERVICE_BY_ID['bridesmaid-looks'].fullBundlePriceInr!)} / event`,
+    highlights: [
+      'Select Makeup, Hairstyling & Saree Draping independently per event',
+      'All 3 selected: ₹3,000 starting bundle (includes 1 saree drape)',
+      '1 or 2 services selected: Price on request',
+      'Add up to 3 bridesmaids directly in Book a Consultation',
+    ],
+    presetValue: SERVICE_BY_ID['bridesmaid-looks'].name,
   },
   {
     id: 'pkg-trial',
     badge: 'Try Before Booking',
-    title: 'Bridal Trial Session',
+    title: SERVICE_BY_ID['bridal-trial'].name,
     idealFor: 'Preview your base finish, undertone match & eye look before locking your date.',
     duration: '60 mins · Studio',
-    startingFrom: '₹2,500',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['bridal-trial'].basePriceInr!),
     highlights: [
       'In-studio foundation shade & undertone matching',
       'Custom eye look & coverage finish preview',
       'Saree, jewellery & ceremony timeline planning',
       '100% adjusted into your bridal bill if booked within 7 days',
     ],
-    presetValue: 'Bridal Trial Session (1 hr · Adjustable)',
+    presetValue: SERVICE_BY_ID['bridal-trial'].name,
   },
 ];
 
@@ -453,24 +493,12 @@ export const BRIDAL_FAQS: FaqItem[] = [
     id: 'faq-entourage',
     question: 'Can we book bridesmaids, mothers, and sisters along with the bride?',
     answer:
-      'Yes. Use the Guests selector in the Consultation section below (up to 15 people) so we can plan the exact start time and assistant team needed to get everyone ready without delaying the bride.',
+      'Yes. In the Book a Consultation section below, toggle on the optional Bridesmaids block to add 1 to 3 bridesmaids—each with their own service, events, dates, and styling preferences. For larger family groups, mention your headcount when messaging us on WhatsApp.',
   },
   {
     id: 'faq-pricing',
     question: 'How do I receive a quote and confirm my booking?',
     answer:
-      'Because every ceremony varies by look count, saree transitions, travel location, and group size, we share clear custom package details directly on WhatsApp. Simply pick your ceremony details below and tap "Continue on WhatsApp"—no forms are stored online.',
+      'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will see an itemized summary table, estimated total, and cancellation cutoff date—ready to download as an image or send directly on WhatsApp.',
   },
-];
-
-export const CONSULTATION_OPTIONS: GlideSelectOption[] = [
-  { value: 'Bridal Muhurtham (Full Package)', label: 'Bridal Muhurtham (Full Package)', tag: 'Signature' },
-  { value: '2-Look Wedding Combo (Muhurtham + Reception)', label: '2-Look Wedding Combo (Muhurtham + Reception)', tag: 'Best Value' },
-  { value: 'Bridal & Engagement Makeup', label: 'Bridal & Engagement Makeup', tag: 'Bridal' },
-  { value: 'Reception & Sangeet Glam', label: 'Reception & Sangeet Glam', tag: 'Evening' },
-  { value: 'Saree Draping (Traditional / Designer)', label: 'Saree Draping (Traditional / Designer)', tag: 'Draping' },
-  { value: 'Classic Gujarati Drape & Traditional Styling', label: 'Classic Gujarati Drape & Traditional Styling', tag: 'Gujarati' },
-  { value: 'Bridal & Party Hairstyling', label: 'Bridal & Party Hairstyling', tag: 'Hair' },
-  { value: 'Party & Bridesmaid Looks', label: 'Party & Bridesmaid Looks', tag: 'Group' },
-  { value: 'Bridal Trial Session (1 hr · Adjustable)', label: 'Bridal Trial Session (1 hr · Adjustable)', tag: 'Trial' },
 ];
