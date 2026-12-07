@@ -1,4 +1,4 @@
-name: Deploy Brand Studio to GitHub Pages
+name: Deploy Studio Website & Brand Suite to GitHub Pages
 
 on:
   push:
@@ -32,21 +32,33 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: "web/brand-studio/package-lock.json"
+          cache-dependency-path: |
+            web/studio-website/package-lock.json
+            web/brand-studio/package-lock.json
 
-      - name: Install dependencies and build React studio
+      - name: Install dependencies and build Studio Website
+        working-directory: web/studio-website
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install dependencies and build Brand Studio
         working-directory: web/brand-studio
         run: |
           npm ci
           npm run build
 
-      - name: Include standalone offline showcase
-        run: cp web/brand-identity-studio.html web/brand-studio/dist/showcase.html
+      - name: Assemble combined GitHub Pages output
+        run: |
+          mkdir -p pages-dist/brand-studio
+          cp -r web/studio-website/dist/. pages-dist/
+          cp -r web/brand-studio/dist/. pages-dist/brand-studio/
+          cp web/brand-identity-studio.html pages-dist/showcase.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/brand-studio/dist
+          path: pages-dist
 
   deploy:
     environment:

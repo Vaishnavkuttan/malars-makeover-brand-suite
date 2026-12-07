@@ -27,9 +27,16 @@ malars-makeover-brand-suite/
 ├── docs/
 │   └── Malars_Logo_Guide.pdf                # Quick-access master brand guidelines PDF
 └── web/
-    ├── brand-identity-studio.html           # Standalone offline interactive brand studio
-    └── brand-studio/                        # React + TypeScript + Vite brand showcase app (with pre-built dist/)
+    ├── studio-website/                      # Public Malar's Makeover Studio React + Vite website (deployed at root GitHub Pages URL)
+    ├── brand-studio/                        # React + TypeScript + Vite brand showcase app (deployed at /brand-studio/)
+    └── brand-identity-studio.html           # Standalone offline interactive brand studio (deployed at /showcase.html)
 ```
+
+## Live GitHub Pages
+
+- **Studio Website:** https://vaishnavkuttan.github.io/malars-makeover-brand-suite/
+- **Interactive Brand Studio:** https://vaishnavkuttan.github.io/malars-makeover-brand-suite/brand-studio/
+- **Offline Brand Showcase:** https://vaishnavkuttan.github.io/malars-makeover-brand-suite/showcase.html
 
 ---
 
