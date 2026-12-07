@@ -1669,6 +1669,14 @@ a {
   padding: var(--space-3) 0 var(--space-2);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stepper-preview-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
@@ -1681,6 +1689,7 @@ a {
 }
 
 .stepper-complete-box h3 {
+  margin-top: 2px;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
@@ -1688,17 +1697,26 @@ a {
   color: var(--brand-ivory);
 }
 
-.stepper-complete-box p {
+.stepper-preview-msg {
   font-size: 0.9375rem;
-  line-height: 1.6;
-  color: #f3ebe0;
+  line-height: 1.7;
+  white-space: pre-line;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: var(--ink-primary);
+}
+
+.stepper-complete-box .field-hint strong {
+  color: var(--brand-ivory);
 }
 
 .stepper-complete-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .stepper-complete-wa {
@@ -1706,8 +1724,8 @@ a {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-5);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--brand-gold);
   color: var(--brand-maroon-deep);
@@ -1721,18 +1739,41 @@ a {
   background: var(--brand-gold-soft);
 }
 
+.stepper-complete-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgba(250, 246, 240, 0.08);
+  color: var(--brand-ivory);
+  border: 1px solid var(--border-gold);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.stepper-complete-call:hover {
+  border-color: var(--brand-gold);
+  background: rgba(250, 246, 240, 0.14);
+}
+
 .stepper-edit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-4);
+  gap: 6px;
+  min-height: 2.35rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--brand-ivory);
   border: 1px solid var(--border-gold);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 160ms ease, background-color 160ms ease;
@@ -1741,6 +1782,51 @@ a {
 .stepper-edit-btn:hover {
   border-color: var(--brand-gold);
   background: rgba(250, 246, 240, 0.08);
+}
+
+.consultation-next-list {
+  list-style: none;
+  counter-reset: next-step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.consultation-next-list li {
+  counter-increment: next-step;
+  position: relative;
+  padding-left: 2.35rem;
+}
+
+.consultation-next-list li::before {
+  content: counter(next-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: rgba(74, 14, 23, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: var(--brand-maroon);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.consultation-next-list strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--brand-maroon);
+}
+
+.consultation-next-list span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
 }
 
 .booking-row-2 {
@@ -2248,7 +2334,8 @@ a {
   .timeline-grid,
   .packages-grid,
   .branch-menus-grid,
-  .booking-row-2 {
+  .booking-row-2,
+  .stepper-complete-actions {
     grid-template-columns: 1fr;
   }
 

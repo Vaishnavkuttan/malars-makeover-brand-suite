@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Instagram, MessageCircle, Phone } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Instagram, MessageCircle, Phone } from 'lucide-react';
 import GlideSelect from './reactbits/GlideSelect/GlideSelect';
 import ScrubField from './reactbits/ScrubField/ScrubField';
 import SquishSwitch from './reactbits/SquishSwitch/SquishSwitch';
@@ -54,17 +54,8 @@ export function ConsultationSection({
   whatsappMessage,
   whatsappHref,
 }: ConsultationSectionProps) {
-  const [noteCopied, setNoteCopied] = useState(false);
   const [bookingStep, setBookingStep] = useState(1);
   const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
-
-  const handleCopyNote = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(whatsappMessage).catch(() => {});
-    }
-    setNoteCopied(true);
-    window.setTimeout(() => setNoteCopied(false), 1800);
-  };
 
   return (
     <section className="contact-section" id="consultation" aria-labelledby="consultation-heading">
@@ -92,25 +83,38 @@ export function ConsultationSection({
             completeButtonText="Review note"
             completedContent={
               <div className="stepper-complete-box">
-                <p className="stepper-complete-kicker">Ready to send</p>
-                <h3>Your WhatsApp note is prepared</h3>
-                <p>
-                  Tap <strong>Continue on WhatsApp</strong> on the right (or below) to share your
-                  details for <strong>{serviceChoice}</strong> directly with Malarvizhi.
-                </p>
-                <div className="stepper-complete-actions">
-                  <a className="stepper-complete-wa" href={whatsappHref} target="_blank" rel="noreferrer">
-                    <MessageCircle size={16} aria-hidden="true" />
-                    <span>Open WhatsApp Now</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
+                <div className="stepper-preview-head">
+                  <div>
+                    <p className="stepper-complete-kicker">Step 4 · Review &amp; Send</p>
+                    <h3>WhatsApp Note Preview</h3>
+                  </div>
                   <button
                     type="button"
                     className="stepper-edit-btn"
                     onClick={() => setBookingStep(1)}
                   >
-                    Edit details
+                    <ArrowLeft size={14} aria-hidden="true" />
+                    <span>Edit booking details</span>
                   </button>
+                </div>
+
+                <div className="stepper-preview-msg">{whatsappMessage}</div>
+
+                <p className="field-hint">
+                  Need to adjust an option? Click any step above or use{' '}
+                  <strong>Edit booking details</strong> before choosing how to connect.
+                </p>
+
+                <div className="stepper-complete-actions">
+                  <a className="stepper-complete-wa" href={whatsappHref} target="_blank" rel="noreferrer">
+                    <MessageCircle size={17} aria-hidden="true" />
+                    <span>Continue on WhatsApp</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                  <a className="stepper-complete-call" href={`tel:+${WHATSAPP_NUMBER}`}>
+                    <Phone size={15} aria-hidden="true" />
+                    <span>Call Studio Directly · {PHONE_DISPLAY}</span>
+                  </a>
                 </div>
               </div>
             }
@@ -267,48 +271,32 @@ export function ConsultationSection({
                   </div>
                 </fieldset>
                 <p className="field-hint">
-                  Everything updates your live WhatsApp note automatically before you tap Continue on
-                  WhatsApp.
+                  Tap <strong>Review note</strong> below to preview your prepared WhatsApp message
+                  or adjust any details before connecting.
                 </p>
               </div>
             </Step>
           </Stepper>
 
-          <aside className="wa-preview-col" aria-label="WhatsApp message preview and studio contacts">
+          <aside className="wa-preview-col" aria-label="Studio consultation guide and Instagram showcase">
             <div className="wa-preview-box">
               <div className="wa-preview-box__head">
-                <h3>WhatsApp Note Preview</h3>
-                <button
-                  type="button"
-                  className="copy-note-btn"
-                  onClick={handleCopyNote}
-                  aria-label="Copy prepared WhatsApp note"
-                >
-                  {noteCopied ? (
-                    <Check size={13} aria-hidden="true" />
-                  ) : (
-                    <Copy size={13} aria-hidden="true" />
-                  )}
-                  <span>{noteCopied ? 'Copied' : 'Copy note'}</span>
-                </button>
-                <span className="sr-only" role="status" aria-live="polite">
-                  {noteCopied ? 'WhatsApp consultation note copied to clipboard.' : ''}
-                </span>
+                <h3>What Happens Next</h3>
               </div>
-
-              <div className="wa-preview-msg">{whatsappMessage}</div>
-
-              <div className="wa-cta-stack">
-                <a className="wa-direct-btn" href={whatsappHref} target="_blank" rel="noreferrer">
-                  <MessageCircle size={17} aria-hidden="true" />
-                  <span>Continue on WhatsApp</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-                <a className="call-direct-btn" href={`tel:+${WHATSAPP_NUMBER}`}>
-                  <Phone size={15} aria-hidden="true" />
-                  <span>Call Studio Directly · {PHONE_DISPLAY}</span>
-                </a>
-              </div>
+              <ol className="consultation-next-list">
+                <li>
+                  <strong>Review your enquiry</strong>
+                  <span>Complete the 3 quick steps and tap Review note to check every detail.</span>
+                </li>
+                <li>
+                  <strong>Direct artist confirmation</strong>
+                  <span>Malarvizhi checks date availability and replies with a tailored quote.</span>
+                </li>
+                <li>
+                  <strong>Studio or venue travel</strong>
+                  <span>Serving Guduvanchery, Chennai &amp; destination weddings across Tamil Nadu.</span>
+                </li>
+              </ol>
             </div>
 
             <SpotlightCard
