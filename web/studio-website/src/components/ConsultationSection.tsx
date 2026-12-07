@@ -5,6 +5,7 @@ import ScrubField from './reactbits/ScrubField/ScrubField';
 import SquishSwitch from './reactbits/SquishSwitch/SquishSwitch';
 import Stepper, { Step } from './reactbits/Stepper/Stepper';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
+import { ConsultationProgressCard } from './ConsultationProgressCard';
 import instagramQr from '../assets/instagram-qr.svg';
 import {
   CONSULTATION_OPTIONS,
@@ -278,26 +279,18 @@ export function ConsultationSection({
             </Step>
           </Stepper>
 
-          <aside className="wa-preview-col" aria-label="Studio consultation guide and Instagram showcase">
-            <div className="wa-preview-box">
-              <div className="wa-preview-box__head">
-                <h3>What Happens Next</h3>
-              </div>
-              <ol className="consultation-next-list">
-                <li>
-                  <strong>Review your enquiry</strong>
-                  <span>Complete the 3 quick steps and tap Review note to check every detail.</span>
-                </li>
-                <li>
-                  <strong>Direct artist confirmation</strong>
-                  <span>Malarvizhi checks date availability and replies with a tailored quote.</span>
-                </li>
-                <li>
-                  <strong>Studio or venue travel</strong>
-                  <span>Serving Guduvanchery, Chennai &amp; destination weddings across Tamil Nadu.</span>
-                </li>
-              </ol>
-            </div>
+          <aside className="wa-preview-col" aria-label="Interactive consultation progress and Instagram showcase">
+            <ConsultationProgressCard
+              bookingStep={bookingStep}
+              onSelectStep={setBookingStep}
+              serviceChoice={serviceChoice}
+              guestCount={guestCount}
+              eventDate={eventDate}
+              venueCity={venueCity}
+              homeVisit={homeVisit}
+              includeDraping={includeDraping}
+              includeHair={includeHair}
+            />
 
             <SpotlightCard
               className="ig-spotlight-card"
