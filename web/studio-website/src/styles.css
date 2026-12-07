@@ -596,6 +596,11 @@ a {
   color: var(--brand-antique-gold);
 }
 
+.story-lead,
+.story-interactive {
+  min-width: 0;
+}
+
 .story-interactive {
   display: flex;
   flex-direction: column;
@@ -604,6 +609,7 @@ a {
 
 .animated-service-shell,
 .branch-wrap {
+  min-width: 0;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--brand-maroon);
@@ -2424,7 +2430,7 @@ a {
   .booking-grid,
   .lightbox-panel,
   .lightbox-body--circular {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .timeline-grid,
@@ -2576,7 +2582,7 @@ a {
   .branch-menus-grid,
   .booking-row-2,
   .stepper-complete-actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .booking-stepper .stepper__step {
