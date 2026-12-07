@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, MoveHorizontal, X } from 'lucide-react';
+import CircularGallery, { type CircularGalleryItem } from './reactbits/CircularGallery/CircularGallery';
 import type { LookbookItem } from '../data/studioData';
 
 interface LookbookLightboxProps {
@@ -22,6 +23,27 @@ export function LookbookLightbox({
 
   const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
   const activeLook = isOpen ? items[activeIndex!] : null;
+
+  const supportsWebGL2 = useMemo(() => {
+    if (typeof document === 'undefined') return false;
+    try {
+      const testCanvas = document.createElement('canvas');
+      return Boolean(testCanvas.getContext('webgl2'));
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const galleryItems: CircularGalleryItem[] = useMemo(
+    () =>
+      items.map((item) => ({
+        image: item.image,
+        text: item.title,
+        alt: item.title,
+        description: item.caption,
+      })),
+    [items]
+  );
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -74,7 +96,7 @@ export function LookbookLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="lightbox-panel" ref={panelRef}>
+      <div className="lightbox-panel lightbox-panel--circular" ref={panelRef}>
         <button
           ref={closeBtnRef}
           type="button"
@@ -85,46 +107,78 @@ export function LookbookLightbox({
           <X size={20} aria-hidden="true" />
         </button>
 
-        <div className="lightbox-media">
-          <img
-            src={activeLook.image}
-            alt={activeLook.title}
-            width={activeLook.width}
-            height={activeLook.height}
-          />
-
-          {items.length > 1 && (
-            <div className="lightbox-nav">
-              <button
-                type="button"
-                className="lightbox-arrow"
-                aria-label="Previous look"
-                onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
-              >
-                <ChevronLeft size={20} aria-hidden="true" />
-              </button>
-              <span className="lightbox-counter">
-                {activeIndex + 1} / {items.length}
-              </span>
-              <button
-                type="button"
-                className="lightbox-arrow"
-                aria-label="Next look"
-                onClick={() => onNavigate((activeIndex + 1) % items.length)}
-              >
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
+        <div className="lightbox-carousel-stage">
+          {supportsWebGL2 ? (
+            <CircularGallery
+              items={galleryItems}
+              initialIndex={activeIndex}
+              activeIndex={activeIndex}
+              onActiveChange={onNavigate}
+              bend={2.2}
+              textColor="#FAF6F0"
+              font="600 18px Montserrat"
+              borderRadius={0.06}
+              itemSize={1.06}
+              itemAspect={0.82}
+              gap={0.28}
+              wave={0.9}
+              fadeEdges={0.14}
+              shadow={0.35}
+              openOnClick={false}
+              intro={false}
+              scrollSpeed={2.2}
+              scrollEase={0.07}
+            />
+          ) : (
+            <div className="lightbox-media">
+              <img
+                src={activeLook.image}
+                alt={activeLook.title}
+                width={activeLook.width}
+                height={activeLook.height}
+              />
             </div>
           )}
+
+          <div className="lightbox-swipe-hint" aria-hidden="true">
+            <MoveHorizontal size={14} />
+            <span>Swipe, drag, or click any look</span>
+          </div>
         </div>
 
-        <div className="lightbox-body">
-          <p className="lightbox-tag">{activeLook.tag}</p>
-          <h3 id="lightbox-title">{activeLook.title}</h3>
-          <p className="lightbox-caption">{activeLook.caption}</p>
-          <p className="lightbox-details">{activeLook.details}</p>
+        {items.length > 1 && (
+          <div className="lightbox-nav">
+            <button
+              type="button"
+              className="lightbox-arrow"
+              aria-label="Previous look"
+              onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+            >
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <span className="lightbox-counter">
+              {activeIndex + 1} / {items.length}
+            </span>
+            <button
+              type="button"
+              className="lightbox-arrow"
+              aria-label="Next look"
+              onClick={() => onNavigate((activeIndex + 1) % items.length)}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
-          <div className="lightbox-actions">
+        <div className="lightbox-body lightbox-body--circular">
+          <div className="lightbox-details-col">
+            <p className="lightbox-tag">{activeLook.tag}</p>
+            <h3 id="lightbox-title">{activeLook.title}</h3>
+            <p className="lightbox-caption">{activeLook.caption}</p>
+            <p className="lightbox-details">{activeLook.details}</p>
+          </div>
+
+          <div className="lightbox-actions lightbox-actions--circular">
             <button
               type="button"
               className="lightbox-primary-btn"

@@ -1026,6 +1026,37 @@ a {
   color: var(--ink-on-dark);
 }
 
+.lightbox-panel--circular {
+  grid-template-columns: 1fr;
+  width: min(1080px, 100%);
+}
+
+.lightbox-carousel-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 44vh, 410px);
+  background: radial-gradient(circle at 50% 35%, rgba(92, 16, 28, 0.72) 0%, #160306 80%);
+  overflow: hidden;
+}
+
+.lightbox-swipe-hint {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 5, 9, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--brand-gold-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .lightbox-close {
   position: absolute;
   top: var(--space-4);
@@ -1178,6 +1209,24 @@ a {
 
 .lightbox-secondary-link:hover {
   background: rgba(212, 175, 55, 0.12);
+}
+
+.lightbox-body--circular {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-8) var(--space-6);
+}
+
+.lightbox-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lightbox-actions--circular {
+  margin-top: 0;
 }
 
 /* ===== Chronological Bridal Process Timeline ===== */
@@ -2373,7 +2422,8 @@ a {
   .artist-layout,
   .faq-layout,
   .booking-grid,
-  .lightbox-panel {
+  .lightbox-panel,
+  .lightbox-body--circular {
     grid-template-columns: 1fr;
   }
 
@@ -2552,6 +2602,15 @@ a {
 
   .lightbox-body {
     padding: var(--space-5);
+  }
+
+  .lightbox-carousel-stage {
+    height: 300px;
+  }
+
+  .lightbox-body--circular {
+    padding: var(--space-5);
+    gap: var(--space-4);
   }
 
   .site-footer {
