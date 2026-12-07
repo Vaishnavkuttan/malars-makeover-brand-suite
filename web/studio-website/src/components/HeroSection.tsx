@@ -1,0 +1,83 @@
+import React from 'react';
+import { ArrowDown, MapPin } from 'lucide-react';
+import SpecularButton from './reactbits/SpecularButton/SpecularButton';
+import primaryDarkLogo from '../assets/malars-primary-dark.svg';
+import bridalPortraitHero from '../assets/bridal-portrait-hero.jpg';
+import { STUDIO_LOCATION } from '../data/studioData';
+
+interface HeroSectionProps {
+  onBookClick: () => void;
+}
+
+export function HeroSection({ onBookClick }: HeroSectionProps) {
+  return (
+    <>
+      <section className="brand-hero" aria-labelledby="hero-title">
+        <div className="hero-media-frame" aria-hidden="true">
+          <img
+            className="hero-bg-photo"
+            src={bridalPortraitHero}
+            alt="South Indian bride styled in Royal Maroon Kanjeevaram silk and antique temple gold jewellery"
+            fetchPriority="high"
+          />
+          <div className="hero-bg-scrim" />
+        </div>
+
+        <div className="hero-content">
+          <p className="hero-location-note">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{STUDIO_LOCATION}</span>
+          </p>
+
+          <img
+            className="hero-logo"
+            src={primaryDarkLogo}
+            alt="Malar’s Makeover Studio butterfly emblem and wordmark"
+          />
+
+          <h1 className="hero-title" id="hero-title">
+            Refine your natural beauty.
+          </h1>
+
+          <p className="hero-tagline-serif">
+            Considered bridal artistry for the moments you remember forever.
+          </p>
+
+          <p className="hero-description">
+            Skin-first South Indian bridal makeup, fresh jasmine hairstyling, heritage Kanjeevaram
+            saree draping, and coordinated party looks—prepared in studio or right at your wedding
+            venue.
+          </p>
+
+          <div className="hero-cta-row">
+            <SpecularButton size="md" tint="#d4af37" tintOpacity={0.3} onClick={onBookClick}>
+              Book via WhatsApp
+            </SpecularButton>
+            <a className="hero-ghost-link" href="#lookbook">
+              Explore Lookbook <ArrowDown size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <ul className="hero-footnote" aria-label="Core disciplines">
+          <li>Bridal Makeup</li>
+          <li>Fresh Jasmine Hair</li>
+          <li>Kanjeevaram Draping</li>
+          <li>Party &amp; Family Looks</li>
+        </ul>
+      </section>
+
+      <section className="service-ribbon" aria-label="Studio credentials and availability">
+        <p>Plush Academy Certified Artist</p>
+        <span className="ribbon-sep" aria-hidden="true">
+          ✦
+        </span>
+        <p>Guduvanchery &amp; Chennai</p>
+        <span className="ribbon-sep" aria-hidden="true">
+          ✦
+        </span>
+        <p>Home &amp; Mandapam Visits Across Tamil Nadu</p>
+      </section>
+    </>
+  );
+}
