@@ -77,7 +77,10 @@ export function StudioServicesSection({
             items={animatedServiceItems}
             width="100%"
             maxHeight="none"
-            animation="none"
+            animation="slide"
+            animateOnce
+            stagger={0.05}
+            accentColor="#D4AF37"
             initialSelectedIndex={selectedServiceIdx}
             onItemSelect={(_, index) => setSelectedServiceIdx(index)}
           />

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { isValidElement, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import React, { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   CursorPointer01Icon,
@@ -100,6 +100,10 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
     const first = items.find((it, i) => it.children && toSet(defaultOpen).has(i));
     return first?.children?.[0]?.value ?? '';
   });
+
+  useEffect(() => {
+    if (defaultActive) setActive(defaultActive);
+  }, [defaultActive]);
   const navRef = useRef<HTMLElement>(null);
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   const markerRef = useRef<HTMLSpanElement>(null);

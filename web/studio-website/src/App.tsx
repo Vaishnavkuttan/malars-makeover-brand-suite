@@ -8,6 +8,7 @@ import { PackagesSection } from './components/PackagesSection';
 import { FaqSection } from './components/FaqSection';
 import { ConsultationSection } from './components/ConsultationSection';
 import { SiteFooter } from './components/SiteFooter';
+import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { CONSULTATION_OPTIONS, NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
 
 export default function App() {
@@ -115,39 +116,51 @@ export default function App() {
       <main id="main-content">
         <HeroSection onBookClick={() => scrollToSection('consultation')} />
 
-        <StudioServicesSection
-          selectedOccasion={serviceChoice}
-          onSelectPreset={choosePresetAndScroll}
-        />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <StudioServicesSection
+            selectedOccasion={serviceChoice}
+            onSelectPreset={choosePresetAndScroll}
+          />
+        </AnimatedContent>
 
-        <MeetArtistSection onBookClick={() => scrollToSection('consultation')} />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <MeetArtistSection onBookClick={() => scrollToSection('consultation')} />
+        </AnimatedContent>
 
-        <LookbookSection onSelectPreset={choosePresetAndScroll} />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <LookbookSection onSelectPreset={choosePresetAndScroll} />
+        </AnimatedContent>
 
-        <PackagesSection onSelectPreset={choosePresetAndScroll} />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <PackagesSection onSelectPreset={choosePresetAndScroll} />
+        </AnimatedContent>
 
-        <FaqSection whatsappHref={whatsappHref} />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <FaqSection whatsappHref={whatsappHref} />
+        </AnimatedContent>
 
-        <ConsultationSection
-          serviceChoice={serviceChoice}
-          onServiceChoiceChange={setServiceChoice}
-          guestCount={guestCount}
-          onGuestCountChange={setGuestCount}
-          homeVisit={homeVisit}
-          onHomeVisitChange={setHomeVisit}
-          includeDraping={includeDraping}
-          onIncludeDrapingChange={setIncludeDraping}
-          includeHair={includeHair}
-          onIncludeHairChange={setIncludeHair}
-          clientName={clientName}
-          onClientNameChange={setClientName}
-          eventDate={eventDate}
-          onEventDateChange={setEventDate}
-          venueCity={venueCity}
-          onVenueCityChange={setVenueCity}
-          whatsappMessage={whatsappMessage}
-          whatsappHref={whatsappHref}
-        />
+        <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
+          <ConsultationSection
+            serviceChoice={serviceChoice}
+            onServiceChoiceChange={setServiceChoice}
+            guestCount={guestCount}
+            onGuestCountChange={setGuestCount}
+            homeVisit={homeVisit}
+            onHomeVisitChange={setHomeVisit}
+            includeDraping={includeDraping}
+            onIncludeDrapingChange={setIncludeDraping}
+            includeHair={includeHair}
+            onIncludeHairChange={setIncludeHair}
+            clientName={clientName}
+            onClientNameChange={setClientName}
+            eventDate={eventDate}
+            onEventDateChange={setEventDate}
+            venueCity={venueCity}
+            onVenueCityChange={setVenueCity}
+            whatsappMessage={whatsappMessage}
+            whatsappHref={whatsappHref}
+          />
+        </AnimatedContent>
       </main>
 
       <SiteFooter whatsappHref={whatsappHref} />

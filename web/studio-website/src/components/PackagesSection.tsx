@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Check, Clock } from 'lucide-react';
+import SpecularButton from './reactbits/SpecularButton/SpecularButton';
 import { BRIDAL_PACKAGES } from '../data/studioData';
 
 interface PackagesSectionProps {
@@ -53,14 +54,19 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
                   <span className="package-quote-note">Starting from</span>
                   <strong className="package-price-value">{pkg.startingFrom}</strong>
                 </div>
-                <button
-                  type="button"
-                  className="package-cta"
+                <SpecularButton
+                  size="sm"
+                  radius={10}
+                  tint={pkg.featured ? '#d4af37' : '#4a0e17'}
+                  tintOpacity={pkg.featured ? 0.96 : 0.95}
+                  textColor={pkg.featured ? '#2b070c' : '#faf6f0'}
+                  lineColor={pkg.featured ? '#faf6f0' : '#d4af37'}
+                  baseColor={pkg.featured ? '#8a6a12' : '#785b0f'}
                   onClick={() => onSelectPreset(pkg.presetValue)}
                 >
                   <span>Check availability</span>
                   <ArrowUpRight size={15} aria-hidden="true" />
-                </button>
+                </SpecularButton>
               </div>
             </article>
           ))}

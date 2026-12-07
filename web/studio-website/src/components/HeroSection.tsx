@@ -54,12 +54,26 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           </p>
 
           <div className="hero-cta-row">
-            <SpecularButton size="md" tint="#d4af37" tintOpacity={0.3} onClick={onBookClick}>
+            <SpecularButton
+              size="md"
+              tint="#d4af37"
+              tintOpacity={0.3}
+              lineColor="#f4db84"
+              baseColor="#8a6a12"
+              onClick={onBookClick}
+            >
               Book via WhatsApp
             </SpecularButton>
-            <a className="hero-ghost-link" href="#lookbook">
+            <SpecularButton
+              size="md"
+              tint="#2b070c"
+              tintOpacity={0.72}
+              lineColor="#d4af37"
+              baseColor="#785b0f"
+              onClick={() => document.getElementById('lookbook')?.scrollIntoView({ behavior: 'smooth' })}
+            >
               Explore Lookbook <ArrowDown size={15} aria-hidden="true" />
-            </a>
+            </SpecularButton>
           </div>
         </div>
 
