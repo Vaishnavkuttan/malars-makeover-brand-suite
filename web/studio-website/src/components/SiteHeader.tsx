@@ -9,6 +9,7 @@ interface SiteHeaderProps {
   menuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
+  onNavigateSection: (id: string) => void;
   onBookClick: () => void;
   whatsappHref: string;
 }
@@ -18,6 +19,7 @@ export function SiteHeader({
   menuOpen,
   onToggleMenu,
   onCloseMenu,
+  onNavigateSection,
   onBookClick,
   whatsappHref,
 }: SiteHeaderProps) {
@@ -65,7 +67,10 @@ export function SiteHeader({
               href={item.href}
               aria-current={isCurrent ? 'location' : undefined}
               className={isCurrent ? 'is-active' : undefined}
-              onClick={onCloseMenu}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigateSection(item.id);
+              }}
             >
               {item.label}
             </a>

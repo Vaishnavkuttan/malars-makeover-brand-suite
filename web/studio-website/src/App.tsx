@@ -90,7 +90,22 @@ export default function App() {
   const scrollToSection = (id: string) => {
     setMenuOpen(false);
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (!el) return;
+
+    // Accumulate layout offsetTop rather than getBoundingClientRect so GSAP reveal transforms do not shift the scroll target
+    let layoutTop = 0;
+    let node: HTMLElement | null = el;
+    while (node) {
+      layoutTop += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+
+    const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: Math.max(0, layoutTop - headerHeight),
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
   };
 
   const choosePresetAndScroll = (preset: string) => {
@@ -109,6 +124,7 @@ export default function App() {
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
         onCloseMenu={() => setMenuOpen(false)}
+        onNavigateSection={scrollToSection}
         onBookClick={() => scrollToSection('consultation')}
         whatsappHref={whatsappHref}
       />
