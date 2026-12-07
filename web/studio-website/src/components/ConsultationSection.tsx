@@ -5,6 +5,7 @@ import ScrubField from './reactbits/ScrubField/ScrubField';
 import GooeySwitch from './uiverse/GooeySwitch/GooeySwitch';
 import Stepper, { Step } from './reactbits/Stepper/Stepper';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
+import ContactActionButton from './uiverse/ContactActionButton/ContactActionButton';
 import { ConsultationProgressCard } from './ConsultationProgressCard';
 import instagramQr from '../assets/instagram-qr.svg';
 import {
@@ -107,15 +108,24 @@ export function ConsultationSection({
                 </p>
 
                 <div className="stepper-complete-actions">
-                  <a className="stepper-complete-wa" href={whatsappHref} target="_blank" rel="noreferrer">
-                    <MessageCircle size={17} aria-hidden="true" />
-                    <span>Continue on WhatsApp</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                  <a className="stepper-complete-call" href={`tel:+${WHATSAPP_NUMBER}`}>
-                    <Phone size={15} aria-hidden="true" />
-                    <span>Call Studio Directly · {PHONE_DISPLAY}</span>
-                  </a>
+                  <ContactActionButton
+                    href={whatsappHref}
+                    label="Continue on WhatsApp"
+                    hoverTitle="Malarvizhi · Bridal Studio"
+                    hoverSubtitle={`${PHONE_DISPLAY} · Open WhatsApp ↗`}
+                    icon={<MessageCircle size={17} />}
+                    badge={<ArrowUpRight size={12} strokeWidth={2.4} />}
+                    variant="primary"
+                    external
+                  />
+                  <ContactActionButton
+                    href={`tel:+${WHATSAPP_NUMBER}`}
+                    label="Call Studio Directly"
+                    hoverTitle="Malarvizhi · Studio Desk"
+                    hoverSubtitle={`${PHONE_DISPLAY} · Call Now`}
+                    icon={<Phone size={16} />}
+                    variant="secondary"
+                  />
                 </div>
               </div>
             }

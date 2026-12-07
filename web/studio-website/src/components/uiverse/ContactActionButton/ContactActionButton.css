@@ -1,0 +1,221 @@
+/*
+ * From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/dangerous-bulldog-28
+ * MIT License, Copyright (c) Li-Deheng, Li-Deheng (李德恒)
+ */
+
+.uiverse-contact-pill {
+  --ucp-text-color: #2b070c;
+  --ucp-bg-sup: rgba(43, 7, 12, 0.14);
+  --ucp-bg: #faf6f0;
+  --ucp-bg-hover: #ffffff;
+  --ucp-online-status: #00da00;
+  --ucp-font-size: 0.9375rem;
+  --ucp-transition: all 0.2s ease-out;
+
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  font-family: inherit;
+  font-size: var(--ucp-font-size);
+  font-weight: 500;
+  line-height: 1.25;
+  box-shadow:
+    0 0 2.17px rgba(0, 0, 0, 0.08),
+    0 1.75px 6px rgba(0, 0, 0, 0.12),
+    0 3.63px 14.47px rgba(0, 0, 0, 0.16),
+    0 18px 36px rgba(0, 0, 0, 0.22);
+  background-color: var(--ucp-bg);
+  color: var(--ucp-text-color);
+  border-radius: 68px;
+  cursor: pointer;
+  padding: 6px 14px 6px 6px;
+  width: fit-content;
+  max-width: 100%;
+  height: 44px;
+  border: 0;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none;
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill--primary {
+  --ucp-bg: #d4af37;
+  --ucp-bg-hover: #e8cf7a;
+  --ucp-bg-sup: rgba(43, 7, 12, 0.16);
+}
+
+.uiverse-contact-pill:hover,
+.uiverse-contact-pill:focus-visible {
+  height: 56px;
+  padding: 8px 18px 8px 8px;
+  background-color: var(--ucp-bg-hover);
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill:focus-visible {
+  outline: 2px solid var(--brand-ivory, #faf6f0);
+  outline-offset: 3px;
+}
+
+.uiverse-contact-pill:active {
+  transform: scale(0.99);
+}
+
+.uiverse-contact-pill__avatar-wrap {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  flex-shrink: 0;
+  transition: var(--ucp-transition);
+  position: relative;
+}
+
+.uiverse-contact-pill:hover .uiverse-contact-pill__avatar-wrap,
+.uiverse-contact-pill:focus-visible .uiverse-contact-pill__avatar-wrap {
+  width: 40px;
+  height: 40px;
+}
+
+.uiverse-contact-pill__avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--ucp-bg-sup);
+  color: var(--ucp-text-color);
+  display: grid;
+  place-items: center;
+}
+
+.uiverse-contact-pill__status {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: 1px;
+  bottom: 1px;
+  border-radius: 50%;
+  outline: solid 2px var(--ucp-bg);
+  background-color: var(--ucp-online-status);
+  transition: var(--ucp-transition);
+  animation: ucp-active-status 2s ease-in-out infinite;
+}
+
+.uiverse-contact-pill:hover .uiverse-contact-pill__status,
+.uiverse-contact-pill:focus-visible .uiverse-contact-pill__status {
+  width: 10px;
+  height: 10px;
+  right: 1px;
+  bottom: 1px;
+  outline: solid 3px var(--ucp-bg-hover);
+}
+
+.uiverse-contact-pill__notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: 10px;
+  text-align: initial;
+  color: var(--ucp-text-color);
+  min-width: 0;
+}
+
+.uiverse-contact-pill__hover-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: -6px;
+  height: 0;
+  opacity: 0;
+  transform: translateY(-20px);
+  white-space: nowrap;
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill__hover-sub {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -6px;
+  height: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  white-space: nowrap;
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill__resting {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  opacity: 1;
+  transform: scaleY(1);
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill:hover .uiverse-contact-pill__hover-title,
+.uiverse-contact-pill:focus-visible .uiverse-contact-pill__hover-title {
+  height: auto;
+  letter-spacing: normal;
+  opacity: 1;
+  transform: translateY(0);
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill:hover .uiverse-contact-pill__hover-sub,
+.uiverse-contact-pill:focus-visible .uiverse-contact-pill__hover-sub {
+  height: auto;
+  letter-spacing: normal;
+  opacity: 1;
+  transform: translateY(0);
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill:hover .uiverse-contact-pill__resting,
+.uiverse-contact-pill:focus-visible .uiverse-contact-pill__resting {
+  height: 0;
+  transform: scaleY(0);
+  transition: var(--ucp-transition);
+}
+
+.uiverse-contact-pill__badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  background-color: var(--ucp-bg-sup);
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+@keyframes ucp-active-status {
+  0% {
+    background-color: var(--ucp-online-status);
+  }
+  33.33% {
+    background-color: #93e200;
+  }
+  66.33% {
+    background-color: #93e200;
+  }
+  100% {
+    background-color: var(--ucp-online-status);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-contact-pill,
+  .uiverse-contact-pill__avatar-wrap,
+  .uiverse-contact-pill__status,
+  .uiverse-contact-pill__hover-title,
+  .uiverse-contact-pill__hover-sub,
+  .uiverse-contact-pill__resting {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
