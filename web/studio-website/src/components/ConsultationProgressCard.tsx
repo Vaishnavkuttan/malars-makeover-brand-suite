@@ -48,7 +48,7 @@ export function ConsultationProgressCard({
     sectionsLabel,
     earliestDateLabel || null,
     state.venueCity.trim() || null,
-    bookingStep >= 3 ? 'Review ready' : `Step ${bookingStep} of 2`,
+    bookingStep >= 3 ? 'Step 3 of 3 · Review ready' : `Step ${bookingStep} of 3`,
   ]
     .filter(Boolean)
     .join(' · ');

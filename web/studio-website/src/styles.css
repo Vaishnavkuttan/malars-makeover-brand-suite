@@ -49,6 +49,11 @@
   --container-max: 1440px;
   --gutter-inline: clamp(1.25rem, 3.5vw, 3rem);
   --section-pad-y: clamp(2.75rem, 4.8vw, 4rem);
+  --studio-spring: linear(
+    0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634,
+    1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012,
+    0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1
+  );
 }
 
 *,
@@ -1750,14 +1755,15 @@ a {
   --stepper-frame-edge: rgba(212, 175, 55, 0.36);
   --stepper-frame-highlight: rgba(247, 232, 180, 0.14);
   --stepper-frame-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.55);
-  --stepper-tile: linear-gradient(180deg, rgba(61, 12, 19, 0.94) 0%, rgba(36, 6, 10, 0.98) 100%);
-  --stepper-tile-edge: rgba(212, 175, 55, 0.28);
-  --stepper-tile-highlight: rgba(247, 232, 180, 0.14);
-  --stepper-well: rgba(250, 246, 240, 0.06);
+  --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
+  --stepper-tile-edge: rgba(212, 175, 55, 0.62);
+  --stepper-tile-highlight: rgba(247, 232, 180, 0.28);
+  --stepper-tile-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.62);
+  --stepper-well: rgba(20, 4, 8, 0.62);
   --stepper-track: rgba(212, 175, 55, 0.22);
   --stepper-ink: #faf6f0;
   --stepper-muted: rgba(243, 235, 224, 0.72);
-  --stepper-faint: rgba(212, 175, 55, 0.25);
+  --stepper-faint: rgba(212, 175, 55, 0.28);
   --stepper-ring: rgba(212, 175, 55, 0.55);
   --stepper-solid: #d4af37;
   --stepper-solid-ink: #2b070c;
@@ -1765,9 +1771,84 @@ a {
   --stepper-accent-ink: #2b070c;
 }
 
-/* Prevent GlideSelect listbox dropdown clipping inside Step 1 when settled */
-.booking-stepper .stepper__viewport:not(:has(.stepper__pane--leaving)) {
+/* Prevent GlideSelect listbox dropdown clipping inside Step 1 when settled, while preserving full 560ms spring height bounce */
+.booking-stepper .stepper__viewport:not([data-animating]) {
   overflow: visible;
+}
+
+@keyframes studio-spring-pane-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes studio-option-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.planner-stage-card--spring,
+.active-person-editor--spring {
+  animation: studio-spring-pane-in 480ms var(--studio-spring) both;
+}
+
+.planner-cat-tab,
+.person-pill-tab,
+.bride-radio-item,
+.event-check-pill,
+.service-chip,
+.time-slot-pill,
+.drape-category-pill,
+.custom-occasion-card__toggle,
+.drape-disclosure__toggle {
+  transition:
+    transform 460ms var(--studio-spring),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 260ms ease,
+    color 180ms ease;
+}
+
+.planner-cat-tab:active,
+.person-pill-tab:active,
+.bride-radio-item:active,
+.event-check-pill:not(:disabled):active,
+.service-chip:not(:disabled):active,
+.time-slot-pill:active,
+.drape-category-pill:active,
+.custom-occasion-card__toggle:active,
+.drape-disclosure__toggle:active {
+  transform: scale(0.96);
+  transition-duration: 0s;
+}
+
+.bride-radio-item.is-selected,
+.event-check-pill.is-active,
+.service-chip.is-active,
+.time-slot-pill.is-active,
+.drape-category-pill.is-active {
+  animation: studio-option-pop 440ms var(--studio-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-stage-card--spring,
+  .active-person-editor--spring,
+  .bride-radio-item.is-selected,
+  .event-check-pill.is-active,
+  .service-chip.is-active,
+  .time-slot-pill.is-active,
+  .drape-category-pill.is-active {
+    animation: none;
+  }
 }
 
 .booking-stepper .stepper__pane:focus {

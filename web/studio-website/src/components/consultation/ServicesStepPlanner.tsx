@@ -198,7 +198,7 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
           </div>
 
           {/* ACTIVE TAB PANEL */}
-          <div className="planner-stage-card" role="tabpanel">
+          <div key={activeTab} className="planner-stage-card planner-stage-card--spring" role="tabpanel">
             {/* PANEL 1: BRIDE */}
             {activeTab === 'bride' && (
               <div className="planner-panel-stack">
@@ -399,7 +399,7 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                       const bmSvc = SERVICE_BY_ID[bm.serviceId];
 
                       return (
-                        <div className="active-person-editor">
+                        <div key={bmIdx} className="active-person-editor active-person-editor--spring">
                           <div className="active-person-grid">
                             <div className="field-group field-group--dropdown">
                               <span className="field-label field-label--sub">

@@ -436,9 +436,92 @@ export function ConsultationSection({
             accentColor="#D4AF37"
             width="100%"
             radius={14}
-            nextButtonText="Next step"
+            showFooter={bookingStep < 3}
+            nextButtonText={bookingStep === 2 ? 'Review & Confirm' : 'Next step'}
             completeButtonText="Review & Confirm"
-            completedContent={
+          >
+            {/* STEP 1: Services & Occasions (Option E Hybrid Split Planner) */}
+            <Step title="Services & Occasions">
+              <ServicesStepPlanner state={state} onStateChange={onStateChange} />
+            </Step>
+
+            {/* STEP 2: Date & Venue (existing fields & rules, unchanged) */}
+            <Step title="Date & Venue">
+              <div className="stepper-fields-stack">
+                <p className="field-hint">
+                  Choose each event’s date, time slot, and <strong>Ready by</strong> time (when
+                  styling must be finished). Past dates are blocked in IST.
+                </p>
+
+                <div className="schedule-stack">
+                  {activePeople.map((person) =>
+                    person.events.map((entry) => renderPersonScheduleControls(person, entry))
+                  )}
+                  {activeCustomOccasions.map((entry) => renderCustomScheduleControls(entry))}
+                </div>
+
+                {state.includeBride && state.bride.serviceId === 'reception-sangeet' && (
+                  <p className="field-hint field-hint--gold">
+                    {sameDateRecSangeet
+                      ? 'Reception & Sangeet are on the same date: 1 saree drape is included in total.'
+                      : 'Reception & Sangeet are on different dates: 2 separate sessions (1 saree drape per event) are reflected in your estimate.'}
+                  </p>
+                )}
+
+                <div className="booking-row-2">
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="client-name">
+                      Your Name (Optional)
+                    </label>
+                    <input
+                      id="client-name"
+                      name="clientName"
+                      className="text-input"
+                      type="text"
+                      maxLength={80}
+                      autoComplete="name"
+                      placeholder="e.g., Ananya…"
+                      value={state.clientName}
+                      onChange={(e) =>
+                        onStateChange((prev) => ({ ...prev, clientName: e.target.value }))
+                      }
+                    />
+                  </div>
+
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="venue-city">
+                      City or Venue (Optional)
+                    </label>
+                    <input
+                      id="venue-city"
+                      name="venueCity"
+                      className="text-input"
+                      type="text"
+                      maxLength={120}
+                      autoComplete="off"
+                      placeholder="e.g., Guduvanchery / Chennai / Outstation…"
+                      value={state.venueCity}
+                      onChange={(e) =>
+                        onStateChange((prev) => ({ ...prev, venueCity: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <p className="field-hint">
+                  <Sparkles
+                    size={13}
+                    aria-hidden="true"
+                    style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
+                  />
+                  Tap <strong>Review &amp; Confirm</strong> below to check your grouped summary,
+                  budget estimate, and 7-day cancellation policy.
+                </p>
+              </div>
+            </Step>
+
+            {/* STEP 3: Review & Confirm */}
+            <Step title="Review & Confirm">
               <div className="stepper-complete-box">
                 <div className="stepper-preview-head">
                   <div>
@@ -725,86 +808,6 @@ export function ConsultationSection({
                     variant="secondary"
                   />
                 </div>
-              </div>
-            }
-          >
-            {/* STEP 1: Services & Occasions (Option E Hybrid Split Planner) */}
-            <Step title="Services & Occasions">
-              <ServicesStepPlanner state={state} onStateChange={onStateChange} />
-            </Step>
-
-            {/* STEP 2: Date & Venue (existing fields & rules, unchanged) */}
-            <Step title="Date & Venue">
-              <div className="stepper-fields-stack">
-                <p className="field-hint">
-                  Choose each event’s date, time slot, and <strong>Ready by</strong> time (when
-                  styling must be finished). Past dates are blocked in IST.
-                </p>
-
-                <div className="schedule-stack">
-                  {activePeople.map((person) =>
-                    person.events.map((entry) => renderPersonScheduleControls(person, entry))
-                  )}
-                  {activeCustomOccasions.map((entry) => renderCustomScheduleControls(entry))}
-                </div>
-
-                {state.includeBride && state.bride.serviceId === 'reception-sangeet' && (
-                  <p className="field-hint field-hint--gold">
-                    {sameDateRecSangeet
-                      ? 'Reception & Sangeet are on the same date: 1 saree drape is included in total.'
-                      : 'Reception & Sangeet are on different dates: 2 separate sessions (1 saree drape per event) are reflected in your estimate.'}
-                  </p>
-                )}
-
-                <div className="booking-row-2">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="client-name">
-                      Your Name (Optional)
-                    </label>
-                    <input
-                      id="client-name"
-                      name="clientName"
-                      className="text-input"
-                      type="text"
-                      maxLength={80}
-                      autoComplete="name"
-                      placeholder="e.g., Ananya…"
-                      value={state.clientName}
-                      onChange={(e) =>
-                        onStateChange((prev) => ({ ...prev, clientName: e.target.value }))
-                      }
-                    />
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="venue-city">
-                      City or Venue (Optional)
-                    </label>
-                    <input
-                      id="venue-city"
-                      name="venueCity"
-                      className="text-input"
-                      type="text"
-                      maxLength={120}
-                      autoComplete="off"
-                      placeholder="e.g., Guduvanchery / Chennai / Outstation…"
-                      value={state.venueCity}
-                      onChange={(e) =>
-                        onStateChange((prev) => ({ ...prev, venueCity: e.target.value }))
-                      }
-                    />
-                  </div>
-                </div>
-
-                <p className="field-hint">
-                  <Sparkles
-                    size={13}
-                    aria-hidden="true"
-                    style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
-                  />
-                  Tap <strong>Review &amp; Confirm</strong> below to check your grouped summary,
-                  budget estimate, and 7-day cancellation policy.
-                </p>
               </div>
             </Step>
           </Stepper>

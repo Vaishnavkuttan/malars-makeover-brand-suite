@@ -311,25 +311,33 @@ export default function Stepper({
     const from = heightRef.current;
     const to = viewport.offsetHeight;
     const spring = ease();
+    const activeAnimations: Animation[] = [];
+    viewport.dataset.animating = 'true';
     if (Math.abs(from - to) > 0.5) {
-      viewport.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-        duration: reduced ? 200 : 560,
-        easing: reduced ? SETTLE : spring,
-      });
+      activeAnimations.push(
+        viewport.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+          duration: reduced ? 200 : 560,
+          easing: reduced ? SETTLE : spring,
+        })
+      );
     }
     const axis = vertical ? 'Y' : 'X';
     const shift = mode === 'slide' ? 36 : 0;
     if (pane) {
       if (shift) {
-        pane.animate(
-          [{ transform: `translate${axis}(${view.direction * shift}px)` }, { transform: 'none' }],
-          { duration: 560, easing: spring }
+        activeAnimations.push(
+          pane.animate(
+            [{ transform: `translate${axis}(${view.direction * shift}px)` }, { transform: 'none' }],
+            { duration: 560, easing: spring }
+          )
         );
       }
-      pane.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], {
-        duration: 420,
-        easing: 'ease-out',
-      });
+      activeAnimations.push(
+        pane.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], {
+          duration: 420,
+          easing: 'ease-out',
+        })
+      );
     }
     if (leaving) {
       leaving.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -343,6 +351,13 @@ export default function Stepper({
       );
       exit.onfinish = finish;
     } else finish();
+    Promise.all(activeAnimations.map((a) => a.finished))
+      .catch(() => {})
+      .finally(() => {
+        if (viewportRef.current === viewport && !viewport.getAnimations().length) {
+          delete viewport.dataset.animating;
+        }
+      });
   }, [view.id]);
 
   useIsomorphicLayoutEffect(() => {
