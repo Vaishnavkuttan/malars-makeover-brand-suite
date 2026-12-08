@@ -1,14 +1,29 @@
 import type { GlideSelectOption } from '../components/reactbits/GlideSelect/GlideSelect';
 
-export type ServiceId =
+export type BookingSectionId = 'bride' | 'bridesmaid' | 'custom';
+
+export type BrideServiceId =
   | 'bridal-muhurtham'
   | 'two-look-combo'
-  | 'bridal-engagement'
   | 'reception-sangeet'
-  | 'saree-draping'
-  | 'party-makeup-hair'
-  | 'bridesmaid-looks'
-  | 'bridal-trial';
+  | 'bridal-trial'
+  | 'bridal-engagement'
+  | 'party-makeup-hair';
+
+export type BridesmaidServiceId =
+  | 'bridesmaid-makeover'
+  | 'bridesmaid-only-hair'
+  | 'bridesmaid-only-draping'
+  | 'bridesmaid-only-makeup'
+  | 'saree-draping';
+
+export type ServiceId = BrideServiceId | BridesmaidServiceId;
+
+export type CustomOccasionId =
+  | 'babyshower'
+  | 'puberty'
+  | 'custom-party'
+  | 'housewarming';
 
 export type EventKey =
   | 'muhurtham'
@@ -17,7 +32,11 @@ export type EventKey =
   | 'engagement'
   | 'draping'
   | 'party'
-  | 'trial';
+  | 'trial'
+  | 'babyshower'
+  | 'puberty'
+  | 'custom-party'
+  | 'housewarming';
 
 export type BridesmaidEventKey = 'muhurtham' | 'reception' | 'sangeet';
 
@@ -43,11 +62,23 @@ export interface ServiceConfig {
   priceLabelPrefix?: 'Starting from';
   /** Extra session charge when Reception & Sangeet are scheduled on two separate dates */
   splitDateAddonInr?: number;
-  /** Per-event full 3-service bundle price (used by Bridesmaid Looks) */
+  /** Per-event full 3-service bundle price (used by Bridesmaid Makeover / all-3 add-ons) */
   fullBundlePriceInr?: number;
   /** Number of drapes included per look/event; Reception & Sangeet has date-aware logic */
   includedDrapesMode: 'none' | 'one_per_event' | 'reception_sangeet_date_aware' | 'one_on_full_bundle';
   isFullPackage: boolean;
+}
+
+export interface CustomOccasionConfig {
+  id: CustomOccasionId;
+  name: string;
+  defaultStyling: Record<StylingOptionKey, boolean>;
+  /** Per-occasion pricing initialized to existing website rates so each occasion can be updated independently later */
+  pricing: {
+    makeupInr: number;
+    hairstylingInr: number;
+    fullBundleInr: number;
+  };
 }
 
 export interface DrapeCategoryConfig {
@@ -56,7 +87,7 @@ export interface DrapeCategoryConfig {
   subtitle: string;
   /** Standalone Saree Draping rate per saree (used silently in consultation estimation) */
   standalonePriceInr: number;
-  /** Extra saree add-on rate inside full packages / bridesmaid selections */
+  /** Extra saree / add-on drape rate inside packages, bridesmaid & custom makeover selections */
   extraSareePriceInr: number;
   hasCustomText?: boolean;
 }
@@ -80,9 +111,15 @@ export const BOOKING_ASSUMPTIONS = {
   maxBridesmaids: 3,
   minSareeQtyPerEvent: 1,
   maxSareeQtyPerEvent: 10,
-  acknowledgementText:
-    'I have checked the selected services, occasions, dates, time slots and quantities. I understand that this booking cannot be cancelled within 7 days of the event date.',
+  ackServicesText: 'I have checked my selected services and occasions',
+  ackCancellationText: 'I understand I cannot cancel within 7 days of the event date',
 } as const;
+
+export const SECTION_LABELS: Record<BookingSectionId, string> = {
+  bride: 'Bride',
+  bridesmaid: 'Bridesmaid',
+  custom: 'Custom Makeover',
+};
 
 export const EVENT_LABELS: Record<EventKey, string> = {
   muhurtham: 'Muhurtham',
@@ -92,6 +129,10 @@ export const EVENT_LABELS: Record<EventKey, string> = {
   draping: 'Saree Draping',
   party: 'Party / Event',
   trial: 'Bridal Trial',
+  babyshower: 'Babyshower Makeover',
+  puberty: 'Puberty Makeover',
+  'custom-party': 'Party Makeup & Hairstyling',
+  housewarming: 'Housewarming Ceremony',
 };
 
 export const BRIDESMAID_EVENT_OPTIONS: { key: BridesmaidEventKey; label: string }[] = [
@@ -108,6 +149,10 @@ export const DEFAULT_SLOT_BY_EVENT: Record<EventKey, { slot: TimeSlotId; readyBy
   draping: { slot: 'morning', readyBy: '7:30 AM' },
   party: { slot: 'evening', readyBy: '5:00 PM' },
   trial: { slot: 'morning', readyBy: '10:00 AM' },
+  babyshower: { slot: 'morning', readyBy: '9:00 AM' },
+  puberty: { slot: 'morning', readyBy: '8:30 AM' },
+  'custom-party': { slot: 'evening', readyBy: '5:00 PM' },
+  housewarming: { slot: 'morning', readyBy: '7:30 AM' },
 };
 
 export const TIME_SLOTS: Record<TimeSlotId, TimeSlotConfig> = {
@@ -179,8 +224,8 @@ export const DRAPE_CATEGORIES: DrapeCategoryConfig[] = [
 ];
 
 /**
- * Silent per-option pricing for partial Bridesmaid Looks (when 1 or 2 services are selected).
- * Selecting all 3 automatically applies the ₹3,000 bundle (saves ₹400 on a standard drape).
+ * Silent per-option pricing for Bridesmaid "Only ..." selections and add-ons.
+ * Selecting all 3 automatically applies the ₹3,000 bundle (includes 1 saree drape).
  */
 export const BRIDESMAID_INDIVIDUAL_PRICING = {
   makeup: 1600,
@@ -199,11 +244,12 @@ export const ESTIMATE_RANGE_CONFIG = {
 } as const;
 
 /**
- * Exact 8 canonical studio services — single source of truth for Consultation,
- * Packages, Lookbook presets, and BranchedMenu shortcuts.
+ * Canonical studio services — single source of truth for Consultation (Bride & Bridesmaid),
+ * Curated Packages, Lookbook presets, and BranchedMenu shortcuts.
  * Launch Rate Card (First 10 Solo Brides · Guduvanchery / Chennai).
  */
 export const BOOKING_SERVICES: ServiceConfig[] = [
+  // ---- BRIDE (6 single-select options) ----
   {
     id: 'bridal-muhurtham',
     name: 'Bridal Muhurtham (Full Package)',
@@ -239,23 +285,6 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
     isFullPackage: true,
   },
   {
-    id: 'bridal-engagement',
-    name: 'Bridal Engagement Makeover',
-    shortTag: 'Engagement',
-    brideEligible: true,
-    bridesmaidEligible: false,
-    defaultEvents: ['engagement'],
-    stylingRules: {
-      makeup: 'included_locked',
-      hairstyling: 'included_locked',
-      sareeDraping: 'included_locked',
-    },
-    basePriceInr: 9000,
-    priceLabelPrefix: 'Starting from',
-    includedDrapesMode: 'one_per_event',
-    isFullPackage: true,
-  },
-  {
     id: 'reception-sangeet',
     name: 'Reception & Sangeet Glam',
     shortTag: 'Evening',
@@ -274,59 +303,6 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
     isFullPackage: true,
   },
   {
-    id: 'saree-draping',
-    name: 'Saree Draping (Traditional/Modern)',
-    shortTag: 'Draping',
-    brideEligible: true,
-    bridesmaidEligible: true,
-    defaultEvents: ['draping'],
-    stylingRules: {
-      makeup: 'disabled',
-      hairstyling: 'disabled',
-      sareeDraping: 'selected_locked',
-    },
-    basePriceInr: Math.min(...DRAPE_CATEGORIES.map((c) => c.standalonePriceInr)),
-    priceLabelPrefix: 'Starting from',
-    includedDrapesMode: 'none',
-    isFullPackage: false,
-  },
-  {
-    id: 'party-makeup-hair',
-    name: 'Party Makeup & Hairstyling',
-    shortTag: 'Party',
-    brideEligible: true,
-    bridesmaidEligible: true,
-    defaultEvents: ['party'],
-    stylingRules: {
-      makeup: 'selected_locked',
-      hairstyling: 'selected_locked',
-      sareeDraping: 'disabled',
-    },
-    basePriceInr: 3000,
-    priceLabelPrefix: 'Starting from',
-    includedDrapesMode: 'none',
-    isFullPackage: false,
-  },
-  {
-    id: 'bridesmaid-looks',
-    name: 'Bridesmaid Looks',
-    shortTag: 'Entourage',
-    brideEligible: false,
-    bridesmaidEligible: true,
-    defaultEvents: ['muhurtham'],
-    allowMultipleEvents: true,
-    stylingRules: {
-      makeup: 'optional',
-      hairstyling: 'optional',
-      sareeDraping: 'optional',
-    },
-    basePriceInr: null,
-    fullBundlePriceInr: 3000,
-    priceLabelPrefix: 'Starting from',
-    includedDrapesMode: 'one_on_full_bundle',
-    isFullPackage: false,
-  },
-  {
     id: 'bridal-trial',
     name: 'Bridal Trial Session',
     shortTag: 'Trial',
@@ -343,7 +319,172 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
     includedDrapesMode: 'none',
     isFullPackage: false,
   },
+  {
+    id: 'bridal-engagement',
+    name: 'Engagement Makeover',
+    shortTag: 'Engagement',
+    brideEligible: true,
+    bridesmaidEligible: false,
+    defaultEvents: ['engagement'],
+    stylingRules: {
+      makeup: 'included_locked',
+      hairstyling: 'included_locked',
+      sareeDraping: 'included_locked',
+    },
+    basePriceInr: 9000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'one_per_event',
+    isFullPackage: true,
+  },
+  {
+    id: 'party-makeup-hair',
+    name: 'Party Makeup & Hairstyling',
+    shortTag: 'Party',
+    brideEligible: true,
+    bridesmaidEligible: false,
+    defaultEvents: ['party'],
+    stylingRules: {
+      makeup: 'selected_locked',
+      hairstyling: 'selected_locked',
+      sareeDraping: 'disabled',
+    },
+    basePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'none',
+    isFullPackage: false,
+  },
+
+  // ---- BRIDESMAID (5 independent options) ----
+  {
+    id: 'bridesmaid-makeover',
+    name: 'Bridesmaid Makeover',
+    shortTag: 'All 3 Included',
+    brideEligible: false,
+    bridesmaidEligible: true,
+    defaultEvents: ['muhurtham'],
+    allowMultipleEvents: true,
+    stylingRules: {
+      makeup: 'included_locked',
+      hairstyling: 'included_locked',
+      sareeDraping: 'included_locked',
+    },
+    basePriceInr: null,
+    fullBundlePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'one_on_full_bundle',
+    isFullPackage: false,
+  },
+  {
+    id: 'bridesmaid-only-hair',
+    name: 'Bridesmaid Looks › Only Hairstyling',
+    shortTag: 'Hair Only',
+    brideEligible: false,
+    bridesmaidEligible: true,
+    defaultEvents: ['muhurtham'],
+    allowMultipleEvents: true,
+    stylingRules: {
+      makeup: 'optional',
+      hairstyling: 'selected_locked',
+      sareeDraping: 'optional',
+    },
+    basePriceInr: null,
+    fullBundlePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'one_on_full_bundle',
+    isFullPackage: false,
+  },
+  {
+    id: 'bridesmaid-only-draping',
+    name: 'Bridesmaid Looks › Only Saree Draping',
+    shortTag: 'Drape Only',
+    brideEligible: false,
+    bridesmaidEligible: true,
+    defaultEvents: ['muhurtham'],
+    allowMultipleEvents: true,
+    stylingRules: {
+      makeup: 'optional',
+      hairstyling: 'optional',
+      sareeDraping: 'selected_locked',
+    },
+    basePriceInr: null,
+    fullBundlePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'one_on_full_bundle',
+    isFullPackage: false,
+  },
+  {
+    id: 'bridesmaid-only-makeup',
+    name: 'Bridesmaid Looks › Only Makeup',
+    shortTag: 'Makeup Only',
+    brideEligible: false,
+    bridesmaidEligible: true,
+    defaultEvents: ['muhurtham'],
+    allowMultipleEvents: true,
+    stylingRules: {
+      makeup: 'selected_locked',
+      hairstyling: 'optional',
+      sareeDraping: 'optional',
+    },
+    basePriceInr: null,
+    fullBundlePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'one_on_full_bundle',
+    isFullPackage: false,
+  },
+  {
+    id: 'saree-draping',
+    name: 'Saree Draping (Traditional/Modern)',
+    shortTag: 'Standalone',
+    brideEligible: false,
+    bridesmaidEligible: true,
+    defaultEvents: ['draping'],
+    stylingRules: {
+      makeup: 'disabled',
+      hairstyling: 'disabled',
+      sareeDraping: 'selected_locked',
+    },
+    basePriceInr: Math.min(...DRAPE_CATEGORIES.map((c) => c.standalonePriceInr)),
+    priceLabelPrefix: 'Starting from',
+    includedDrapesMode: 'none',
+    isFullPackage: false,
+  },
 ];
+
+export const CUSTOM_MAKEOVER_OCCASIONS: CustomOccasionConfig[] = [
+  {
+    id: 'babyshower',
+    name: 'Babyshower Makeover',
+    defaultStyling: { makeup: true, hairstyling: true, sareeDraping: true },
+    pricing: { makeupInr: 1600, hairstylingInr: 1000, fullBundleInr: 3000 },
+  },
+  {
+    id: 'puberty',
+    name: 'Puberty Makeover',
+    defaultStyling: { makeup: true, hairstyling: true, sareeDraping: true },
+    pricing: { makeupInr: 1600, hairstylingInr: 1000, fullBundleInr: 3000 },
+  },
+  {
+    id: 'custom-party',
+    name: 'Party Makeup & Hairstyling',
+    defaultStyling: { makeup: true, hairstyling: true, sareeDraping: false },
+    pricing: { makeupInr: 1600, hairstylingInr: 1000, fullBundleInr: 3000 },
+  },
+  {
+    id: 'housewarming',
+    name: 'Housewarming Ceremony',
+    defaultStyling: { makeup: true, hairstyling: true, sareeDraping: false },
+    pricing: { makeupInr: 1600, hairstylingInr: 1000, fullBundleInr: 3000 },
+  },
+];
+
+export const CUSTOM_OCCASION_BY_ID: Record<CustomOccasionId, CustomOccasionConfig> =
+  CUSTOM_MAKEOVER_OCCASIONS.reduce(
+    (acc, occ) => {
+      acc[occ.id] = occ;
+      return acc;
+    },
+    {} as Record<CustomOccasionId, CustomOccasionConfig>
+  );
 
 export const SERVICE_BY_ID: Record<ServiceId, ServiceConfig> = BOOKING_SERVICES.reduce(
   (acc, svc) => {
@@ -353,9 +494,9 @@ export const SERVICE_BY_ID: Record<ServiceId, ServiceConfig> = BOOKING_SERVICES.
   {} as Record<ServiceId, ServiceConfig>
 );
 
-export const BRIDE_SERVICE_OPTIONS: GlideSelectOption[] = BOOKING_SERVICES.filter(
-  (s) => s.brideEligible
-).map((s) => ({
+export const BRIDE_SERVICES: ServiceConfig[] = BOOKING_SERVICES.filter((s) => s.brideEligible);
+
+export const BRIDE_SERVICE_OPTIONS: GlideSelectOption[] = BRIDE_SERVICES.map((s) => ({
   value: s.id,
   label: s.name,
   tag: s.shortTag,
@@ -371,12 +512,13 @@ export const BRIDESMAID_SERVICE_OPTIONS: GlideSelectOption[] = BOOKING_SERVICES.
 
 /**
  * Legacy preset mapping -> canonical ServiceId
- * Ensures any old preset labels cleanly resolve to the new 8 services.
+ * Ensures any old preset labels cleanly resolve to the new 3-section consultation state.
  */
 export const PRESET_TO_SERVICE_ID: Record<string, ServiceId> = {
   'Bridal Muhurtham (Full Package)': 'bridal-muhurtham',
   '2-Look Wedding Combo (Muhurtham + Reception)': 'two-look-combo',
   'Bridal Engagement Makeover': 'bridal-engagement',
+  'Engagement Makeover': 'bridal-engagement',
   'Bridal & Engagement Makeup': 'bridal-engagement',
   'Reception & Sangeet Glam': 'reception-sangeet',
   'Saree Draping (Traditional/Modern)': 'saree-draping',
@@ -384,8 +526,9 @@ export const PRESET_TO_SERVICE_ID: Record<string, ServiceId> = {
   'Classic Gujarati Drape & Traditional Styling': 'saree-draping',
   'Party Makeup & Hairstyling': 'party-makeup-hair',
   'Bridal & Party Hairstyling': 'party-makeup-hair',
-  'Bridesmaid Looks': 'bridesmaid-looks',
-  'Party & Bridesmaid Looks': 'bridesmaid-looks',
+  'Bridesmaid Looks': 'bridesmaid-makeover',
+  'Bridesmaid Makeover': 'bridesmaid-makeover',
+  'Party & Bridesmaid Looks': 'bridesmaid-makeover',
   'Bridal Trial Session': 'bridal-trial',
   'Bridal Trial Session (1 hr · Adjustable)': 'bridal-trial',
 };

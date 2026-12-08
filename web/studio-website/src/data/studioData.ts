@@ -427,18 +427,18 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
   {
     id: 'pkg-bridesmaid',
     badge: 'Up to 3 Bridesmaids',
-    title: SERVICE_BY_ID['bridesmaid-looks'].name,
+    title: 'Bridesmaid Looks',
     idealFor: 'Flexible per-event styling across Muhurtham, Reception, and Sangeet Glam.',
     duration: 'Per ceremony',
     priceCaption: 'All 3 services · Starting from',
-    priceValue: `${formatInr(SERVICE_BY_ID['bridesmaid-looks'].fullBundlePriceInr!)} / event`,
+    priceValue: `${formatInr(SERVICE_BY_ID['bridesmaid-makeover'].fullBundlePriceInr!)} / event`,
     highlights: [
-      'Select Makeup, Hairstyling & Saree Draping independently per event',
+      'Choose full Bridesmaid Makeover or Only Makeup / Hair / Draping + extras',
       'Complete 3-service bundle includes 1 saree drape (saves ₹400)',
       'Flexible 1- or 2-service selections estimated automatically',
       'Add up to 3 bridesmaids directly in Book a Consultation',
     ],
-    presetValue: SERVICE_BY_ID['bridesmaid-looks'].name,
+    presetValue: SERVICE_BY_ID['bridesmaid-makeover'].name,
   },
   {
     id: 'pkg-trial',

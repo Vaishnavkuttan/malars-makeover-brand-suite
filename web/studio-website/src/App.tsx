@@ -11,12 +11,17 @@ import { SiteFooter } from './components/SiteFooter';
 import { LogoRevealIntro } from './components/LogoRevealIntro';
 import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
-import { PRESET_TO_SERVICE_ID, SERVICE_BY_ID } from './config/bookingConfig';
+import {
+  PRESET_TO_SERVICE_ID,
+  SERVICE_BY_ID,
+  type BridesmaidServiceId,
+} from './config/bookingConfig';
 import {
   buildBookingSummary,
   buildWhatsAppNote,
   createInitialConsultationState,
   setBrideService,
+  setBridesmaidService,
   setIncludeBridesmaids,
   type ConsultationState,
 } from './utils/bookingLogic';
@@ -117,8 +122,12 @@ export default function App() {
 
   const choosePresetAndScroll = (preset: string) => {
     const resolvedId = PRESET_TO_SERVICE_ID[preset] ?? 'bridal-muhurtham';
-    if (resolvedId === 'bridesmaid-looks') {
-      setConsultationState((prev) => setIncludeBridesmaids(prev, true));
+    const svc = SERVICE_BY_ID[resolvedId];
+    if (svc?.bridesmaidEligible && !svc.brideEligible) {
+      setConsultationState((prev) => {
+        const enabled = setIncludeBridesmaids(prev, true, resolvedId as BridesmaidServiceId);
+        return setBridesmaidService(enabled, 0, resolvedId);
+      });
     } else {
       setConsultationState((prev) => setBrideService(prev, resolvedId));
     }

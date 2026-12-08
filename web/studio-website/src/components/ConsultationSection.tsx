@@ -9,9 +9,9 @@ import {
   Copy,
   Download,
   Instagram,
-  Lock,
   MessageCircle,
   Phone,
+  Plus,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -27,17 +27,17 @@ import {
   BOOKING_ASSUMPTIONS,
   BRIDESMAID_EVENT_OPTIONS,
   BRIDESMAID_SERVICE_OPTIONS,
-  BRIDE_SERVICE_OPTIONS,
+  BRIDE_SERVICES,
+  CUSTOM_MAKEOVER_OCCASIONS,
+  CUSTOM_OCCASION_BY_ID,
   DRAPE_CATEGORIES,
   EVENT_LABELS,
   SERVICE_BY_ID,
   TIME_SLOTS,
   type BridesmaidEventKey,
-  type DrapeCategoryId,
-  type EventKey,
+  type CustomOccasionId,
   type ServiceId,
   type StylingOptionKey,
-  type StylingRuleState,
   type TimeSlotId,
 } from '../config/bookingConfig';
 import {
@@ -52,13 +52,19 @@ import {
   setBrideService,
   setBridesmaidCount,
   setBridesmaidService,
+  setIncludeBride,
   setIncludeBridesmaids,
+  setIncludeCustomMakeover,
   toggleBridesmaidEvent,
+  toggleCustomOccasion,
+  toggleCustomOccasionStyling,
   toggleEventStyling,
+  updateCustomOccasion,
   updateDrapeCategoryQty,
   updatePersonEvent,
   type BookingSummary,
   type ConsultationState,
+  type CustomOccasionBooking,
   type DrapeSelection,
   type PersonBooking,
   type PersonEventEntry,
@@ -77,7 +83,7 @@ interface ConsultationSectionProps {
 
 const STYLING_OPTION_LABELS: { key: StylingOptionKey; label: string }[] = [
   { key: 'makeup', label: 'Makeup' },
-  { key: 'hairstyling', label: 'Hairstyling' },
+  { key: 'hairstyling', label: 'Hairstyle' },
   { key: 'sareeDraping', label: 'Saree Draping' },
 ];
 
@@ -100,14 +106,14 @@ function DrapeSelectorPanel({
   const extraCount = includedCount > 0 ? Math.max(0, totalQty - includedCount) : 0;
 
   return (
-    <div className="drape-panel">
+    <div className="drape-panel drape-panel--inline">
       <div className="drape-panel__head">
         <div>
-          <span className="drape-panel__title">Saree Draping Categories &amp; Quantity</span>
+          <span className="drape-panel__title">Saree Draping</span>
           <p className="drape-panel__note">{note}</p>
         </div>
         <span className="drape-panel__total">
-          Total: <strong>{totalQty}</strong> / {BOOKING_ASSUMPTIONS.maxSareeQtyPerEvent}
+          Qty: <strong>{totalQty}</strong> / {BOOKING_ASSUMPTIONS.maxSareeQtyPerEvent}
         </span>
       </div>
 
@@ -190,24 +196,11 @@ function DrapeSelectorPanel({
       {extraCount > 0 && (
         <p className="drape-extra-callout">
           Includes {includedCount} drape; <strong>{extraCount} extra saree{extraCount > 1 ? 's' : ''}</strong>{' '}
-          will be automatically factored into your combined consultation estimate.
+          will be factored into your consultation estimate.
         </p>
       )}
     </div>
   );
-}
-
-function renderRuleBadge(rule: StylingRuleState): string {
-  switch (rule) {
-    case 'included_locked':
-      return 'Included';
-    case 'selected_locked':
-      return 'Selected';
-    case 'disabled':
-      return 'Not included';
-    case 'optional':
-      return 'Optional';
-  }
 }
 
 export function ConsultationSection({
@@ -219,12 +212,16 @@ export function ConsultationSection({
   bookingStep,
   onBookingStepChange,
 }: ConsultationSectionProps) {
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [ackServices, setAckServices] = useState(false);
+  const [ackCancellation, setAckCancellation] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const downloadTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+
+  const todayIst = useMemo(() => getTodayIstIso(), []);
+  const fingerprint = useMemo(() => getBookingFingerprint(state), [state]);
 
   useEffect(() => {
     return () => {
@@ -232,6 +229,12 @@ export function ConsultationSection({
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Mandatory rule: if ANY booking selection changes, untick BOTH confirmation checkboxes
+  useEffect(() => {
+    setAckServices(false);
+    setAckCancellation(false);
+  }, [fingerprint]);
 
   const waPreviewModel = useMemo(() => buildWhatsAppNoteModel(summary), [summary]);
 
@@ -246,20 +249,20 @@ export function ConsultationSection({
     copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2400);
   };
 
-  const todayIst = useMemo(() => getTodayIstIso(), []);
-  const fingerprint = useMemo(() => getBookingFingerprint(state), [state]);
-
-  // Mandatory rule 5.4: if ANY selection changes, untick acknowledgement automatically
-  useEffect(() => {
-    setAcknowledged(false);
-  }, [fingerprint]);
-
-  const people: PersonBooking[] = useMemo(
-    () => [state.bride, ...(state.includeBridesmaids ? state.bridesmaids : [])],
-    [state.bride, state.includeBridesmaids, state.bridesmaids]
+  const activePeople: PersonBooking[] = useMemo(
+    () => [
+      ...(state.includeBride ? [state.bride] : []),
+      ...(state.includeBridesmaids ? state.bridesmaids : []),
+    ],
+    [state.includeBride, state.bride, state.includeBridesmaids, state.bridesmaids]
   );
 
-  const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride);
+  const activeCustomOccasions: CustomOccasionBooking[] = useMemo(
+    () => (state.includeCustomMakeover ? state.customOccasions : []),
+    [state.includeCustomMakeover, state.customOccasions]
+  );
+
+  const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride, state.includeBride);
 
   const handleDownloadImage = async () => {
     if (downloadingPng) return;
@@ -277,13 +280,16 @@ export function ConsultationSection({
     }
   };
 
-  const canSendWhatsApp = acknowledged && summary.isValidForConfirmation;
-  const isReviewStep = bookingStep >= 4;
+  const canSendWhatsApp = ackServices && ackCancellation && summary.isValidForConfirmation;
+  const isReviewStep = bookingStep >= 3;
+  const isWideLayout = bookingStep === 1 || isReviewStep;
 
-  const renderScheduleControls = (person: PersonBooking, entry: PersonEventEntry) => {
+  const renderPersonScheduleControls = (person: PersonBooking, entry: PersonEventEntry) => {
     const brideMatch =
-      person.role === 'bridesmaid' ? getBrideEventForKey(state.bride, entry.eventKey) : undefined;
-    const effective = resolveEventSchedule(person, entry, state.bride);
+      person.role === 'bridesmaid'
+        ? getBrideEventForKey(state.bride, state.includeBride, entry.eventKey)
+        : undefined;
+    const effective = resolveEventSchedule(person, entry, state.bride, state.includeBride);
     const activeSlot = TIME_SLOTS[effective.slot];
     const dateInputId = `date-${person.id}-${entry.eventKey}`;
     const timeSelectId = `time-${person.id}-${entry.eventKey}`;
@@ -358,7 +364,11 @@ export function ConsultationSection({
 
             <div className="field-group">
               <span className="field-label field-label--sub">Time Slot</span>
-              <div className="slot-pills" role="group" aria-label={`${person.label} ${EVENT_LABELS[entry.eventKey]} time slot`}>
+              <div
+                className="slot-pills"
+                role="group"
+                aria-label={`${person.label} ${EVENT_LABELS[entry.eventKey]} time slot`}
+              >
                 {(['morning', 'evening'] as TimeSlotId[]).map((slotId) => {
                   const slotCfg = TIME_SLOTS[slotId];
                   const active = entry.slot === slotId;
@@ -419,6 +429,118 @@ export function ConsultationSection({
     );
   };
 
+  const renderCustomScheduleControls = (entry: CustomOccasionBooking) => {
+    const cfg = CUSTOM_OCCASION_BY_ID[entry.occasionId];
+    const dateInputId = `date-custom-${entry.occasionId}`;
+    const timeSelectId = `time-custom-${entry.occasionId}`;
+
+    return (
+      <div key={`custom-${entry.occasionId}`} className="schedule-event-card">
+        <div className="schedule-event-card__head">
+          <div className="schedule-event-card__title">
+            <Calendar size={14} aria-hidden="true" />
+            <strong>Custom Makeover · {cfg.name}</strong>
+          </div>
+        </div>
+
+        <div className="schedule-controls-grid">
+          <div className="field-group">
+            <label className="field-label field-label--sub" htmlFor={dateInputId}>
+              Event Date
+            </label>
+            <input
+              id={dateInputId}
+              className="text-input text-input--compact date-input"
+              type="date"
+              min={todayIst}
+              value={entry.date}
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker?.();
+                } catch {
+                  // Browser fallback
+                }
+              }}
+              onChange={(e) => {
+                const val = e.target.value;
+                onStateChange((prev) =>
+                  updateCustomOccasion(prev, entry.occasionId, (cur) => ({
+                    ...cur,
+                    date: val,
+                  }))
+                );
+              }}
+            />
+          </div>
+
+          <div className="field-group">
+            <span className="field-label field-label--sub">Time Slot</span>
+            <div className="slot-pills" role="group" aria-label={`${cfg.name} time slot`}>
+              {(['morning', 'evening'] as TimeSlotId[]).map((slotId) => {
+                const slotCfg = TIME_SLOTS[slotId];
+                const active = entry.slot === slotId;
+                return (
+                  <button
+                    key={slotId}
+                    type="button"
+                    className={`slot-pill${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      onStateChange((prev) =>
+                        updateCustomOccasion(prev, entry.occasionId, (cur) => {
+                          const nextCfg = TIME_SLOTS[slotId];
+                          const nextReadyBy = nextCfg.times.includes(cur.readyBy)
+                            ? cur.readyBy
+                            : nextCfg.defaultTime;
+                          return { ...cur, slot: slotId, readyBy: nextReadyBy };
+                        })
+                      )
+                    }
+                  >
+                    <span>{slotCfg.label}</span>
+                    <small>{slotCfg.rangeLabel}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label field-label--sub" htmlFor={timeSelectId}>
+              <Clock size={12} aria-hidden="true" /> Ready By Time
+            </label>
+            <select
+              id={timeSelectId}
+              className="text-input text-input--compact select-input"
+              value={entry.readyBy}
+              onChange={(e) => {
+                const nextTime = e.target.value;
+                onStateChange((prev) =>
+                  updateCustomOccasion(prev, entry.occasionId, (cur) => ({
+                    ...cur,
+                    readyBy: nextTime,
+                  }))
+                );
+              }}
+            >
+              {TIME_SLOTS[entry.slot].times.map((timeStr) => (
+                <option key={timeStr} value={timeStr}>
+                  {timeStr}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const brideSvc = SERVICE_BY_ID[state.bride.serviceId];
+  const anySectionSelected =
+    state.includeBride ||
+    (state.includeBridesmaids && state.bridesmaids.length > 0) ||
+    (state.includeCustomMakeover && state.customOccasions.length > 0);
+
   return (
     <section className="contact-section" id="consultation" aria-labelledby="consultation-heading">
       <div className="content-shell">
@@ -426,30 +548,29 @@ export function ConsultationSection({
           <p className="section-label section-label--gold">Book a Consultation</p>
           <h2 id="consultation-heading">Your occasion, beautifully considered.</h2>
           <p className="section-intro">
-            Follow the 3 quick steps below to build your consultation summary with dates,
-            ready-by times, styling preferences, saree draping details, and a combined budget
-            estimate. Nothing is stored on a server—download your summary image or send directly
-            on WhatsApp.
+            Pick your services across Bride, Bridesmaid, and Custom Makeover, choose dates and
+            ready-by times, and review your combined budget estimate. Nothing is stored on a
+            server—download your summary image or confirm directly on WhatsApp.
           </p>
         </div>
 
-        <div className={`booking-grid${isReviewStep ? ' booking-grid--review' : ''}`}>
+        <div className={`booking-grid${isWideLayout ? ' booking-grid--review' : ''}`}>
           <Stepper
             className="booking-stepper"
             step={bookingStep}
             onStepChange={onBookingStepChange}
-            onFinalStepCompleted={() => onBookingStepChange(4)}
+            onFinalStepCompleted={() => onBookingStepChange(3)}
             theme="dark"
             accentColor="#D4AF37"
             width="100%"
             radius={14}
             nextButtonText="Next step"
-            completeButtonText="Review note"
+            completeButtonText="Review & Confirm"
             completedContent={
               <div className="stepper-complete-box">
                 <div className="stepper-preview-head">
                   <div>
-                    <p className="stepper-complete-kicker">Step 4 · Review &amp; Send</p>
+                    <p className="stepper-complete-kicker">Step 3 · Review &amp; Confirm</p>
                     <h3>Booking Summary &amp; WhatsApp Note</h3>
                   </div>
                   <div className="stepper-head-actions">
@@ -481,7 +602,7 @@ export function ConsultationSection({
                   <div className="booking-alert booking-alert--error" role="alert">
                     <AlertTriangle size={16} aria-hidden="true" />
                     <div>
-                      <strong>Please fix before sending:</strong>
+                      <strong>Please fix before confirming:</strong>
                       <ul>
                         {summary.validationIssues.map((issue, idx) => (
                           <li key={idx}>
@@ -500,37 +621,46 @@ export function ConsultationSection({
                   </div>
                 )}
 
-                {/* 5.1 Full 7-Column Summary Table (per-service prices intentionally hidden) */}
-                <div className="summary-table-scroll" role="region" aria-label="Booking summary table" tabIndex={0}>
-                  <table className="summary-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Person</th>
-                        <th scope="col">Service</th>
-                        <th scope="col">Event</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Time slot / Ready by</th>
-                        <th scope="col">Styling</th>
-                        <th scope="col">Drape category &amp; qty</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {summary.rows.map((row) => (
-                        <tr key={row.rowKey}>
-                          <td className="summary-table__strong">{row.person}</td>
-                          <td>{row.service}</td>
-                          <td>{row.event}</td>
-                          <td className="summary-table__nowrap">{row.dateDisplay}</td>
-                          <td>{row.timeDisplay}</td>
-                          <td>{row.stylingDisplay}</td>
-                          <td>{row.drapeDisplay}</td>
+                {/* Summary Table grouped by Section, Person & Occasion (per-row prices hidden) */}
+                {summary.rows.length > 0 && (
+                  <div
+                    className="summary-table-scroll"
+                    role="region"
+                    aria-label="Booking summary table"
+                    tabIndex={0}
+                  >
+                    <table className="summary-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Section</th>
+                          <th scope="col">Person</th>
+                          <th scope="col">Service</th>
+                          <th scope="col">Occasion / Event</th>
+                          <th scope="col">Date</th>
+                          <th scope="col">Time slot / Ready by</th>
+                          <th scope="col">Styling</th>
+                          <th scope="col">Drape category &amp; qty</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {summary.rows.map((row) => (
+                          <tr key={row.rowKey}>
+                            <td className="summary-table__strong">{row.sectionLabel}</td>
+                            <td>{row.person}</td>
+                            <td>{row.service}</td>
+                            <td>{row.event}</td>
+                            <td className="summary-table__nowrap">{row.dateDisplay}</td>
+                            <td>{row.timeDisplay}</td>
+                            <td>{row.stylingDisplay}</td>
+                            <td>{row.drapeDisplay}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-                {/* Meta, Estimated Budget & Cancellation Policy */}
+                {/* Meta & Combined Estimated Budget */}
                 <div className="summary-meta-grid">
                   <div className="summary-meta-card">
                     <span className="summary-meta-label">Client &amp; Venue</span>
@@ -562,7 +692,7 @@ export function ConsultationSection({
                   </div>
                 </div>
 
-                {/* 5.3 WhatsApp Note Preview (structured card rendered directly from shared WhatsApp text) */}
+                {/* WhatsApp Note Preview grouped by Section -> Person -> Occasion */}
                 <div className="wa-preview-block">
                   <div className="wa-preview-block__head">
                     <span className="field-label">WhatsApp Note Preview</span>
@@ -571,7 +701,11 @@ export function ConsultationSection({
                       className="wa-copy-btn"
                       onClick={handleCopyWhatsAppNote}
                     >
-                      {copyStatus === 'copied' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                      {copyStatus === 'copied' ? (
+                        <Check size={13} aria-hidden="true" />
+                      ) : (
+                        <Copy size={13} aria-hidden="true" />
+                      )}
                       <span>
                         {copyStatus === 'copied'
                           ? 'Copied'
@@ -586,7 +720,9 @@ export function ConsultationSection({
                     <div className="wa-note-card__banner">
                       <div>
                         <span className="wa-note-card__studio">Malar’s Makeover Studio</span>
-                        <span className="wa-note-card__sub">Consultation Booking Enquiry · {PHONE_DISPLAY}</span>
+                        <span className="wa-note-card__sub">
+                          Consultation Booking Enquiry · {PHONE_DISPLAY}
+                        </span>
                       </div>
                       <span className="wa-note-card__pill">
                         <MessageCircle size={12} aria-hidden="true" />
@@ -604,24 +740,34 @@ export function ConsultationSection({
                     </div>
 
                     <div className="wa-note-card__groups">
-                      {waPreviewModel.personBlocks.map((group) => (
-                        <div key={group.heading} className="wa-note-person">
-                          <div className="wa-note-person__head">{group.heading}</div>
-                          <div className="wa-note-events-grid">
-                            {group.events.map((ev) => (
-                              <div key={`${group.heading}-${ev.eventTitle}`} className="wa-note-event">
-                                <div className="wa-note-event__title">{ev.eventTitle}</div>
-                                <dl className="wa-note-event__list">
-                                  {ev.fields.map((f) => (
-                                    <div key={f.label} className="wa-note-event__row">
-                                      <dt>{f.label}</dt>
-                                      <dd>{f.value}</dd>
-                                    </div>
-                                  ))}
-                                </dl>
+                      {waPreviewModel.sectionBlocks.map((sec) => (
+                        <div key={sec.sectionId} className="wa-note-section-group">
+                          <div className="wa-note-section-badge">{sec.sectionTitle}</div>
+                          {sec.groups.map((group) => (
+                            <div key={`${sec.sectionId}-${group.heading}`} className="wa-note-person">
+                              {sec.sectionId !== 'custom' && (
+                                <div className="wa-note-person__head">{group.heading}</div>
+                              )}
+                              <div className="wa-note-events-grid">
+                                {group.events.map((ev) => (
+                                  <div
+                                    key={`${group.heading}-${ev.eventTitle}`}
+                                    className="wa-note-event"
+                                  >
+                                    <div className="wa-note-event__title">{ev.eventTitle}</div>
+                                    <dl className="wa-note-event__list">
+                                      {ev.fields.map((f) => (
+                                        <div key={f.label} className="wa-note-event__row">
+                                          <dt>{f.label}</dt>
+                                          <dd>{f.value}</dd>
+                                        </div>
+                                      ))}
+                                    </dl>
+                                  </div>
+                                ))}
                               </div>
-                            ))}
-                          </div>
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
@@ -656,21 +802,35 @@ export function ConsultationSection({
                   </div>
                 </div>
 
-                {/* 5.4 Mandatory Acknowledgement Checkbox */}
-                <label className="ack-checkbox-label">
-                  <input
-                    type="checkbox"
-                    className="ack-checkbox-input"
-                    checked={acknowledged}
-                    onChange={(e) => setAcknowledged(e.target.checked)}
-                  />
-                  <span>{BOOKING_ASSUMPTIONS.acknowledgementText}</span>
-                </label>
+                {/* Two Mandatory Confirmation Checkboxes (both reset on any change) */}
+                <div className="ack-checkbox-stack">
+                  <label className="ack-checkbox-label">
+                    <input
+                      type="checkbox"
+                      id="ack-services-checkbox"
+                      className="ack-checkbox-input"
+                      checked={ackServices}
+                      onChange={(e) => setAckServices(e.target.checked)}
+                    />
+                    <span>{BOOKING_ASSUMPTIONS.ackServicesText}</span>
+                  </label>
+
+                  <label className="ack-checkbox-label">
+                    <input
+                      type="checkbox"
+                      id="ack-cancellation-checkbox"
+                      className="ack-checkbox-input"
+                      checked={ackCancellation}
+                      onChange={(e) => setAckCancellation(e.target.checked)}
+                    />
+                    <span>{BOOKING_ASSUMPTIONS.ackCancellationText}</span>
+                  </label>
+                </div>
 
                 <div className="stepper-complete-actions">
                   <ContactActionButton
                     href={whatsappHref}
-                    label="Continue on WhatsApp"
+                    label="Confirm on WhatsApp"
                     hoverTitle="Malarvizhi · Bridal Studio"
                     hoverSubtitle="Open WhatsApp"
                     icon={<MessageCircle size={17} />}
@@ -681,7 +841,7 @@ export function ConsultationSection({
                     disabledHint={
                       !summary.isValidForConfirmation
                         ? 'Resolve the highlighted booking item above first'
-                        : 'Tick the acknowledgement checkbox above to enable WhatsApp confirmation'
+                        : 'Tick both confirmation checkboxes above to enable WhatsApp booking'
                     }
                   />
                   <ContactActionButton
@@ -696,156 +856,498 @@ export function ConsultationSection({
               </div>
             }
           >
-            {/* STEP 1: Service & Occasion */}
-            <Step title="Occasion">
+            {/* STEP 1: Services & Occasions (3 Sections) */}
+            <Step title="Services & Occasions">
               <div className="stepper-fields-stack">
-                {/* 2.1 Service & Occasion (Bride) */}
-                <div className="booking-subpanel">
-                  <div className="booking-subpanel__head">
-                    <span className="booking-subpanel__badge">Bride</span>
-                    <span className="field-label" id="bride-service-label">
-                      Service &amp; Occasion (Bride)
+                {!anySectionSelected && (
+                  <div className="booking-alert booking-alert--error" role="alert">
+                    <AlertTriangle size={16} aria-hidden="true" />
+                    <span>
+                      Select at least one service overall across <strong>Bride</strong>,{' '}
+                      <strong>Bridesmaid</strong>, or <strong>Custom Makeover</strong>.
                     </span>
                   </div>
-                  <div className="field-group field-group--dropdown">
-                    <GlideSelect
-                      options={BRIDE_SERVICE_OPTIONS}
-                      value={state.bride.serviceId}
-                      ariaLabel="Select service and occasion for Bride"
-                      accentColor="#D4AF37"
-                      surfaceColor="#26070C"
-                      highlightColor="rgba(212, 175, 55, 0.22)"
-                      textColor="#FAF6F0"
-                      menuWidth={320}
-                      onChange={(val) =>
-                        onStateChange((prev) => setBrideService(prev, val as ServiceId))
-                      }
-                    />
-                    <p className="field-hint">
-                      Covers{' '}
-                      {state.bride.events.map((e) => EVENT_LABELS[e.eventKey]).join(' & ')} ·
-                      Combined budget estimate calculated automatically on review
-                    </p>
-                  </div>
-                </div>
+                )}
 
-                {/* 2.2 Service & Occasion (Bridesmaid), optional */}
-                <div className="booking-subpanel">
-                  <div className="booking-subpanel__toggle-row">
-                    <div>
-                      <span className="field-label">Service &amp; Occasion (Bridesmaids)</span>
-                      <p className="field-hint">Optional — add 1 to 3 bridesmaids with independent choices.</p>
+                <div className="consultation-sections-grid">
+                  {/* SECTION 1: BRIDE (single select) */}
+                  <div
+                    className={`booking-section-card${state.includeBride ? ' is-enabled' : ''}`}
+                    data-section="bride"
+                  >
+                    <div className="booking-section-card__head">
+                      <div>
+                        <span className="booking-section-card__title">Bride</span>
+                        <p className="booking-section-card__sub">Choose one service</p>
+                      </div>
+                      <GooeySwitch
+                        checked={state.includeBride}
+                        onChange={(checked) =>
+                          onStateChange((prev) => setIncludeBride(prev, checked))
+                        }
+                        label={state.includeBride ? 'On' : 'Off'}
+                      />
                     </div>
-                    <GooeySwitch
-                      checked={state.includeBridesmaids}
-                      onChange={(checked) =>
-                        onStateChange((prev) => setIncludeBridesmaids(prev, checked))
-                      }
-                      label={state.includeBridesmaids ? 'Enabled' : 'Off'}
-                    />
+
+                    {state.includeBride && (
+                      <div className="booking-section-card__body">
+                        <div
+                          className="bride-radio-list"
+                          role="radiogroup"
+                          aria-label="Bride service selection"
+                        >
+                          {BRIDE_SERVICES.map((svc) => {
+                            const selected = state.bride.serviceId === svc.id;
+                            return (
+                              <button
+                                key={svc.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                className={`bride-radio-option${selected ? ' is-selected' : ''}`}
+                                onClick={() =>
+                                  onStateChange((prev) => setBrideService(prev, svc.id))
+                                }
+                              >
+                                <span className="bride-radio-dot" aria-hidden="true">
+                                  {selected && <Check size={11} strokeWidth={3} />}
+                                </span>
+                                <span className="bride-radio-label">{svc.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="inline-pills-row" aria-label="Included styling for Bride">
+                          {STYLING_OPTION_LABELS.map((opt) => {
+                            const rule = brideSvc.stylingRules[opt.key];
+                            if (rule === 'disabled') return null;
+                            return (
+                              <span key={opt.key} className="service-chip is-locked">
+                                <Check size={12} aria-hidden="true" />
+                                <span>{opt.label}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        {state.bride.events.map((entry) => {
+                          if (!entry.styling.sareeDraping) return null;
+                          if (sameDateRecSangeet && entry.eventKey === 'sangeet') return null;
+                          const drapeNote =
+                            state.bride.serviceId === 'reception-sangeet' && sameDateRecSangeet
+                              ? 'Reception & Sangeet (same date) · 1 drape included · Extra sarees added to estimate'
+                              : `${EVENT_LABELS[entry.eventKey]} · 1 drape included · Extra sarees added to estimate`;
+
+                          return (
+                            <DrapeSelectorPanel
+                              key={entry.eventKey}
+                              idPrefix={`bride-${entry.eventKey}`}
+                              drapes={entry.drapes}
+                              includedCount={1}
+                              note={drapeNote}
+                              onChangeDrapes={(nextDrapes) =>
+                                onStateChange((prev) =>
+                                  updatePersonEvent(prev, state.bride.id, entry.eventKey, (cur) => ({
+                                    ...cur,
+                                    drapes: nextDrapes,
+                                  }))
+                                )
+                              }
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
-                  {state.includeBridesmaids && (
-                    <div className="bridesmaid-builder">
-                      <div className="bridesmaid-count-row">
-                        <span className="field-label field-label--sub">Number of Bridesmaids (1–3)</span>
-                        <div className="count-pills" role="group" aria-label="Number of bridesmaids">
-                          {[1, 2, 3].map((count) => (
+                  {/* SECTION 2: BRIDESMAID (optional, 1-3 people) */}
+                  <div
+                    className={`booking-section-card${state.includeBridesmaids ? ' is-enabled' : ''}`}
+                    data-section="bridesmaid"
+                  >
+                    <div className="booking-section-card__head">
+                      <div>
+                        <span className="booking-section-card__title">Bridesmaid</span>
+                        <p className="booking-section-card__sub">Optional · up to 3 people</p>
+                      </div>
+                      <GooeySwitch
+                        checked={state.includeBridesmaids}
+                        onChange={(checked) =>
+                          onStateChange((prev) => setIncludeBridesmaids(prev, checked))
+                        }
+                        label={state.includeBridesmaids ? 'On' : 'Off'}
+                      />
+                    </div>
+
+                    {state.includeBridesmaids && (
+                      <div className="booking-section-card__body">
+                        <div className="bridesmaid-count-inline">
+                          <span className="field-label field-label--sub">
+                            Number of bridesmaids
+                          </span>
+                          <div className="qty-stepper" role="group" aria-label="Number of bridesmaids">
                             <button
-                              key={count}
                               type="button"
-                              className={`count-pill${state.bridesmaidCount === count ? ' is-active' : ''}`}
-                              aria-pressed={state.bridesmaidCount === count}
+                              className="qty-stepper__btn"
+                              aria-label="Decrease bridesmaids"
+                              disabled={state.bridesmaidCount <= BOOKING_ASSUMPTIONS.minBridesmaids}
                               onClick={() =>
-                                onStateChange((prev) => setBridesmaidCount(prev, count))
+                                onStateChange((prev) =>
+                                  setBridesmaidCount(prev, prev.bridesmaidCount - 1)
+                                )
                               }
                             >
-                              {count} {count === 1 ? 'Bridesmaid' : 'Bridesmaids'}
+                              −
                             </button>
-                          ))}
+                            <span className="qty-stepper__val" aria-live="polite">
+                              {state.bridesmaidCount}
+                            </span>
+                            <button
+                              type="button"
+                              className="qty-stepper__btn"
+                              aria-label="Increase bridesmaids"
+                              disabled={state.bridesmaidCount >= BOOKING_ASSUMPTIONS.maxBridesmaids}
+                              onClick={() =>
+                                onStateChange((prev) =>
+                                  setBridesmaidCount(prev, prev.bridesmaidCount + 1)
+                                )
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                          <span className="bridesmaid-max-hint">max 3</span>
+                        </div>
+
+                        <div className="bridesmaid-cards-stack">
+                          {state.bridesmaids.map((bm, bmIdx) => {
+                            const bmSvc = SERVICE_BY_ID[bm.serviceId];
+                            return (
+                              <div key={bm.id} className="bridesmaid-card">
+                                <div className="bridesmaid-card__head">
+                                  <strong>Person {bmIdx + 1}</strong>
+                                  <span className="bridesmaid-card__tag">{bmSvc.shortTag}</span>
+                                </div>
+
+                                <div className="field-group field-group--dropdown">
+                                  <GlideSelect
+                                    options={BRIDESMAID_SERVICE_OPTIONS}
+                                    value={bm.serviceId}
+                                    ariaLabel={`Select service for ${bm.label}`}
+                                    accentColor="#D4AF37"
+                                    surfaceColor="#26070C"
+                                    highlightColor="rgba(212, 175, 55, 0.22)"
+                                    textColor="#FAF6F0"
+                                    menuWidth={286}
+                                    onChange={(val) =>
+                                      onStateChange((prev) =>
+                                        setBridesmaidService(prev, bmIdx, val as ServiceId)
+                                      )
+                                    }
+                                  />
+                                </div>
+
+                                {bmSvc.allowMultipleEvents && (
+                                  <div className="field-group">
+                                    <span className="field-label field-label--sub">
+                                      Ceremonies (1 or more)
+                                    </span>
+                                    <div
+                                      className="event-check-pills"
+                                      role="group"
+                                      aria-label={`${bm.label} ceremonies`}
+                                    >
+                                      {BRIDESMAID_EVENT_OPTIONS.map((evOpt) => {
+                                        const selected = bm.events.some(
+                                          (e) => e.eventKey === evOpt.key
+                                        );
+                                        const isLastSelected = selected && bm.events.length === 1;
+                                        return (
+                                          <button
+                                            key={evOpt.key}
+                                            type="button"
+                                            className={`event-check-pill${
+                                              selected ? ' is-active' : ''
+                                            }`}
+                                            aria-pressed={selected}
+                                            disabled={isLastSelected}
+                                            onClick={() =>
+                                              onStateChange((prev) =>
+                                                toggleBridesmaidEvent(
+                                                  prev,
+                                                  bmIdx,
+                                                  evOpt.key as BridesmaidEventKey
+                                                )
+                                              )
+                                            }
+                                          >
+                                            {selected && <Check size={12} aria-hidden="true" />}
+                                            <span>{evOpt.label}</span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {bm.events.map((entry) => {
+                                  const allThree =
+                                    entry.styling.makeup &&
+                                    entry.styling.hairstyling &&
+                                    entry.styling.sareeDraping;
+                                  const includedDrapes =
+                                    bm.serviceId === 'saree-draping'
+                                      ? 0
+                                      : allThree
+                                        ? 1
+                                        : 0;
+                                  const drapeNote =
+                                    bm.serviceId === 'saree-draping'
+                                      ? 'Standalone saree draping · Each saree factored into estimate'
+                                      : includedDrapes === 1
+                                        ? '1 drape included in full bundle · Extra sarees added to estimate'
+                                        : 'Each saree factored into your consultation estimate';
+
+                                  return (
+                                    <div key={entry.eventKey} className="bridesmaid-inline-event">
+                                      {bm.events.length > 1 && (
+                                        <span className="bridesmaid-inline-event__title">
+                                          {EVENT_LABELS[entry.eventKey]}
+                                        </span>
+                                      )}
+
+                                      <div
+                                        className="inline-pills-row"
+                                        role="group"
+                                        aria-label={`${bm.label} ${EVENT_LABELS[entry.eventKey]} styling`}
+                                      >
+                                        {STYLING_OPTION_LABELS.map((opt) => {
+                                          const rule = bmSvc.stylingRules[opt.key];
+                                          if (rule === 'disabled') return null;
+                                          const active = entry.styling[opt.key];
+                                          if (rule === 'included_locked' || rule === 'selected_locked') {
+                                            return (
+                                              <span key={opt.key} className="service-chip is-locked">
+                                                <Check size={12} aria-hidden="true" />
+                                                <span>{opt.label}</span>
+                                              </span>
+                                            );
+                                          }
+                                          return (
+                                            <button
+                                              key={opt.key}
+                                              type="button"
+                                              className={`service-chip service-chip--toggle${
+                                                active ? ' is-active' : ''
+                                              }`}
+                                              aria-pressed={active}
+                                              onClick={() =>
+                                                onStateChange((prev) =>
+                                                  updatePersonEvent(
+                                                    prev,
+                                                    bm.id,
+                                                    entry.eventKey,
+                                                    (cur) =>
+                                                      toggleEventStyling(
+                                                        cur,
+                                                        bm.serviceId,
+                                                        opt.key,
+                                                        !active
+                                                      )
+                                                  )
+                                                )
+                                              }
+                                            >
+                                              {active ? (
+                                                <Check size={12} aria-hidden="true" />
+                                              ) : (
+                                                <Plus size={12} aria-hidden="true" />
+                                              )}
+                                              <span>{opt.label}</span>
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+
+                                      <p className="inline-helper-note">
+                                        {bm.serviceId === 'bridesmaid-makeover'
+                                          ? 'All three included'
+                                          : bm.serviceId === 'saree-draping'
+                                            ? 'Standalone saree draping'
+                                            : 'Tap + to add optional extras'}
+                                      </p>
+
+                                      {entry.styling.sareeDraping && (
+                                        <DrapeSelectorPanel
+                                          idPrefix={`${bm.id}-${entry.eventKey}`}
+                                          drapes={entry.drapes}
+                                          includedCount={includedDrapes}
+                                          note={drapeNote}
+                                          onChangeDrapes={(nextDrapes) =>
+                                            onStateChange((prev) =>
+                                              updatePersonEvent(
+                                                prev,
+                                                bm.id,
+                                                entry.eventKey,
+                                                (cur) => ({ ...cur, drapes: nextDrapes })
+                                              )
+                                            )
+                                          }
+                                        />
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
+                    )}
+                  </div>
 
-                      <div className="bridesmaid-cards-stack">
-                        {state.bridesmaids.map((bm, bmIdx) => (
-                          <div key={bm.id} className="bridesmaid-card">
-                            <div className="bridesmaid-card__head">
-                              <strong>{bm.label}</strong>
-                              <span className="bridesmaid-card__tag">
-                                {SERVICE_BY_ID[bm.serviceId].shortTag}
-                              </span>
-                            </div>
+                  {/* SECTION 3: CUSTOM MAKEOVER (multi-select occasions) */}
+                  <div
+                    className={`booking-section-card${
+                      state.includeCustomMakeover ? ' is-enabled' : ''
+                    }`}
+                    data-section="custom"
+                  >
+                    <div className="booking-section-card__head">
+                      <div>
+                        <span className="booking-section-card__title">Custom Makeover</span>
+                        <p className="booking-section-card__sub">Choose one or more occasions</p>
+                      </div>
+                      <GooeySwitch
+                        checked={state.includeCustomMakeover}
+                        onChange={(checked) =>
+                          onStateChange((prev) => setIncludeCustomMakeover(prev, checked))
+                        }
+                        label={state.includeCustomMakeover ? 'On' : 'Off'}
+                      />
+                    </div>
 
-                            <div className="field-group field-group--dropdown">
-                              <span className="field-label field-label--sub">Service</span>
-                              <GlideSelect
-                                options={BRIDESMAID_SERVICE_OPTIONS}
-                                value={bm.serviceId}
-                                ariaLabel={`Select service for ${bm.label}`}
-                                accentColor="#D4AF37"
-                                surfaceColor="#26070C"
-                                highlightColor="rgba(212, 175, 55, 0.22)"
-                                textColor="#FAF6F0"
-                                menuWidth={290}
-                                onChange={(val) =>
-                                  onStateChange((prev) =>
-                                    setBridesmaidService(prev, bmIdx, val as ServiceId)
-                                  )
-                                }
-                              />
-                            </div>
+                    {state.includeCustomMakeover && (
+                      <div className="booking-section-card__body">
+                        <div className="custom-occasions-stack">
+                          {CUSTOM_MAKEOVER_OCCASIONS.map((occ) => {
+                            const activeEntry = state.customOccasions.find(
+                              (o) => o.occasionId === occ.id
+                            );
+                            const isChecked = Boolean(activeEntry);
+                            const noneSelected =
+                              activeEntry &&
+                              !activeEntry.styling.makeup &&
+                              !activeEntry.styling.hairstyling &&
+                              !activeEntry.styling.sareeDraping;
+                            const allThree =
+                              activeEntry &&
+                              activeEntry.styling.makeup &&
+                              activeEntry.styling.hairstyling &&
+                              activeEntry.styling.sareeDraping;
 
-                            {bm.serviceId === 'bridesmaid-looks' && (
-                              <div className="field-group">
-                                <span className="field-label field-label--sub">
-                                  Select Events (1 or more)
-                                </span>
-                                <div className="event-check-pills" role="group" aria-label={`${bm.label} events`}>
-                                  {BRIDESMAID_EVENT_OPTIONS.map((evOpt) => {
-                                    const selected = bm.events.some(
-                                      (e) => e.eventKey === evOpt.key
-                                    );
-                                    const isLastSelected = selected && bm.events.length === 1;
-                                    return (
-                                      <button
-                                        key={evOpt.key}
-                                        type="button"
-                                        className={`event-check-pill${selected ? ' is-active' : ''}`}
-                                        aria-pressed={selected}
-                                        disabled={isLastSelected}
-                                        title={
-                                          isLastSelected
-                                            ? 'At least one event must remain selected'
-                                            : undefined
+                            return (
+                              <div
+                                key={occ.id}
+                                className={`custom-occasion-card${isChecked ? ' is-selected' : ''}`}
+                              >
+                                <button
+                                  type="button"
+                                  className="custom-occasion-card__toggle"
+                                  aria-pressed={isChecked}
+                                  onClick={() =>
+                                    onStateChange((prev) =>
+                                      toggleCustomOccasion(prev, occ.id as CustomOccasionId)
+                                    )
+                                  }
+                                >
+                                  <span
+                                    className={`custom-check-box${isChecked ? ' is-checked' : ''}`}
+                                    aria-hidden="true"
+                                  >
+                                    {isChecked && <Check size={12} strokeWidth={3} />}
+                                  </span>
+                                  <span className="custom-occasion-card__name">{occ.name}</span>
+                                </button>
+
+                                {activeEntry && (
+                                  <div className="custom-occasion-card__body">
+                                    <div
+                                      className="inline-pills-row"
+                                      role="group"
+                                      aria-label={`${occ.name} services`}
+                                    >
+                                      {STYLING_OPTION_LABELS.map((opt) => {
+                                        const active = activeEntry.styling[opt.key];
+                                        return (
+                                          <button
+                                            key={opt.key}
+                                            type="button"
+                                            className={`service-chip service-chip--toggle${
+                                              active ? ' is-active' : ''
+                                            }`}
+                                            aria-pressed={active}
+                                            onClick={() =>
+                                              onStateChange((prev) =>
+                                                updateCustomOccasion(prev, occ.id, (cur) =>
+                                                  toggleCustomOccasionStyling(cur, opt.key, !active)
+                                                )
+                                              )
+                                            }
+                                          >
+                                            {active ? (
+                                              <Check size={12} aria-hidden="true" />
+                                            ) : (
+                                              <Plus size={12} aria-hidden="true" />
+                                            )}
+                                            <span>{opt.label}</span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {noneSelected && (
+                                      <p className="inline-error-note" role="alert">
+                                        Select at least one option (Makeup, Hairstyle, or Saree
+                                        Draping).
+                                      </p>
+                                    )}
+
+                                    {activeEntry.styling.sareeDraping && (
+                                      <DrapeSelectorPanel
+                                        idPrefix={`custom-${occ.id}`}
+                                        drapes={activeEntry.drapes}
+                                        includedCount={allThree ? 1 : 0}
+                                        note={
+                                          allThree
+                                            ? '1 drape included in full 3-service selection · Extra sarees added to estimate'
+                                            : 'Each saree factored into your consultation estimate'
                                         }
-                                        onClick={() =>
+                                        onChangeDrapes={(nextDrapes) =>
                                           onStateChange((prev) =>
-                                            toggleBridesmaidEvent(
-                                              prev,
-                                              bmIdx,
-                                              evOpt.key as BridesmaidEventKey
-                                            )
+                                            updateCustomOccasion(prev, occ.id, (cur) => ({
+                                              ...cur,
+                                              drapes: nextDrapes,
+                                            }))
                                           )
                                         }
-                                      >
-                                        {selected && <Check size={13} aria-hidden="true" />}
-                                        <span>{evOpt.label}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
+                                      />
+                                    )}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        ))}
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             </Step>
 
-            {/* STEP 2: Date & Venue */}
+            {/* STEP 2: Date & Venue (existing fields & rules, unchanged) */}
             <Step title="Date & Venue">
               <div className="stepper-fields-stack">
                 <p className="field-hint">
@@ -854,12 +1356,13 @@ export function ConsultationSection({
                 </p>
 
                 <div className="schedule-stack">
-                  {people.map((person) =>
-                    person.events.map((entry) => renderScheduleControls(person, entry))
+                  {activePeople.map((person) =>
+                    person.events.map((entry) => renderPersonScheduleControls(person, entry))
                   )}
+                  {activeCustomOccasions.map((entry) => renderCustomScheduleControls(entry))}
                 </div>
 
-                {state.bride.serviceId === 'reception-sangeet' && (
+                {state.includeBride && state.bride.serviceId === 'reception-sangeet' && (
                   <p className="field-hint field-hint--gold">
                     {sameDateRecSangeet
                       ? 'Reception & Sangeet are on the same date: 1 saree drape is included in total.'
@@ -906,208 +1409,22 @@ export function ConsultationSection({
                     />
                   </div>
                 </div>
-              </div>
-            </Step>
-
-            {/* STEP 3: Styling Preferences */}
-            <Step title="Styling">
-              <div className="stepper-fields-stack">
-                <p className="field-hint">
-                  Styling options below automatically reflect each person’s selected service.
-                  Whenever Saree Draping is included or selected, pick your drape categories and
-                  quantities (1–10 per event).
-                </p>
-
-                <div className="styling-cards-stack">
-                  {people.map((person) => {
-                    const svc = SERVICE_BY_ID[person.serviceId];
-                    const isBridesmaidLooks = person.serviceId === 'bridesmaid-looks';
-                    const isRecSangeetSameDay =
-                      person.role === 'bride' &&
-                      person.serviceId === 'reception-sangeet' &&
-                      sameDateRecSangeet;
-
-                    return (
-                      <div key={person.id} className="styling-person-card">
-                        <div className="styling-person-card__head">
-                          <div>
-                            <strong>{person.label}</strong>
-                            <span className="styling-person-card__svc">{svc.name}</span>
-                          </div>
-                          <span className="styling-person-card__charge">
-                            {svc.isFullPackage
-                              ? 'Full Bridal Package'
-                              : person.serviceId === 'bridal-trial'
-                                ? 'In-Studio Trial · Adjustable'
-                                : isBridesmaidLooks
-                                  ? 'Flexible Per-Event Selection'
-                                  : 'Standalone Styling'}
-                          </span>
-                        </div>
-
-                        {isBridesmaidLooks ? (
-                          <div className="bridesmaid-event-styling-stack">
-                            {person.events.map((entry) => {
-                              const allThree =
-                                entry.styling.makeup &&
-                                entry.styling.hairstyling &&
-                                entry.styling.sareeDraping;
-                              const noneSelected =
-                                !entry.styling.makeup &&
-                                !entry.styling.hairstyling &&
-                                !entry.styling.sareeDraping;
-
-                              return (
-                                <div
-                                  key={entry.eventKey}
-                                  className="bridesmaid-event-styling-block"
-                                >
-                                  <div className="bridesmaid-event-styling-block__head">
-                                    <strong>{EVENT_LABELS[entry.eventKey]}</strong>
-                                    <span
-                                      className={`event-pricing-pill${
-                                        allThree
-                                          ? ' is-bundle'
-                                          : noneSelected
-                                            ? ' is-warning'
-                                            : ''
-                                      }`}
-                                    >
-                                      {allThree
-                                        ? 'Complete 3-Service Bundle'
-                                        : noneSelected
-                                          ? 'Select at least 1 option'
-                                          : 'Custom Selection'}
-                                    </span>
-                                  </div>
-
-                                  <div className="switches-row">
-                                    {STYLING_OPTION_LABELS.map((opt) => (
-                                      <GooeySwitch
-                                        key={opt.key}
-                                        checked={entry.styling[opt.key]}
-                                        onChange={(checked) =>
-                                          onStateChange((prev) =>
-                                            updatePersonEvent(
-                                              prev,
-                                              person.id,
-                                              entry.eventKey,
-                                              (cur) =>
-                                                toggleEventStyling(
-                                                  cur,
-                                                  person.serviceId,
-                                                  opt.key,
-                                                  checked
-                                                )
-                                            )
-                                          )
-                                        }
-                                        label={opt.label}
-                                      />
-                                    ))}
-                                  </div>
-
-                                  {entry.styling.sareeDraping && (
-                                    <DrapeSelectorPanel
-                                      idPrefix={`${person.id}-${entry.eventKey}`}
-                                      drapes={entry.drapes}
-                                      includedCount={allThree ? 1 : 0}
-                                      note={
-                                        allThree
-                                          ? '1 saree drape included in the 3-service bundle · Extra sarees factored into estimate'
-                                          : 'Selected sarees factored into your combined consultation estimate'
-                                      }
-                                      onChangeDrapes={(nextDrapes) =>
-                                        onStateChange((prev) =>
-                                          updatePersonEvent(
-                                            prev,
-                                            person.id,
-                                            entry.eventKey,
-                                            (cur) => ({ ...cur, drapes: nextDrapes })
-                                          )
-                                        )
-                                      }
-                                    />
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <>
-                            <div className="locked-options-grid">
-                              {STYLING_OPTION_LABELS.map((opt) => {
-                                const rule = svc.stylingRules[opt.key];
-                                const isDisabled = rule === 'disabled';
-                                return (
-                                  <div
-                                    key={opt.key}
-                                    className={`locked-option-pill${
-                                      isDisabled ? ' is-disabled' : ' is-locked'
-                                    }`}
-                                    aria-disabled={isDisabled}
-                                  >
-                                    <span className="locked-option-pill__icon" aria-hidden="true">
-                                      {isDisabled ? <Lock size={13} /> : <Check size={13} />}
-                                    </span>
-                                    <span className="locked-option-pill__text">
-                                      <strong>{opt.label}</strong>
-                                      <small>{renderRuleBadge(rule)}</small>
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            {person.events.map((entry) => {
-                              if (!entry.styling.sareeDraping) return null;
-                              if (isRecSangeetSameDay && entry.eventKey === 'sangeet') return null;
-
-                              const includedCount = svc.isFullPackage ? 1 : 0;
-                              const drapeNote = isRecSangeetSameDay
-                                ? 'Reception & Sangeet (same date) · 1 saree drape included in total · Extra sarees factored into estimate'
-                                : svc.isFullPackage
-                                  ? `${EVENT_LABELS[entry.eventKey]} · 1 saree drape included in package · Extra sarees factored into estimate`
-                                  : `${EVENT_LABELS[entry.eventKey]} · Choose your drape categories and quantities for your estimate`;
-
-                              return (
-                                <DrapeSelectorPanel
-                                  key={entry.eventKey}
-                                  idPrefix={`${person.id}-${entry.eventKey}`}
-                                  drapes={entry.drapes}
-                                  includedCount={includedCount}
-                                  note={drapeNote}
-                                  onChangeDrapes={(nextDrapes) =>
-                                    onStateChange((prev) =>
-                                      updatePersonEvent(
-                                        prev,
-                                        person.id,
-                                        entry.eventKey,
-                                        (cur) => ({ ...cur, drapes: nextDrapes })
-                                      )
-                                    )
-                                  }
-                                />
-                              );
-                            })}
-                          </>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
 
                 <p className="field-hint">
-                  <Sparkles size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                  Tap <strong>Review note</strong> below to inspect your booking summary,
-                  combined budget estimate, download as an image, and confirm on WhatsApp or call.
+                  <Sparkles
+                    size={13}
+                    aria-hidden="true"
+                    style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
+                  />
+                  Tap <strong>Review &amp; Confirm</strong> below to check your grouped summary,
+                  budget estimate, and 7-day cancellation policy.
                 </p>
               </div>
             </Step>
           </Stepper>
 
           <aside
-            className={`wa-preview-col${isReviewStep ? ' wa-preview-col--review' : ''}`}
+            className={`wa-preview-col${isWideLayout ? ' wa-preview-col--review' : ''}`}
             aria-label="Interactive consultation progress and Instagram showcase"
           >
             <ConsultationProgressCard

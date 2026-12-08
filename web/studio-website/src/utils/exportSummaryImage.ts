@@ -8,13 +8,14 @@ interface ColumnSpec {
 }
 
 const COLUMNS: ColumnSpec[] = [
-  { label: 'Person', width: 118, getValue: (r) => r.person },
-  { label: 'Service', width: 236, getValue: (r) => r.service },
-  { label: 'Event', width: 124, getValue: (r) => r.event },
-  { label: 'Date', width: 126, getValue: (r) => r.dateDisplay },
-  { label: 'Time Slot / Ready By', width: 190, getValue: (r) => r.timeDisplay },
-  { label: 'Styling', width: 198, getValue: (r) => r.stylingDisplay },
-  { label: 'Drape Category & Qty', width: 280, getValue: (r) => r.drapeDisplay },
+  { label: 'Section', width: 112, getValue: (r) => r.sectionLabel },
+  { label: 'Person', width: 104, getValue: (r) => r.person },
+  { label: 'Service', width: 214, getValue: (r) => r.service },
+  { label: 'Occasion / Event', width: 146, getValue: (r) => r.event },
+  { label: 'Date', width: 114, getValue: (r) => r.dateDisplay },
+  { label: 'Time Slot / Ready By', width: 170, getValue: (r) => r.timeDisplay },
+  { label: 'Styling', width: 184, getValue: (r) => r.stylingDisplay },
+  { label: 'Drape Category & Qty', width: 228, getValue: (r) => r.drapeDisplay },
 ];
 
 const CANVAS_WIDTH = 1360;

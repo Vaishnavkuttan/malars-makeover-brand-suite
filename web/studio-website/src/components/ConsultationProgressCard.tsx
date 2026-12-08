@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Check, FileText, Sparkles, SlidersHorizontal, UserCheck } from 'lucide-react';
+import { Calendar, Check, FileText, Sparkles, UserCheck } from 'lucide-react';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
 import { SERVICE_BY_ID } from '../config/bookingConfig';
 import type { BookingSummary, ConsultationState } from '../utils/bookingLogic';
@@ -11,7 +11,7 @@ interface ConsultationProgressCardProps {
   summary: BookingSummary;
 }
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 3;
 
 export function ConsultationProgressCard({
   bookingStep,
@@ -21,18 +21,34 @@ export function ConsultationProgressCard({
 }: ConsultationProgressCardProps) {
   const brideService = SERVICE_BY_ID[state.bride.serviceId];
   const bridesmaidCount = state.includeBridesmaids ? state.bridesmaids.length : 0;
-  const peopleLabel =
-    bridesmaidCount > 0
-      ? `Bride + ${bridesmaidCount} bridesmaid${bridesmaidCount > 1 ? 's' : ''}`
-      : 'Bride only';
+  const customCount = state.includeCustomMakeover ? state.customOccasions.length : 0;
+
+  const activeSectionParts: string[] = [];
+  if (state.includeBride) activeSectionParts.push('Bride');
+  if (bridesmaidCount > 0) {
+    activeSectionParts.push(`${bridesmaidCount} bridesmaid${bridesmaidCount > 1 ? 's' : ''}`);
+  }
+  if (customCount > 0) {
+    activeSectionParts.push(`${customCount} custom`);
+  }
+  const sectionsLabel =
+    activeSectionParts.length > 0 ? activeSectionParts.join(' · ') : 'No service selected';
+
+  const headline = state.includeBride
+    ? brideService.name
+    : bridesmaidCount > 0
+      ? `Bridesmaid Styling (${bridesmaidCount})`
+      : customCount > 0
+        ? `Custom Makeover (${customCount})`
+        : 'Select a service';
 
   const earliestDateLabel = summary.cancellation.earliestEventDateDisplay;
 
   const headerMeta = [
-    peopleLabel,
+    sectionsLabel,
     earliestDateLabel || null,
     state.venueCity.trim() || null,
-    bookingStep >= 4 ? 'Review ready' : `Step ${bookingStep} of 3`,
+    bookingStep >= 3 ? 'Review ready' : `Step ${bookingStep} of 2`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -40,34 +56,26 @@ export function ConsultationProgressCard({
   const clampedStep = Math.max(1, Math.min(TOTAL_STEPS, bookingStep));
   const railScale = (clampedStep - 1) / (TOTAL_STEPS - 1);
 
-  const reviewMeta = summary.estimateRangeDisplay;
-
   const steps = [
     {
       num: 1,
-      label: 'Service & Occasion',
-      meta: peopleLabel,
+      label: 'Services & Occasions',
+      meta: summary.validationIssues.some((v) => v.step === 1) ? 'Needs selection' : sectionsLabel,
       icon: Sparkles,
     },
     {
       num: 2,
       label: 'Date & Venue',
-      meta: earliestDateLabel || state.venueCity.trim() || `${summary.rows.length} event${summary.rows.length > 1 ? 's' : ''}`,
+      meta:
+        earliestDateLabel ||
+        state.venueCity.trim() ||
+        `${summary.rows.length} event${summary.rows.length === 1 ? '' : 's'}`,
       icon: Calendar,
     },
     {
       num: 3,
-      label: 'Styling Preferences',
-      meta:
-        summary.validationIssues.some((v) => v.step === 3)
-          ? 'Needs selection'
-          : `${summary.rows.length} look${summary.rows.length > 1 ? 's' : ''}`,
-      icon: SlidersHorizontal,
-    },
-    {
-      num: 4,
       label: 'Review & Confirm',
-      meta: bookingStep >= 4 ? reviewMeta : 'Estimate on review',
+      meta: bookingStep >= 3 ? summary.estimateRangeDisplay : 'Estimate on review',
       icon: FileText,
     },
   ];
@@ -87,7 +95,7 @@ export function ConsultationProgressCard({
             <UserCheck size={16} />
           </span>
           <span className="mb-flow__copy">
-            <span className="mb-flow__name">{brideService.name}</span>
+            <span className="mb-flow__name">{headline}</span>
             <span className="mb-flow__meta">{headerMeta}</span>
           </span>
         </div>
@@ -99,7 +107,7 @@ export function ConsultationProgressCard({
 
           {steps.map((item) => {
             const stateTag =
-              bookingStep > item.num || (item.num === 4 && bookingStep === 4)
+              bookingStep > item.num || (item.num === 3 && bookingStep === 3)
                 ? 'done'
                 : bookingStep === item.num
                   ? 'active'
@@ -134,7 +142,7 @@ export function ConsultationProgressCard({
         <div className="mb-flow__footer">
           <span className="mb-flow__title">Live Booking Pipeline</span>
           <span className="mb-flow__subtitle">
-            Click any stage to jump directly or review your live consultation estimate.
+            Click any stage to jump directly or review your combined consultation estimate.
           </span>
         </div>
       </div>
