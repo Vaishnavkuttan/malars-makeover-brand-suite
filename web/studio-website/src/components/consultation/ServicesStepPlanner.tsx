@@ -1,10 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Check, Plus } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Crown,
+  Flower2,
+  Home,
+  Layers,
+  Palette,
+  PartyPopper,
+  Plus,
+  Scissors,
+  Sparkles,
+  Users,
+  Wand2,
+} from 'lucide-react';
 import GlideSelect from '../reactbits/GlideSelect/GlideSelect';
 import GooeySwitch from '../uiverse/GooeySwitch/GooeySwitch';
 import { DrapeSummaryDisclosure } from './DrapeSummaryDisclosure';
 import { LiveConsultationPlanCard } from './LiveConsultationPlanCard';
 import { MultipleSelector } from '../spectrum-ui/MultipleSelector';
+import {
+  ConnectSourceEmptyState,
+  type ConnectSourceOption,
+} from '../spectrum-ui/ConnectSourceEmptyState';
 import {
   BOOKING_ASSUMPTIONS,
   BRIDESMAID_EVENT_OPTIONS,
@@ -87,6 +105,83 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
     }
   };
 
+  const handleConnectBrideLook = (serviceId: string) => {
+    onStateChange((prev) => setBrideService(setIncludeBride(prev, true), serviceId as ServiceId));
+    setActiveTab('bride');
+  };
+
+  const handleConnectBridesmaidLook = (serviceId: string) => {
+    onStateChange((prev) => {
+      const enabled = setIncludeBridesmaids(prev, true);
+      return setBridesmaidService(enabled, 0, serviceId as ServiceId);
+    });
+    setActiveBridesmaidIdx(0);
+    setActiveTab('bridesmaid');
+  };
+
+  const handleConnectCustomOccasion = (occasionId: string) => {
+    onStateChange((prev) => {
+      const enabled = setIncludeCustomMakeover(prev, true);
+      const alreadyHas = enabled.customOccasions.some((o) => o.occasionId === occasionId);
+      if (alreadyHas && enabled.customOccasions.length === 1) return enabled;
+      const withTarget = alreadyHas
+        ? enabled
+        : toggleCustomOccasion(enabled, occasionId as CustomOccasionId);
+      if (
+        !prev.includeCustomMakeover &&
+        occasionId !== 'babyshower' &&
+        withTarget.customOccasions.length > 1
+      ) {
+        return toggleCustomOccasion(withTarget, 'babyshower');
+      }
+      return withTarget;
+    });
+    setActiveTab('custom');
+  };
+
+  const brideQuickSources: ConnectSourceOption[] = BRIDE_SERVICES.map((svc) => ({
+    id: svc.id,
+    title: svc.name,
+    subtitle: svc.shortTag,
+    icon: svc.id === 'bridal-trial' ? <Wand2 size={15} /> : <Crown size={15} />,
+  }));
+
+  const bridesmaidQuickSources: ConnectSourceOption[] = BRIDESMAID_SERVICE_OPTIONS.map((opt) => {
+    const svc = SERVICE_BY_ID[opt.value as ServiceId];
+    const icon =
+      opt.value === 'bridesmaid-only-hair' ? (
+        <Scissors size={15} />
+      ) : opt.value === 'bridesmaid-only-draping' || opt.value === 'saree-draping' ? (
+        <Layers size={15} />
+      ) : opt.value === 'bridesmaid-only-makeup' ? (
+        <Palette size={15} />
+      ) : (
+        <Users size={15} />
+      );
+    return {
+      id: opt.value,
+      title: (svc?.name ?? String(opt.label ?? '')).replace('Bridesmaid Looks › ', ''),
+      subtitle: svc?.shortTag ?? 'Optional extra',
+      icon,
+    };
+  });
+
+  const customQuickSources: ConnectSourceOption[] = CUSTOM_MAKEOVER_OCCASIONS.map((occ) => ({
+    id: occ.id,
+    title: occ.name,
+    subtitle: 'Makeup · Hair · Draping',
+    icon:
+      occ.id === 'housewarming' ? (
+        <Home size={15} />
+      ) : occ.id === 'custom-party' ? (
+        <PartyPopper size={15} />
+      ) : occ.id === 'babyshower' ? (
+        <Flower2 size={15} />
+      ) : (
+        <Sparkles size={15} />
+      ),
+  }));
+
   const activeBridesmaid =
     state.includeBridesmaids && state.bridesmaids.length > 0
       ? state.bridesmaids[Math.min(activeBridesmaidIdx, state.bridesmaids.length - 1)]
@@ -127,9 +222,20 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                 className="planner-cat-tab__main"
                 onClick={() => setActiveTab('bride')}
               >
-                <span className="planner-cat-tab__title">Bride</span>
-                <span className="planner-cat-tab__sub">
-                  {state.includeBride ? brideSvc.shortTag : 'Off'}
+                <span className="planner-cat-tab__icon" aria-hidden="true">
+                  <Crown size={15} />
+                </span>
+                <span className="planner-cat-tab__copy">
+                  <span className="planner-cat-tab__title-row">
+                    <span className="planner-cat-tab__title">Bride</span>
+                    <span
+                      className={`planner-cat-tab__dot${state.includeBride ? ' is-live' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="planner-cat-tab__sub">
+                    {state.includeBride ? brideSvc.shortTag : 'Off'}
+                  </span>
                 </span>
               </button>
               <GooeySwitch
@@ -153,13 +259,24 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                 className="planner-cat-tab__main"
                 onClick={() => setActiveTab('bridesmaid')}
               >
-                <span className="planner-cat-tab__title">Bridesmaid</span>
-                <span className="planner-cat-tab__sub">
-                  {state.includeBridesmaids
-                    ? `${state.bridesmaids.length} ${
-                        state.bridesmaids.length === 1 ? 'person' : 'people'
-                      }`
-                    : 'Optional'}
+                <span className="planner-cat-tab__icon" aria-hidden="true">
+                  <Users size={15} />
+                </span>
+                <span className="planner-cat-tab__copy">
+                  <span className="planner-cat-tab__title-row">
+                    <span className="planner-cat-tab__title">Bridesmaid</span>
+                    <span
+                      className={`planner-cat-tab__dot${state.includeBridesmaids ? ' is-live' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="planner-cat-tab__sub">
+                    {state.includeBridesmaids
+                      ? `${state.bridesmaids.length} ${
+                          state.bridesmaids.length === 1 ? 'person' : 'people'
+                        }`
+                      : 'Optional'}
+                  </span>
                 </span>
               </button>
               <GooeySwitch
@@ -183,11 +300,24 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                 className="planner-cat-tab__main"
                 onClick={() => setActiveTab('custom')}
               >
-                <span className="planner-cat-tab__title">Custom Makeover</span>
-                <span className="planner-cat-tab__sub">
-                  {state.includeCustomMakeover
-                    ? `${state.customOccasions.length} selected`
-                    : 'Optional'}
+                <span className="planner-cat-tab__icon" aria-hidden="true">
+                  <Sparkles size={15} />
+                </span>
+                <span className="planner-cat-tab__copy">
+                  <span className="planner-cat-tab__title-row">
+                    <span className="planner-cat-tab__title">Custom Makeover</span>
+                    <span
+                      className={`planner-cat-tab__dot${
+                        state.includeCustomMakeover ? ' is-live' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="planner-cat-tab__sub">
+                    {state.includeCustomMakeover
+                      ? `${state.customOccasions.length} selected`
+                      : 'Optional'}
+                  </span>
                 </span>
               </button>
               <GooeySwitch
@@ -204,19 +334,14 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
             {activeTab === 'bride' && (
               <div className="planner-panel-stack">
                 {!state.includeBride ? (
-                  <div className="planner-off-state">
-                    <p>
-                      <strong>Bride</strong> booking is currently turned off. Switch it on above to
-                      choose a bridal package or trial session.
-                    </p>
-                    <button
-                      type="button"
-                      className="planner-enable-btn"
-                      onClick={() => handleToggleSection('bride', true)}
-                    >
-                      Enable Bride Section
-                    </button>
-                  </div>
+                  <ConnectSourceEmptyState
+                    hubIcon={<Crown size={16} />}
+                    eyebrow="Connect a Bride Service"
+                    heading="Choose your bridal look to begin"
+                    description="Pick a primary bridal package or trial session below to connect it directly to your consultation plan."
+                    sources={brideQuickSources}
+                    onConnectSource={handleConnectBrideLook}
+                  />
                 ) : (
                   <>
                     <div className="planner-panel-head">
@@ -310,20 +435,14 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
             {activeTab === 'bridesmaid' && (
               <div className="planner-panel-stack">
                 {!state.includeBridesmaids || !activeBridesmaid ? (
-                  <div className="planner-off-state">
-                    <p>
-                      Add <strong>1 to 3 bridesmaids</strong> — each person can choose full{' '}
-                      <strong>Bridesmaid Makeover</strong>, an <strong>Only Makeup / Hair / Draping</strong>{' '}
-                      option with optional extras, or standalone <strong>Saree Draping</strong>.
-                    </p>
-                    <button
-                      type="button"
-                      className="planner-enable-btn"
-                      onClick={() => handleToggleSection('bridesmaid', true)}
-                    >
-                      Add Bridesmaids (Up to 3)
-                    </button>
-                  </div>
+                  <ConnectSourceEmptyState
+                    hubIcon={<Users size={16} />}
+                    eyebrow="Connect Bridesmaid Looks"
+                    heading="Add 1 to 3 bridesmaids to your plan"
+                    description="Start with a full makeover, standalone draping, or an 'Only' look—then add up to 3 people with independent choices."
+                    sources={bridesmaidQuickSources}
+                    onConnectSource={handleConnectBridesmaidLook}
+                  />
                 ) : (
                   <>
                     <div className="planner-bm-topbar">
@@ -570,21 +689,14 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
             {activeTab === 'custom' && (
               <div className="planner-panel-stack">
                 {!state.includeCustomMakeover ? (
-                  <div className="planner-off-state">
-                    <p>
-                      Book <strong>Babyshower</strong>, <strong>Puberty Makeover</strong>,{' '}
-                      <strong>Party Makeup &amp; Hairstyling</strong>, or{' '}
-                      <strong>Housewarming Ceremony</strong> — each with independent Makeup,
-                      Hairstyle &amp; Saree Draping controls.
-                    </p>
-                    <button
-                      type="button"
-                      className="planner-enable-btn"
-                      onClick={() => handleToggleSection('custom', true)}
-                    >
-                      Enable Custom Makeover
-                    </button>
-                  </div>
+                  <ConnectSourceEmptyState
+                    hubIcon={<Sparkles size={16} />}
+                    eyebrow="Connect a Custom Occasion"
+                    heading="Add non-bridal celebrations to your plan"
+                    description="Select any celebration below to connect it with independent Makeup, Hairstyle, and Saree Draping controls."
+                    sources={customQuickSources}
+                    onConnectSource={handleConnectCustomOccasion}
+                  />
                 ) : (
                   <>
                     <div className="planner-panel-head">
