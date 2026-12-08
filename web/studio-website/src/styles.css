@@ -440,6 +440,9 @@ a {
 }
 
 :root[data-theme='dark'] .header-actions .desktop-cta .specular-button {
+  --sb-tint: #d4af37;
+  --sb-text-color: var(--brand-maroon-deep);
+  background: linear-gradient(135deg, #f4db84 0%, #d4af37 100%);
   color: var(--brand-maroon-deep);
   font-weight: 700;
 }
@@ -839,13 +842,19 @@ a {
 .branch-menus-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-4) var(--space-4);
   align-items: start;
 }
 
 .branch-menus-grid .branched-menu {
   width: 100%;
   max-width: 100%;
+}
+
+.branch-menus-grid .branched-menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Brand-matched React Bits overrides */
@@ -1194,6 +1203,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 28px;
+  padding-block: 0.15rem;
   font-size: 0.8125rem;
   font-weight: 500;
   color: rgba(250, 246, 240, 0.82);
@@ -1773,6 +1784,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 28px;
+  padding-block: 0.15rem;
   margin-top: var(--space-4);
   font-size: 0.875rem;
   font-weight: 700;
@@ -3532,6 +3545,7 @@ a {
   gap: var(--space-3);
 }
 
+.planner-panel-head h3,
 .planner-panel-head h4 {
   margin: 0;
   font-family: var(--font-display);
@@ -4754,6 +4768,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
+  padding-block: 0.15rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-primary);
@@ -5982,8 +5998,21 @@ a {
   }
 
   .feedback-widget-shell {
-    left: 0.75rem;
-    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    left: auto;
+    right: 0.75rem;
+    bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .feedback-trigger-pill {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    opacity: 0.92;
+  }
+
+  .feedback-trigger-pill__text {
+    display: none;
   }
 
   .studio-datepicker__popover {
@@ -6091,6 +6120,25 @@ a {
 .serif-tiers__tab-text {
   position: relative;
   z-index: 1;
+}
+
+@media (max-width: 540px) {
+  .serif-tiers__toggle {
+    width: 100%;
+    max-width: 356px;
+    padding: 0.28rem;
+    border-radius: 16px;
+  }
+
+  .serif-tiers__tab {
+    padding: 0.48rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+  }
+
+  .serif-tiers__tab-glider {
+    border-radius: 12px;
+  }
 }
 
 .serif-tiers__grid {

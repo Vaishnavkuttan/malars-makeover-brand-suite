@@ -676,7 +676,7 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                   <>
                     <div className="planner-panel-head">
                       <div>
-                        <h4>Custom Makeover · Choose One or More Occasions</h4>
+                        <h3>Custom Makeover · Choose One or More Occasions</h3>
                         <p>
                           Tick any occasion below, then choose Makeup, Hairstyle, and/or Saree
                           Draping for each.

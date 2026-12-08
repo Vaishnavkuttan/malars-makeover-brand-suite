@@ -53,7 +53,7 @@ export function DrapeSummaryDisclosure({
           type="button"
           className="drape-disclosure__toggle"
           aria-expanded={expanded}
-          aria-controls={panelId}
+          aria-controls={expanded ? panelId : undefined}
           onClick={() => setExpanded((open) => !open)}
         >
           <span>{expanded ? 'Done' : 'Change category / qty'}</span>

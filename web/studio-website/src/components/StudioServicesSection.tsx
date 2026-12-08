@@ -102,7 +102,9 @@ export function StudioServicesSection({
                 color="#FAF6F0"
                 accentColor="#D4AF37"
                 lineColor="rgba(212, 175, 55, 0.38)"
-                width={260}
+                width={320}
+                indent={28}
+                fontSize={13}
                 onSelect={onSelectPreset}
               />
             ))}

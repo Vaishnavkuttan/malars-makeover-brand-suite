@@ -62,7 +62,7 @@ export function ConnectSourceEmptyState({
       {compact ? (
         <div className="planner-panel-head connect-source-empty__compact-head">
           <div>
-            <h4>{heading}</h4>
+            <h3>{heading}</h3>
             <p>{description}</p>
           </div>
           <span className="connect-source-status-pill">
@@ -85,7 +85,7 @@ export function ConnectSourceEmptyState({
           </div>
 
           <span className="connect-source-empty__eyebrow">{eyebrow}</span>
-          <h4 className="connect-source-empty__heading">{heading}</h4>
+          <h3 className="connect-source-empty__heading">{heading}</h3>
           <p className="connect-source-empty__desc">{description}</p>
         </div>
       )}

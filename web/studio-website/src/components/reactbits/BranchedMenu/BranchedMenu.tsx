@@ -238,7 +238,9 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
                             {renderIcon(kid.icon)}
                           </span>
                         ) : null}
-                        <span className="branched-menu__label">{kid.label}</span>
+                        <span className="branched-menu__label" title={kid.label}>
+                          {kid.label}
+                        </span>
                       </button>
                     ))}
                   </div>

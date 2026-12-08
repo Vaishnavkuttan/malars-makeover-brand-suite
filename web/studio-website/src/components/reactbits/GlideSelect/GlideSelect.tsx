@@ -292,7 +292,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={phase === 'open'}
-        aria-controls={`${id}-list`}
+        aria-controls={phase !== 'closed' ? `${id}-list` : undefined}
         aria-activedescendant={active !== null ? `${id}-${active}` : undefined}
         aria-label={ariaLabel}
         disabled={disabled}

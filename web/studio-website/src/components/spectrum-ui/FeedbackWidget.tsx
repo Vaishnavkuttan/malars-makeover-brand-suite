@@ -85,11 +85,12 @@ export function FeedbackWidget() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 8, transition: { duration: 0.12 } }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            aria-label="Share website feedback"
             aria-haspopup="dialog"
             aria-expanded={open}
           >
             <MessageSquareHeart size={15} aria-hidden="true" />
-            <span>Feedback</span>
+            <span className="feedback-trigger-pill__text">Feedback</span>
           </motion.button>
         ) : (
           <motion.div
