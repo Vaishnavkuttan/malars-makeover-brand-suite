@@ -1,0 +1,742 @@
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, Check, Plus } from 'lucide-react';
+import GlideSelect from '../reactbits/GlideSelect/GlideSelect';
+import GooeySwitch from '../uiverse/GooeySwitch/GooeySwitch';
+import { DrapeSummaryDisclosure } from './DrapeSummaryDisclosure';
+import { LiveConsultationPlanCard } from './LiveConsultationPlanCard';
+import {
+  BOOKING_ASSUMPTIONS,
+  BRIDESMAID_EVENT_OPTIONS,
+  BRIDESMAID_SERVICE_OPTIONS,
+  BRIDE_SERVICES,
+  CUSTOM_MAKEOVER_OCCASIONS,
+  EVENT_LABELS,
+  SERVICE_BY_ID,
+  type BookingSectionId,
+  type BridesmaidEventKey,
+  type CustomOccasionId,
+  type ServiceId,
+  type StylingOptionKey,
+} from '../../config/bookingConfig';
+import {
+  isReceptionSangeetSameDate,
+  setBrideService,
+  setBridesmaidCount,
+  setBridesmaidService,
+  setIncludeBride,
+  setIncludeBridesmaids,
+  setIncludeCustomMakeover,
+  toggleBridesmaidEvent,
+  toggleCustomOccasion,
+  toggleCustomOccasionStyling,
+  toggleEventStyling,
+  updateCustomOccasion,
+  updatePersonEvent,
+  type ConsultationState,
+} from '../../utils/bookingLogic';
+
+const STYLING_OPTION_LABELS: { key: StylingOptionKey; label: string }[] = [
+  { key: 'makeup', label: 'Makeup' },
+  { key: 'hairstyling', label: 'Hairstyle' },
+  { key: 'sareeDraping', label: 'Saree Draping' },
+];
+
+interface ServicesStepPlannerProps {
+  state: ConsultationState;
+  onStateChange: React.Dispatch<React.SetStateAction<ConsultationState>>;
+}
+
+export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlannerProps) {
+  const [activeTab, setActiveTab] = useState<BookingSectionId>('bride');
+  const [activeBridesmaidIdx, setActiveBridesmaidIdx] = useState<number>(0);
+
+  // Keep activeBridesmaidIdx in bounds if bridesmaid count shrinks
+  useEffect(() => {
+    if (state.bridesmaids.length > 0 && activeBridesmaidIdx >= state.bridesmaids.length) {
+      setActiveBridesmaidIdx(state.bridesmaids.length - 1);
+    }
+  }, [state.bridesmaids.length, activeBridesmaidIdx]);
+
+  const brideSvc = SERVICE_BY_ID[state.bride.serviceId];
+  const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride, state.includeBride);
+
+  const anySectionSelected =
+    state.includeBride ||
+    (state.includeBridesmaids && state.bridesmaids.length > 0) ||
+    (state.includeCustomMakeover && state.customOccasions.length > 0);
+
+  const handleToggleSection = (section: BookingSectionId, enabled: boolean) => {
+    if (section === 'bride') {
+      onStateChange((prev) => setIncludeBride(prev, enabled));
+    } else if (section === 'bridesmaid') {
+      onStateChange((prev) => setIncludeBridesmaids(prev, enabled));
+      if (enabled) setActiveBridesmaidIdx(0);
+    } else {
+      onStateChange((prev) => setIncludeCustomMakeover(prev, enabled));
+    }
+    if (enabled) {
+      setActiveTab(section);
+    }
+  };
+
+  const handleJumpToSection = (section: BookingSectionId, bridesmaidIndex?: number) => {
+    setActiveTab(section);
+    if (section === 'bridesmaid' && typeof bridesmaidIndex === 'number') {
+      setActiveBridesmaidIdx(bridesmaidIndex);
+    }
+  };
+
+  const activeBridesmaid =
+    state.includeBridesmaids && state.bridesmaids.length > 0
+      ? state.bridesmaids[Math.min(activeBridesmaidIdx, state.bridesmaids.length - 1)]
+      : null;
+
+  return (
+    <div className="stepper-fields-stack">
+      {!anySectionSelected && (
+        <div className="booking-alert booking-alert--error" role="alert">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <span>
+            Select at least one service overall across <strong>Bride</strong>,{' '}
+            <strong>Bridesmaid</strong>, or <strong>Custom Makeover</strong>.
+          </span>
+        </div>
+      )}
+
+      <div className="split-planner-grid">
+        {/* LEFT COLUMN: Category Tabs + Focused Editor */}
+        <div className="split-planner-editor">
+          {/* Category Switcher Bar */}
+          <div
+            className="planner-cat-tabs"
+            role="tablist"
+            aria-label="Consultation service categories"
+          >
+            {/* Tab 1: Bride */}
+            <div
+              className={`planner-cat-tab${activeTab === 'bride' ? ' is-active' : ''}${
+                state.includeBride ? ' is-enabled' : ''
+              }`}
+              data-section="bride"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'bride'}
+                className="planner-cat-tab__main"
+                onClick={() => setActiveTab('bride')}
+              >
+                <span className="planner-cat-tab__title">Bride</span>
+                <span className="planner-cat-tab__sub">
+                  {state.includeBride ? brideSvc.shortTag : 'Off'}
+                </span>
+              </button>
+              <GooeySwitch
+                checked={state.includeBride}
+                onChange={(checked) => handleToggleSection('bride', checked)}
+                label={state.includeBride ? 'On' : 'Off'}
+              />
+            </div>
+
+            {/* Tab 2: Bridesmaid */}
+            <div
+              className={`planner-cat-tab${activeTab === 'bridesmaid' ? ' is-active' : ''}${
+                state.includeBridesmaids ? ' is-enabled' : ''
+              }`}
+              data-section="bridesmaid"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'bridesmaid'}
+                className="planner-cat-tab__main"
+                onClick={() => setActiveTab('bridesmaid')}
+              >
+                <span className="planner-cat-tab__title">Bridesmaid</span>
+                <span className="planner-cat-tab__sub">
+                  {state.includeBridesmaids
+                    ? `${state.bridesmaids.length} ${
+                        state.bridesmaids.length === 1 ? 'person' : 'people'
+                      }`
+                    : 'Optional'}
+                </span>
+              </button>
+              <GooeySwitch
+                checked={state.includeBridesmaids}
+                onChange={(checked) => handleToggleSection('bridesmaid', checked)}
+                label={state.includeBridesmaids ? 'On' : 'Off'}
+              />
+            </div>
+
+            {/* Tab 3: Custom Makeover */}
+            <div
+              className={`planner-cat-tab${activeTab === 'custom' ? ' is-active' : ''}${
+                state.includeCustomMakeover ? ' is-enabled' : ''
+              }`}
+              data-section="custom"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'custom'}
+                className="planner-cat-tab__main"
+                onClick={() => setActiveTab('custom')}
+              >
+                <span className="planner-cat-tab__title">Custom Makeover</span>
+                <span className="planner-cat-tab__sub">
+                  {state.includeCustomMakeover
+                    ? `${state.customOccasions.length} selected`
+                    : 'Optional'}
+                </span>
+              </button>
+              <GooeySwitch
+                checked={state.includeCustomMakeover}
+                onChange={(checked) => handleToggleSection('custom', checked)}
+                label={state.includeCustomMakeover ? 'On' : 'Off'}
+              />
+            </div>
+          </div>
+
+          {/* ACTIVE TAB PANEL */}
+          <div className="planner-stage-card" role="tabpanel">
+            {/* PANEL 1: BRIDE */}
+            {activeTab === 'bride' && (
+              <div className="planner-panel-stack">
+                {!state.includeBride ? (
+                  <div className="planner-off-state">
+                    <p>
+                      <strong>Bride</strong> booking is currently turned off. Switch it on above to
+                      choose a bridal package or trial session.
+                    </p>
+                    <button
+                      type="button"
+                      className="planner-enable-btn"
+                      onClick={() => handleToggleSection('bride', true)}
+                    >
+                      Enable Bride Section
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="planner-panel-head">
+                      <div>
+                        <h4>Bride · Choose One Service</h4>
+                        <p>Select your primary bridal look or trial session below.</p>
+                      </div>
+                      <span className="bridesmaid-card__tag">{brideSvc.shortTag}</span>
+                    </div>
+
+                    <div
+                      className="bride-radio-grid"
+                      role="radiogroup"
+                      aria-label="Bride service selection"
+                    >
+                      {BRIDE_SERVICES.map((svc) => {
+                        const selected = state.bride.serviceId === svc.id;
+                        return (
+                          <button
+                            key={svc.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            className={`bride-radio-option${selected ? ' is-selected' : ''}`}
+                            onClick={() =>
+                              onStateChange((prev) => setBrideService(prev, svc.id))
+                            }
+                          >
+                            <span className="bride-radio-dot" aria-hidden="true">
+                              {selected && <Check size={11} strokeWidth={3} />}
+                            </span>
+                            <span className="bride-radio-label">{svc.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="planner-inline-row">
+                      <span className="field-label field-label--sub">Included Styling</span>
+                      <div className="inline-pills-row" aria-label="Included styling for Bride">
+                        {STYLING_OPTION_LABELS.map((opt) => {
+                          const rule = brideSvc.stylingRules[opt.key];
+                          if (rule === 'disabled') return null;
+                          return (
+                            <span key={opt.key} className="service-chip is-locked">
+                              <Check size={12} aria-hidden="true" />
+                              <span>{opt.label}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {state.bride.events.map((entry) => {
+                      if (!entry.styling.sareeDraping) return null;
+                      if (sameDateRecSangeet && entry.eventKey === 'sangeet') return null;
+                      const drapeNote =
+                        state.bride.serviceId === 'reception-sangeet' && sameDateRecSangeet
+                          ? 'Reception & Sangeet (same date) · 1 drape included · Extra sarees added to estimate'
+                          : `${EVENT_LABELS[entry.eventKey]} · 1 drape included · Extra sarees added to estimate`;
+
+                      return (
+                        <DrapeSummaryDisclosure
+                          key={entry.eventKey}
+                          idPrefix={`bride-${entry.eventKey}`}
+                          labelPrefix={
+                            state.bride.events.length > 1 && !sameDateRecSangeet
+                              ? EVENT_LABELS[entry.eventKey]
+                              : undefined
+                          }
+                          drapes={entry.drapes}
+                          includedCount={1}
+                          note={drapeNote}
+                          onChangeDrapes={(nextDrapes) =>
+                            onStateChange((prev) =>
+                              updatePersonEvent(prev, state.bride.id, entry.eventKey, (cur) => ({
+                                ...cur,
+                                drapes: nextDrapes,
+                              }))
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* PANEL 2: BRIDESMAID */}
+            {activeTab === 'bridesmaid' && (
+              <div className="planner-panel-stack">
+                {!state.includeBridesmaids || !activeBridesmaid ? (
+                  <div className="planner-off-state">
+                    <p>
+                      Add <strong>1 to 3 bridesmaids</strong> — each person can choose full{' '}
+                      <strong>Bridesmaid Makeover</strong>, an <strong>Only Makeup / Hair / Draping</strong>{' '}
+                      option with optional extras, or standalone <strong>Saree Draping</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      className="planner-enable-btn"
+                      onClick={() => handleToggleSection('bridesmaid', true)}
+                    >
+                      Add Bridesmaids (Up to 3)
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="planner-bm-topbar">
+                      <div className="bridesmaid-count-inline">
+                        <span className="field-label field-label--sub">Number of bridesmaids</span>
+                        <div className="qty-stepper" role="group" aria-label="Number of bridesmaids">
+                          <button
+                            type="button"
+                            className="qty-stepper__btn"
+                            aria-label="Decrease bridesmaids"
+                            disabled={state.bridesmaidCount <= BOOKING_ASSUMPTIONS.minBridesmaids}
+                            onClick={() =>
+                              onStateChange((prev) =>
+                                setBridesmaidCount(prev, prev.bridesmaidCount - 1)
+                              )
+                            }
+                          >
+                            −
+                          </button>
+                          <span className="qty-stepper__val" aria-live="polite">
+                            {state.bridesmaidCount}
+                          </span>
+                          <button
+                            type="button"
+                            className="qty-stepper__btn"
+                            aria-label="Increase bridesmaids"
+                            disabled={state.bridesmaidCount >= BOOKING_ASSUMPTIONS.maxBridesmaids}
+                            onClick={() =>
+                              onStateChange((prev) =>
+                                setBridesmaidCount(prev, prev.bridesmaidCount + 1)
+                              )
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
+                        <span className="bridesmaid-max-hint">max 3</span>
+                      </div>
+                      <span className="planner-tab-tip">Tap a person tab to edit without scrolling</span>
+                    </div>
+
+                    {/* Horizontal Person 1 / Person 2 / Person 3 Pill Tabs */}
+                    <div
+                      className="person-pill-tabs"
+                      role="tablist"
+                      aria-label="Select bridesmaid person to edit"
+                    >
+                      {state.bridesmaids.map((bm, idx) => {
+                        const svc = SERVICE_BY_ID[bm.serviceId];
+                        const isSelected = idx === activeBridesmaidIdx;
+                        return (
+                          <button
+                            key={bm.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            className={`person-pill-tab${isSelected ? ' is-active' : ''}`}
+                            onClick={() => setActiveBridesmaidIdx(idx)}
+                          >
+                            <span className="person-pill-tab__name">
+                              Person {idx + 1}
+                              {isSelected ? '' : ' ✓'}
+                            </span>
+                            <span className="person-pill-tab__tag">{svc.shortTag}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Active Bridesmaid Editor */}
+                    {(() => {
+                      const bm = activeBridesmaid;
+                      const bmIdx = Math.min(activeBridesmaidIdx, state.bridesmaids.length - 1);
+                      const bmSvc = SERVICE_BY_ID[bm.serviceId];
+
+                      return (
+                        <div className="active-person-editor">
+                          <div className="active-person-grid">
+                            <div className="field-group field-group--dropdown">
+                              <span className="field-label field-label--sub">
+                                Person {bmIdx + 1} Service
+                              </span>
+                              <GlideSelect
+                                options={BRIDESMAID_SERVICE_OPTIONS}
+                                value={bm.serviceId}
+                                ariaLabel={`Select service for ${bm.label}`}
+                                accentColor="#D4AF37"
+                                surfaceColor="#26070C"
+                                highlightColor="rgba(212, 175, 55, 0.22)"
+                                textColor="#FAF6F0"
+                                menuWidth={304}
+                                onChange={(val) =>
+                                  onStateChange((prev) =>
+                                    setBridesmaidService(prev, bmIdx, val as ServiceId)
+                                  )
+                                }
+                              />
+                            </div>
+
+                            {bmSvc.allowMultipleEvents && (
+                              <div className="field-group">
+                                <span className="field-label field-label--sub">
+                                  Ceremonies (1 or more)
+                                </span>
+                                <div
+                                  className="event-check-pills"
+                                  role="group"
+                                  aria-label={`${bm.label} ceremonies`}
+                                >
+                                  {BRIDESMAID_EVENT_OPTIONS.map((evOpt) => {
+                                    const selected = bm.events.some(
+                                      (e) => e.eventKey === evOpt.key
+                                    );
+                                    const isLastSelected = selected && bm.events.length === 1;
+                                    return (
+                                      <button
+                                        key={evOpt.key}
+                                        type="button"
+                                        className={`event-check-pill${
+                                          selected ? ' is-active' : ''
+                                        }`}
+                                        aria-pressed={selected}
+                                        disabled={isLastSelected}
+                                        onClick={() =>
+                                          onStateChange((prev) =>
+                                            toggleBridesmaidEvent(
+                                              prev,
+                                              bmIdx,
+                                              evOpt.key as BridesmaidEventKey
+                                            )
+                                          )
+                                        }
+                                      >
+                                        {selected && <Check size={12} aria-hidden="true" />}
+                                        <span>{evOpt.label}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="active-person-events-stack">
+                            {bm.events.map((entry) => {
+                              const allThree =
+                                entry.styling.makeup &&
+                                entry.styling.hairstyling &&
+                                entry.styling.sareeDraping;
+                              const includedDrapes =
+                                bm.serviceId === 'saree-draping' ? 0 : allThree ? 1 : 0;
+                              const drapeNote =
+                                bm.serviceId === 'saree-draping'
+                                  ? 'Standalone saree draping · Each saree factored into estimate'
+                                  : includedDrapes === 1
+                                    ? '1 drape included in full bundle · Extra sarees added to estimate'
+                                    : 'Each saree factored into your consultation estimate';
+
+                              return (
+                                <div key={entry.eventKey} className="bridesmaid-inline-event">
+                                  <div className="bridesmaid-inline-event__head">
+                                    <span className="bridesmaid-inline-event__title">
+                                      {bm.events.length > 1
+                                        ? `${EVENT_LABELS[entry.eventKey]} · Styling`
+                                        : bm.serviceId === 'bridesmaid-makeover'
+                                          ? 'All Three Included'
+                                          : bm.serviceId === 'saree-draping'
+                                            ? 'Standalone Saree Draping'
+                                            : 'Styling & Optional Extras (tap + to add)'}
+                                    </span>
+                                  </div>
+
+                                  <div
+                                    className="inline-pills-row"
+                                    role="group"
+                                    aria-label={`${bm.label} ${EVENT_LABELS[entry.eventKey]} styling`}
+                                  >
+                                    {STYLING_OPTION_LABELS.map((opt) => {
+                                      const rule = bmSvc.stylingRules[opt.key];
+                                      if (rule === 'disabled') return null;
+                                      const active = entry.styling[opt.key];
+                                      if (rule === 'included_locked' || rule === 'selected_locked') {
+                                        return (
+                                          <span key={opt.key} className="service-chip is-locked">
+                                            <Check size={12} aria-hidden="true" />
+                                            <span>{opt.label}</span>
+                                          </span>
+                                        );
+                                      }
+                                      return (
+                                        <button
+                                          key={opt.key}
+                                          type="button"
+                                          className={`service-chip service-chip--toggle${
+                                            active ? ' is-active' : ''
+                                          }`}
+                                          aria-pressed={active}
+                                          onClick={() =>
+                                            onStateChange((prev) =>
+                                              updatePersonEvent(
+                                                prev,
+                                                bm.id,
+                                                entry.eventKey,
+                                                (cur) =>
+                                                  toggleEventStyling(
+                                                    cur,
+                                                    bm.serviceId,
+                                                    opt.key,
+                                                    !active
+                                                  )
+                                              )
+                                            )
+                                          }
+                                        >
+                                          {active ? (
+                                            <Check size={12} aria-hidden="true" />
+                                          ) : (
+                                            <Plus size={12} aria-hidden="true" />
+                                          )}
+                                          <span>{opt.label}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+
+                                  {entry.styling.sareeDraping && (
+                                    <DrapeSummaryDisclosure
+                                      idPrefix={`${bm.id}-${entry.eventKey}`}
+                                      labelPrefix={
+                                        bm.events.length > 1
+                                          ? EVENT_LABELS[entry.eventKey]
+                                          : undefined
+                                      }
+                                      drapes={entry.drapes}
+                                      includedCount={includedDrapes}
+                                      note={drapeNote}
+                                      onChangeDrapes={(nextDrapes) =>
+                                        onStateChange((prev) =>
+                                          updatePersonEvent(prev, bm.id, entry.eventKey, (cur) => ({
+                                            ...cur,
+                                            drapes: nextDrapes,
+                                          }))
+                                        )
+                                      }
+                                    />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* PANEL 3: CUSTOM MAKEOVER */}
+            {activeTab === 'custom' && (
+              <div className="planner-panel-stack">
+                {!state.includeCustomMakeover ? (
+                  <div className="planner-off-state">
+                    <p>
+                      Book <strong>Babyshower</strong>, <strong>Puberty Makeover</strong>,{' '}
+                      <strong>Party Makeup &amp; Hairstyling</strong>, or{' '}
+                      <strong>Housewarming Ceremony</strong> — each with independent Makeup,
+                      Hairstyle &amp; Saree Draping controls.
+                    </p>
+                    <button
+                      type="button"
+                      className="planner-enable-btn"
+                      onClick={() => handleToggleSection('custom', true)}
+                    >
+                      Enable Custom Makeover
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="planner-panel-head">
+                      <div>
+                        <h4>Custom Makeover · Choose One or More Occasions</h4>
+                        <p>
+                          Tick any occasion below, then choose Makeup, Hairstyle, and/or Saree
+                          Draping for each.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="custom-occasions-grid">
+                      {CUSTOM_MAKEOVER_OCCASIONS.map((occ) => {
+                        const activeEntry = state.customOccasions.find(
+                          (o) => o.occasionId === occ.id
+                        );
+                        const isChecked = Boolean(activeEntry);
+                        const noneSelected =
+                          activeEntry &&
+                          !activeEntry.styling.makeup &&
+                          !activeEntry.styling.hairstyling &&
+                          !activeEntry.styling.sareeDraping;
+                        const allThree =
+                          activeEntry &&
+                          activeEntry.styling.makeup &&
+                          activeEntry.styling.hairstyling &&
+                          activeEntry.styling.sareeDraping;
+
+                        return (
+                          <div
+                            key={occ.id}
+                            className={`custom-occasion-card${isChecked ? ' is-selected' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              className="custom-occasion-card__toggle"
+                              aria-pressed={isChecked}
+                              onClick={() =>
+                                onStateChange((prev) =>
+                                  toggleCustomOccasion(prev, occ.id as CustomOccasionId)
+                                )
+                              }
+                            >
+                              <span
+                                className={`custom-check-box${isChecked ? ' is-checked' : ''}`}
+                                aria-hidden="true"
+                              >
+                                {isChecked && <Check size={12} strokeWidth={3} />}
+                              </span>
+                              <span className="custom-occasion-card__name">{occ.name}</span>
+                            </button>
+
+                            {activeEntry && (
+                              <div className="custom-occasion-card__body">
+                                <div
+                                  className="inline-pills-row"
+                                  role="group"
+                                  aria-label={`${occ.name} services`}
+                                >
+                                  {STYLING_OPTION_LABELS.map((opt) => {
+                                    const active = activeEntry.styling[opt.key];
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        className={`service-chip service-chip--toggle${
+                                          active ? ' is-active' : ''
+                                        }`}
+                                        aria-pressed={active}
+                                        onClick={() =>
+                                          onStateChange((prev) =>
+                                            updateCustomOccasion(prev, occ.id, (cur) =>
+                                              toggleCustomOccasionStyling(cur, opt.key, !active)
+                                            )
+                                          )
+                                        }
+                                      >
+                                        {active ? (
+                                          <Check size={12} aria-hidden="true" />
+                                        ) : (
+                                          <Plus size={12} aria-hidden="true" />
+                                        )}
+                                        <span>{opt.label}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {noneSelected && (
+                                  <p className="inline-error-note" role="alert">
+                                    Select at least one option (Makeup, Hairstyle, or Saree
+                                    Draping).
+                                  </p>
+                                )}
+
+                                {activeEntry.styling.sareeDraping && (
+                                  <DrapeSummaryDisclosure
+                                    idPrefix={`custom-${occ.id}`}
+                                    drapes={activeEntry.drapes}
+                                    includedCount={allThree ? 1 : 0}
+                                    note={
+                                      allThree
+                                        ? '1 drape included in full 3-service selection · Extra sarees added to estimate'
+                                        : 'Each saree factored into your consultation estimate'
+                                    }
+                                    onChangeDrapes={(nextDrapes) =>
+                                      onStateChange((prev) =>
+                                        updateCustomOccasion(prev, occ.id, (cur) => ({
+                                          ...cur,
+                                          drapes: nextDrapes,
+                                        }))
+                                      )
+                                    }
+                                  />
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Sticky Live Consultation Plan */}
+        <LiveConsultationPlanCard
+          state={state}
+          activeTab={activeTab}
+          activeBridesmaidIdx={activeBridesmaidIdx}
+          onJumpToSection={handleJumpToSection}
+        />
+      </div>
+    </div>
+  );
+}
