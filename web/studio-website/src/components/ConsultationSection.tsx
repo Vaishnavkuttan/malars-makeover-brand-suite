@@ -405,15 +405,25 @@ export function ConsultationSection({
   return (
     <section className="contact-section" id="consultation" aria-labelledby="consultation-heading">
       <div className="content-shell">
-        <div className="section-heading section-heading--light">
-          <p className="section-label section-label--gold">Book a Consultation</p>
-          <h2 id="consultation-heading">Your occasion, beautifully considered.</h2>
-          <p className="section-intro">
-            Switch between Bride, Bridesmaid, and Custom Makeover tabs without losing sight of
-            your live plan, pick dates and ready-by times, and review your combined budget
-            estimate. Nothing is stored on a server—download your summary image or confirm on
-            WhatsApp.
-          </p>
+        <div className="consultation-header-bar">
+          <div className="section-heading section-heading--light">
+            <p className="section-label section-label--gold">Book a Consultation</p>
+            <h2 id="consultation-heading">Your occasion, beautifully considered.</h2>
+          </div>
+
+          <div className="consultation-header-meta">
+            <p className="section-intro">
+              Switch between Bride, Bridesmaid, and Custom Makeover tabs without losing sight of
+              your live plan, pick dates and ready-by times, and review your combined budget
+              estimate. Nothing is stored on a server—download your summary image or confirm on
+              WhatsApp.
+            </p>
+            <ul className="consultation-trust-chips" aria-label="Consultation highlights">
+              <li>Private · No Data Stored</li>
+              <li>Combined Budget Estimate</li>
+              <li>WhatsApp &amp; Image Summary</li>
+            </ul>
+          </div>
         </div>
 
         <div className="booking-grid booking-grid--review">
