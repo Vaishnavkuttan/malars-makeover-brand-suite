@@ -150,8 +150,6 @@ export function ConsultationSection({
   };
 
   const canSendWhatsApp = ackServices && ackCancellation && summary.isValidForConfirmation;
-  const isReviewStep = bookingStep >= 3;
-  const isWideLayout = bookingStep === 1 || isReviewStep;
 
   const renderPersonScheduleControls = (person: PersonBooking, entry: PersonEventEntry) => {
     const brideMatch =
@@ -418,7 +416,7 @@ export function ConsultationSection({
           </p>
         </div>
 
-        <div className={`booking-grid${isWideLayout ? ' booking-grid--review' : ''}`}>
+        <div className="booking-grid booking-grid--review">
           <Stepper
             className="booking-stepper"
             step={bookingStep}
@@ -802,7 +800,7 @@ export function ConsultationSection({
           </Stepper>
 
           <aside
-            className={`wa-preview-col${isWideLayout ? ' wa-preview-col--review' : ''}`}
+            className="wa-preview-col wa-preview-col--review"
             aria-label="Interactive consultation progress and Instagram showcase"
           >
             <ConsultationProgressCard
