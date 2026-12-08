@@ -9,6 +9,7 @@ import { FaqSection } from './components/FaqSection';
 import { ConsultationSection } from './components/ConsultationSection';
 import { SiteFooter } from './components/SiteFooter';
 import { LogoRevealIntro } from './components/LogoRevealIntro';
+import { useStudioTheme } from './components/animate-ui/ThemeTogglerButton';
 import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
 import {
@@ -31,6 +32,7 @@ const GENERAL_WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURI
 )}`;
 
 export default function App() {
+  const { theme, resolvedTheme, setTheme } = useStudioTheme();
   const [showIntro, setShowIntro] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
@@ -153,6 +155,9 @@ export default function App() {
         onNavigateSection={scrollToSection}
         onBookClick={() => scrollToSection('consultation')}
         whatsappHref={GENERAL_WHATSAPP_HREF}
+        theme={theme}
+        resolvedTheme={resolvedTheme}
+        onSelectTheme={setTheme}
       />
 
       <main id="main-content">
