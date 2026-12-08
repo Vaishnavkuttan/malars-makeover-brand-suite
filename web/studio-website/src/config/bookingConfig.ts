@@ -285,7 +285,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'disabled',
       sareeDraping: 'selected_locked',
     },
-    basePriceInr: 1000,
+    basePriceInr: Math.min(...DRAPE_CATEGORIES.map((c) => c.standalonePriceInr)),
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'none',
     isFullPackage: false,

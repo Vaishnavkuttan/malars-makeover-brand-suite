@@ -530,8 +530,9 @@ export function formatDrapeSelection(drapes: DrapeSelection): string {
   for (const cat of DRAPE_CATEGORIES) {
     const qty = drapes[cat.id];
     if (qty > 0) {
-      if (cat.id === 'custom' && drapes.customNote.trim()) {
-        parts.push(`${cat.label} × ${qty} (${drapes.customNote.trim()})`);
+      const cleanNote = drapes.customNote.replace(/\s+/g, ' ').trim();
+      if (cat.id === 'custom' && cleanNote) {
+        parts.push(`${cat.label} × ${qty} (${cleanNote})`);
       } else {
         parts.push(`${cat.label} × ${qty}`);
       }
@@ -753,8 +754,8 @@ export function buildBookingSummary(
 
   return {
     rows,
-    venueDisplay: state.venueCity.trim() || 'Not specified yet',
-    clientNameDisplay: state.clientName.trim() || 'Not provided',
+    venueDisplay: state.venueCity.replace(/\s+/g, ' ').trim() || 'Not specified yet',
+    clientNameDisplay: state.clientName.replace(/\s+/g, ' ').trim() || 'Not provided',
     estimateMinInr: minInr,
     estimateMaxInr: maxInr,
     hasCustomDrapes,
@@ -768,53 +769,99 @@ export function buildBookingSummary(
   };
 }
 
+export interface WhatsAppEventBlock {
+  eventTitle: string;
+  fields: { label: string; value: string }[];
+}
+
+export interface WhatsAppPersonBlock {
+  heading: string;
+  events: WhatsAppEventBlock[];
+}
+
+export interface WhatsAppNoteModel {
+  clientDetails: { label: string; value: string }[];
+  personBlocks: WhatsAppPersonBlock[];
+  budgetHeadline: string;
+  budgetNote: string;
+  policyHeadline: string;
+  policyNote: string;
+  closingLine: string;
+}
+
 /**
- * Single shared formatter for BOTH the on-screen WhatsApp Note Preview
- * and the URL-encoded https://wa.me/... message.
- * Groups events cleanly by person and uses WhatsApp-native *bold* / _italic_ hierarchy.
- * Individual per-service prices are intentionally omitted; only the combined Estimated Budget is shared.
+ * Single structured model powering BOTH the on-screen WhatsApp Note Preview card
+ * and the plain-text WhatsApp message (zero delimiter parsing fragility, 100% parity).
+ */
+export function buildWhatsAppNoteModel(summary: BookingSummary): WhatsAppNoteModel {
+  const clientDetails: { label: string; value: string }[] = [];
+  if (summary.clientNameDisplay !== 'Not provided') {
+    clientDetails.push({ label: 'Name', value: summary.clientNameDisplay });
+  }
+  clientDetails.push({ label: 'Venue / City', value: summary.venueDisplay });
+
+  const grouped: { person: string; service: string; rows: SummaryRow[] }[] = [];
+  for (const row of summary.rows) {
+    const existing = grouped.find((g) => g.person === row.person && g.service === row.service);
+    if (existing) {
+      existing.rows.push(row);
+    } else {
+      grouped.push({ person: row.person, service: row.service, rows: [row] });
+    }
+  }
+
+  const personBlocks: WhatsAppPersonBlock[] = grouped.map((group, gIdx) => ({
+    heading: `${gIdx + 1}. ${group.person.toUpperCase()} · ${group.service}`,
+    events: group.rows.map((row) => {
+      const fields: { label: string; value: string }[] = [
+        { label: 'Date', value: row.dateDisplay },
+        { label: 'Time', value: row.timeDisplay },
+        { label: 'Styling', value: row.stylingDisplay },
+      ];
+      if (row.drapeDisplay !== '—') {
+        fields.push({ label: 'Draping', value: row.drapeDisplay });
+      }
+      return { eventTitle: row.event, fields };
+    }),
+  }));
+
+  return {
+    clientDetails,
+    personBlocks,
+    budgetHeadline: summary.estimateRangeDisplay,
+    budgetNote: summary.totalNote,
+    policyHeadline: summary.cancellation.headline,
+    policyNote: summary.cancellation.detail,
+    closingLine: 'Please confirm availability and final quote. Thank you!',
+  };
+}
+
+/**
+ * Single shared formatter for the URL-encoded https://wa.me/... message and Copy Note action.
+ * Built directly from buildWhatsAppNoteModel so on-screen preview and WhatsApp text stay 100% in sync.
  */
 export function buildWhatsAppNote(summary: BookingSummary): string {
+  const model = buildWhatsAppNoteModel(summary);
   const lines: string[] = [
     `*MALAR'S MAKEOVER STUDIO*`,
     `_Consultation Booking Enquiry_`,
     '',
     '*CLIENT DETAILS*',
+    ...model.clientDetails.map((item) => `• ${item.label}: ${item.value}`),
+    '',
+    '━━━━━━━━━━━━━━',
   ];
 
-  if (summary.clientNameDisplay !== 'Not provided') {
-    lines.push(`• Name: ${summary.clientNameDisplay}`);
-  }
-  lines.push(`• Venue / City: ${summary.venueDisplay}`);
-  lines.push('');
-  lines.push('━━━━━━━━━━━━━━');
-
-  // Group rows by person + service so multi-event packages never repeat the service name
-  const personGroups: { person: string; service: string; rows: SummaryRow[] }[] = [];
-  for (const row of summary.rows) {
-    const existing = personGroups.find(
-      (g) => g.person === row.person && g.service === row.service
-    );
-    if (existing) {
-      existing.rows.push(row);
-    } else {
-      personGroups.push({ person: row.person, service: row.service, rows: [row] });
-    }
-  }
-
-  personGroups.forEach((group, gIdx) => {
-    lines.push(`*${gIdx + 1}. ${group.person.toUpperCase()} · ${group.service}*`);
-    group.rows.forEach((row) => {
+  model.personBlocks.forEach((group, gIdx) => {
+    lines.push(`*${group.heading}*`);
+    group.events.forEach((ev) => {
       lines.push('');
-      lines.push(`▸ *${row.event}*`);
-      lines.push(`  Date: ${row.dateDisplay}`);
-      lines.push(`  Time: ${row.timeDisplay}`);
-      lines.push(`  Styling: ${row.stylingDisplay}`);
-      if (row.drapeDisplay !== '—') {
-        lines.push(`  Draping: ${row.drapeDisplay}`);
-      }
+      lines.push(`▸ *${ev.eventTitle}*`);
+      ev.fields.forEach((f) => {
+        lines.push(`  ${f.label}: ${f.value}`);
+      });
     });
-    if (gIdx < personGroups.length - 1) {
+    if (gIdx < model.personBlocks.length - 1) {
       lines.push('');
     }
   });
@@ -822,14 +869,14 @@ export function buildWhatsAppNote(summary: BookingSummary): string {
   lines.push('');
   lines.push('━━━━━━━━━━━━━━');
   lines.push('*ESTIMATED BUDGET*');
-  lines.push(`*${summary.estimateRangeDisplay}*`);
-  lines.push(`_${summary.totalNote}_`);
+  lines.push(`*${model.budgetHeadline}*`);
+  lines.push(`_${model.budgetNote}_`);
   lines.push('');
   lines.push('*CANCELLATION POLICY*');
-  lines.push(`*${summary.cancellation.headline}*`);
-  lines.push(`_${summary.cancellation.detail}_`);
+  lines.push(`*${model.policyHeadline}*`);
+  lines.push(`_${model.policyNote}_`);
   lines.push('');
-  lines.push('Please confirm availability and final quote. Thank you!');
+  lines.push(model.closingLine);
 
   return lines.join('\n');
 }

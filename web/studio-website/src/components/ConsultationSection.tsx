@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -41,6 +41,7 @@ import {
   type TimeSlotId,
 } from '../config/bookingConfig';
 import {
+  buildWhatsAppNoteModel,
   formatCalendarDate,
   getBookingFingerprint,
   getBrideEventForKey,
@@ -81,6 +82,7 @@ const STYLING_OPTION_LABELS: { key: StylingOptionKey; label: string }[] = [
 ];
 
 interface DrapeSelectorProps {
+  idPrefix: string;
   drapes: DrapeSelection;
   includedCount: number;
   note: string;
@@ -88,6 +90,7 @@ interface DrapeSelectorProps {
 }
 
 function DrapeSelectorPanel({
+  idPrefix,
   drapes,
   includedCount,
   note,
@@ -163,11 +166,11 @@ function DrapeSelectorPanel({
 
               {cat.hasCustomText && qty > 0 && (
                 <div className="drape-custom-note">
-                  <label className="sr-only" htmlFor={`custom-drape-${cat.id}`}>
+                  <label className="sr-only" htmlFor={`custom-drape-${idPrefix}-${cat.id}`}>
                     Describe custom drape style
                   </label>
                   <input
-                    id={`custom-drape-${cat.id}`}
+                    id={`custom-drape-${idPrefix}-${cat.id}`}
                     type="text"
                     className="text-input text-input--compact"
                     maxLength={120}
@@ -192,97 +195,6 @@ function DrapeSelectorPanel({
       )}
     </div>
   );
-}
-
-function renderWaInline(text: string): React.ReactNode {
-  const trimmed = text.trim();
-  if (trimmed.startsWith('*') && trimmed.endsWith('*') && trimmed.length > 2) {
-    return <strong>{trimmed.slice(1, -1)}</strong>;
-  }
-  if (trimmed.startsWith('_') && trimmed.endsWith('_') && trimmed.length > 2) {
-    return <em>{trimmed.slice(1, -1)}</em>;
-  }
-  return text;
-}
-
-interface ParsedEventBlock {
-  eventTitle: string;
-  fields: { label: string; value: string }[];
-}
-
-interface ParsedPersonBlock {
-  heading: string;
-  events: ParsedEventBlock[];
-}
-
-function parseWhatsAppPreview(message: string) {
-  const sections = message.split('\n━━━━━━━━━━━━━━\n');
-  const headerLines = (sections[0] ?? '').split('\n').filter((l) => l.trim().length > 0);
-  const bookingLines = (sections[1] ?? '').split('\n');
-  const footerLines = (sections[2] ?? '').split('\n').filter((l) => l.trim().length > 0);
-
-  const clientDetails: { label: string; value: string }[] = [];
-  for (const line of headerLines) {
-    if (line.startsWith('• ')) {
-      const idx = line.indexOf(':');
-      if (idx > -1) {
-        clientDetails.push({
-          label: line.slice(2, idx).trim(),
-          value: line.slice(idx + 1).trim(),
-        });
-      }
-    }
-  }
-
-  const personBlocks: ParsedPersonBlock[] = [];
-  let currentPerson: ParsedPersonBlock | null = null;
-  let currentEvent: ParsedEventBlock | null = null;
-
-  for (const raw of bookingLines) {
-    const line = raw.trim();
-    if (!line) continue;
-    if (/^\*\d+\./.test(line)) {
-      currentPerson = {
-        heading: line.replace(/^\*|\*$/g, ''),
-        events: [],
-      };
-      personBlocks.push(currentPerson);
-      currentEvent = null;
-    } else if (line.startsWith('▸ ')) {
-      currentEvent = {
-        eventTitle: line.slice(2).replace(/^\*|\*$/g, ''),
-        fields: [],
-      };
-      currentPerson?.events.push(currentEvent);
-    } else if (currentEvent) {
-      const idx = line.indexOf(':');
-      if (idx > -1) {
-        currentEvent.fields.push({
-          label: line.slice(0, idx).trim(),
-          value: line.slice(idx + 1).trim(),
-        });
-      }
-    }
-  }
-
-  const budgetIdx = footerLines.findIndex((l) => l.includes('ESTIMATED BUDGET'));
-  const policyIdx = footerLines.findIndex((l) => l.includes('CANCELLATION POLICY'));
-
-  const budgetHeadline = budgetIdx > -1 ? footerLines[budgetIdx + 1] ?? '' : '';
-  const budgetNote = budgetIdx > -1 ? footerLines[budgetIdx + 2] ?? '' : '';
-  const policyHeadline = policyIdx > -1 ? footerLines[policyIdx + 1] ?? '' : '';
-  const policyNote = policyIdx > -1 ? footerLines[policyIdx + 2] ?? '' : '';
-  const closingLine = footerLines[footerLines.length - 1] ?? '';
-
-  return {
-    clientDetails,
-    personBlocks,
-    budgetHeadline,
-    budgetNote,
-    policyHeadline,
-    policyNote,
-    closingLine,
-  };
 }
 
 function renderRuleBadge(rule: StylingRuleState): string {
@@ -310,18 +222,28 @@ export function ConsultationSection({
   const [acknowledged, setAcknowledged] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
-  const [copiedNote, setCopiedNote] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const downloadTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
-  const parsedWaPreview = useMemo(() => parseWhatsAppPreview(whatsappMessage), [whatsappMessage]);
+  useEffect(() => {
+    return () => {
+      if (downloadTimerRef.current !== null) window.clearTimeout(downloadTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const waPreviewModel = useMemo(() => buildWhatsAppNoteModel(summary), [summary]);
 
   const handleCopyWhatsAppNote = async () => {
     try {
       await navigator.clipboard.writeText(whatsappMessage);
-      setCopiedNote(true);
-      window.setTimeout(() => setCopiedNote(false), 2200);
+      setCopyStatus('copied');
     } catch {
-      // Clipboard fallback ignored if blocked
+      setCopyStatus('failed');
     }
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2400);
   };
 
   const todayIst = useMemo(() => getTodayIstIso(), []);
@@ -346,7 +268,8 @@ export function ConsultationSection({
     try {
       await downloadSummaryAsPng(summary);
       setDownloadStatus('Summary PNG saved');
-      window.setTimeout(() => setDownloadStatus(null), 2600);
+      if (downloadTimerRef.current !== null) window.clearTimeout(downloadTimerRef.current);
+      downloadTimerRef.current = window.setTimeout(() => setDownloadStatus(null), 2600);
     } catch {
       setDownloadStatus('Could not export image — try again');
     } finally {
@@ -648,8 +571,14 @@ export function ConsultationSection({
                       className="wa-copy-btn"
                       onClick={handleCopyWhatsAppNote}
                     >
-                      {copiedNote ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                      <span>{copiedNote ? 'Copied' : 'Copy note'}</span>
+                      {copyStatus === 'copied' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                      <span>
+                        {copyStatus === 'copied'
+                          ? 'Copied'
+                          : copyStatus === 'failed'
+                            ? 'Clipboard blocked'
+                            : 'Copy note'}
+                      </span>
                     </button>
                   </div>
 
@@ -666,7 +595,7 @@ export function ConsultationSection({
                     </div>
 
                     <div className="wa-note-card__section wa-note-card__client">
-                      {parsedWaPreview.clientDetails.map((item) => (
+                      {waPreviewModel.clientDetails.map((item) => (
                         <div key={item.label} className="wa-note-kv">
                           <span className="wa-note-kv__label">{item.label}</span>
                           <span className="wa-note-kv__value">{item.value}</span>
@@ -675,7 +604,7 @@ export function ConsultationSection({
                     </div>
 
                     <div className="wa-note-card__groups">
-                      {parsedWaPreview.personBlocks.map((group) => (
+                      {waPreviewModel.personBlocks.map((group) => (
                         <div key={group.heading} className="wa-note-person">
                           <div className="wa-note-person__head">{group.heading}</div>
                           <div className="wa-note-events-grid">
@@ -701,10 +630,10 @@ export function ConsultationSection({
                       <div className="wa-note-callout wa-note-callout--budget">
                         <span className="wa-note-callout__kicker">Estimated Budget</span>
                         <div className="wa-note-callout__headline">
-                          {renderWaInline(parsedWaPreview.budgetHeadline)}
+                          <strong>{waPreviewModel.budgetHeadline}</strong>
                         </div>
                         <p className="wa-note-callout__note">
-                          {renderWaInline(parsedWaPreview.budgetNote)}
+                          <em>{waPreviewModel.budgetNote}</em>
                         </p>
                       </div>
 
@@ -715,15 +644,15 @@ export function ConsultationSection({
                       >
                         <span className="wa-note-callout__kicker">Cancellation Policy</span>
                         <div className="wa-note-callout__headline">
-                          {renderWaInline(parsedWaPreview.policyHeadline)}
+                          <strong>{waPreviewModel.policyHeadline}</strong>
                         </div>
                         <p className="wa-note-callout__note">
-                          {renderWaInline(parsedWaPreview.policyNote)}
+                          <em>{waPreviewModel.policyNote}</em>
                         </p>
                       </div>
                     </div>
 
-                    <p className="wa-note-card__closing">{parsedWaPreview.closingLine}</p>
+                    <p className="wa-note-card__closing">{waPreviewModel.closingLine}</p>
                   </div>
                 </div>
 
@@ -948,6 +877,7 @@ export function ConsultationSection({
                       name="clientName"
                       className="text-input"
                       type="text"
+                      maxLength={80}
                       autoComplete="name"
                       placeholder="e.g., Ananya…"
                       value={state.clientName}
@@ -966,6 +896,7 @@ export function ConsultationSection({
                       name="venueCity"
                       className="text-input"
                       type="text"
+                      maxLength={120}
                       autoComplete="off"
                       placeholder="e.g., Guduvanchery / Chennai / Outstation…"
                       value={state.venueCity}
@@ -1078,6 +1009,7 @@ export function ConsultationSection({
 
                                   {entry.styling.sareeDraping && (
                                     <DrapeSelectorPanel
+                                      idPrefix={`${person.id}-${entry.eventKey}`}
                                       drapes={entry.drapes}
                                       includedCount={allThree ? 1 : 0}
                                       note={
@@ -1141,6 +1073,7 @@ export function ConsultationSection({
                               return (
                                 <DrapeSelectorPanel
                                   key={entry.eventKey}
+                                  idPrefix={`${person.id}-${entry.eventKey}`}
                                   drapes={entry.drapes}
                                   includedCount={includedCount}
                                   note={drapeNote}

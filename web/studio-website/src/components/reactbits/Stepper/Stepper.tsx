@@ -551,7 +551,9 @@ export default function Stepper({
                   {...backRest}
                   className={`stepper__button stepper__button--back ${backClass}`.trim()}
                   data-hidden={current <= 1 ? '' : undefined}
-                  tabIndex={completed ? -1 : backRest.tabIndex}
+                  aria-hidden={current <= 1 ? true : undefined}
+                  disabled={current <= 1 || backRest.disabled}
+                  tabIndex={completed || current <= 1 ? -1 : backRest.tabIndex}
                   onClick={(event) => {
                     onBackClick?.(event);
                     if (!event.defaultPrevented) go(current - 1);

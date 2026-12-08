@@ -91,12 +91,17 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
     return { row, colLines, height };
   });
 
+  mctx.font = '600 14.5px "Montserrat", "Segoe UI", Arial, sans-serif';
+  const clientNameLines = wrapLines(mctx, summary.clientNameDisplay, 376);
+  const venueLines = wrapLines(mctx, summary.venueDisplay, TABLE_WIDTH - 440);
+  const metaLineCount = Math.max(clientNameLines.length, venueLines.length, 1);
+
   mctx.font = '500 13.5px "Montserrat", "Segoe UI", Arial, sans-serif';
   const totalNoteLines = wrapLines(mctx, summary.totalNote, TABLE_WIDTH - 40);
   const cancelDetailLines = wrapLines(mctx, summary.cancellation.detail, TABLE_WIDTH - 40);
 
   const headerH = 124;
-  const metaBarH = 58;
+  const metaBarH = 38 + metaLineCount * 20;
   const tableHeaderH = 44;
   const rowsHeight = measuredRows.reduce((sum, r) => sum + r.height, 0);
   const totalBoxH = 64 + totalNoteLines.length * 19;
@@ -169,8 +174,12 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
 
   ctx.fillStyle = '#4A0E17';
   ctx.font = '600 14.5px "Montserrat", "Segoe UI", Arial, sans-serif';
-  ctx.fillText(summary.clientNameDisplay, PAD_X + 20, y + 43);
-  ctx.fillText(summary.venueDisplay, PAD_X + 420, y + 43);
+  clientNameLines.forEach((line, i) => {
+    ctx.fillText(line, PAD_X + 20, y + 43 + i * 20);
+  });
+  venueLines.forEach((line, i) => {
+    ctx.fillText(line, PAD_X + 420, y + 43 + i * 20);
+  });
 
   // Table Container
   y += metaBarH + 20;
