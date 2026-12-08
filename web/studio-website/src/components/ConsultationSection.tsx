@@ -6,6 +6,7 @@ import {
   Calendar,
   Check,
   Clock,
+  Copy,
   Download,
   Instagram,
   Lock,
@@ -193,6 +194,97 @@ function DrapeSelectorPanel({
   );
 }
 
+function renderWaInline(text: string): React.ReactNode {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('*') && trimmed.endsWith('*') && trimmed.length > 2) {
+    return <strong>{trimmed.slice(1, -1)}</strong>;
+  }
+  if (trimmed.startsWith('_') && trimmed.endsWith('_') && trimmed.length > 2) {
+    return <em>{trimmed.slice(1, -1)}</em>;
+  }
+  return text;
+}
+
+interface ParsedEventBlock {
+  eventTitle: string;
+  fields: { label: string; value: string }[];
+}
+
+interface ParsedPersonBlock {
+  heading: string;
+  events: ParsedEventBlock[];
+}
+
+function parseWhatsAppPreview(message: string) {
+  const sections = message.split('\n━━━━━━━━━━━━━━\n');
+  const headerLines = (sections[0] ?? '').split('\n').filter((l) => l.trim().length > 0);
+  const bookingLines = (sections[1] ?? '').split('\n');
+  const footerLines = (sections[2] ?? '').split('\n').filter((l) => l.trim().length > 0);
+
+  const clientDetails: { label: string; value: string }[] = [];
+  for (const line of headerLines) {
+    if (line.startsWith('• ')) {
+      const idx = line.indexOf(':');
+      if (idx > -1) {
+        clientDetails.push({
+          label: line.slice(2, idx).trim(),
+          value: line.slice(idx + 1).trim(),
+        });
+      }
+    }
+  }
+
+  const personBlocks: ParsedPersonBlock[] = [];
+  let currentPerson: ParsedPersonBlock | null = null;
+  let currentEvent: ParsedEventBlock | null = null;
+
+  for (const raw of bookingLines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^\*\d+\./.test(line)) {
+      currentPerson = {
+        heading: line.replace(/^\*|\*$/g, ''),
+        events: [],
+      };
+      personBlocks.push(currentPerson);
+      currentEvent = null;
+    } else if (line.startsWith('▸ ')) {
+      currentEvent = {
+        eventTitle: line.slice(2).replace(/^\*|\*$/g, ''),
+        fields: [],
+      };
+      currentPerson?.events.push(currentEvent);
+    } else if (currentEvent) {
+      const idx = line.indexOf(':');
+      if (idx > -1) {
+        currentEvent.fields.push({
+          label: line.slice(0, idx).trim(),
+          value: line.slice(idx + 1).trim(),
+        });
+      }
+    }
+  }
+
+  const budgetIdx = footerLines.findIndex((l) => l.includes('ESTIMATED BUDGET'));
+  const policyIdx = footerLines.findIndex((l) => l.includes('CANCELLATION POLICY'));
+
+  const budgetHeadline = budgetIdx > -1 ? footerLines[budgetIdx + 1] ?? '' : '';
+  const budgetNote = budgetIdx > -1 ? footerLines[budgetIdx + 2] ?? '' : '';
+  const policyHeadline = policyIdx > -1 ? footerLines[policyIdx + 1] ?? '' : '';
+  const policyNote = policyIdx > -1 ? footerLines[policyIdx + 2] ?? '' : '';
+  const closingLine = footerLines[footerLines.length - 1] ?? '';
+
+  return {
+    clientDetails,
+    personBlocks,
+    budgetHeadline,
+    budgetNote,
+    policyHeadline,
+    policyNote,
+    closingLine,
+  };
+}
+
 function renderRuleBadge(rule: StylingRuleState): string {
   switch (rule) {
     case 'included_locked':
@@ -218,6 +310,19 @@ export function ConsultationSection({
   const [acknowledged, setAcknowledged] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+  const [copiedNote, setCopiedNote] = useState(false);
+
+  const parsedWaPreview = useMemo(() => parseWhatsAppPreview(whatsappMessage), [whatsappMessage]);
+
+  const handleCopyWhatsAppNote = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappMessage);
+      setCopiedNote(true);
+      window.setTimeout(() => setCopiedNote(false), 2200);
+    } catch {
+      // Clipboard fallback ignored if blocked
+    }
+  };
 
   const todayIst = useMemo(() => getTodayIstIso(), []);
   const fingerprint = useMemo(() => getBookingFingerprint(state), [state]);
@@ -534,10 +639,92 @@ export function ConsultationSection({
                   </div>
                 </div>
 
-                {/* 5.3 WhatsApp Note Preview (identical to shared WhatsApp link) */}
+                {/* 5.3 WhatsApp Note Preview (structured card rendered directly from shared WhatsApp text) */}
                 <div className="wa-preview-block">
-                  <span className="field-label">WhatsApp Note Preview</span>
-                  <div className="stepper-preview-msg">{whatsappMessage}</div>
+                  <div className="wa-preview-block__head">
+                    <span className="field-label">WhatsApp Note Preview</span>
+                    <button
+                      type="button"
+                      className="wa-copy-btn"
+                      onClick={handleCopyWhatsAppNote}
+                    >
+                      {copiedNote ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                      <span>{copiedNote ? 'Copied' : 'Copy note'}</span>
+                    </button>
+                  </div>
+
+                  <div className="stepper-preview-msg wa-note-card">
+                    <div className="wa-note-card__banner">
+                      <div>
+                        <span className="wa-note-card__studio">Malar’s Makeover Studio</span>
+                        <span className="wa-note-card__sub">Consultation Booking Enquiry · {PHONE_DISPLAY}</span>
+                      </div>
+                      <span className="wa-note-card__pill">
+                        <MessageCircle size={12} aria-hidden="true" />
+                        <span>WhatsApp Ready</span>
+                      </span>
+                    </div>
+
+                    <div className="wa-note-card__section wa-note-card__client">
+                      {parsedWaPreview.clientDetails.map((item) => (
+                        <div key={item.label} className="wa-note-kv">
+                          <span className="wa-note-kv__label">{item.label}</span>
+                          <span className="wa-note-kv__value">{item.value}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="wa-note-card__groups">
+                      {parsedWaPreview.personBlocks.map((group) => (
+                        <div key={group.heading} className="wa-note-person">
+                          <div className="wa-note-person__head">{group.heading}</div>
+                          <div className="wa-note-events-grid">
+                            {group.events.map((ev) => (
+                              <div key={`${group.heading}-${ev.eventTitle}`} className="wa-note-event">
+                                <div className="wa-note-event__title">{ev.eventTitle}</div>
+                                <dl className="wa-note-event__list">
+                                  {ev.fields.map((f) => (
+                                    <div key={f.label} className="wa-note-event__row">
+                                      <dt>{f.label}</dt>
+                                      <dd>{f.value}</dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="wa-note-card__summary-grid">
+                      <div className="wa-note-callout wa-note-callout--budget">
+                        <span className="wa-note-callout__kicker">Estimated Budget</span>
+                        <div className="wa-note-callout__headline">
+                          {renderWaInline(parsedWaPreview.budgetHeadline)}
+                        </div>
+                        <p className="wa-note-callout__note">
+                          {renderWaInline(parsedWaPreview.budgetNote)}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`wa-note-callout${
+                          summary.cancellation.isLocked ? ' wa-note-callout--locked' : ''
+                        }`}
+                      >
+                        <span className="wa-note-callout__kicker">Cancellation Policy</span>
+                        <div className="wa-note-callout__headline">
+                          {renderWaInline(parsedWaPreview.policyHeadline)}
+                        </div>
+                        <p className="wa-note-callout__note">
+                          {renderWaInline(parsedWaPreview.policyNote)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="wa-note-card__closing">{parsedWaPreview.closingLine}</p>
+                  </div>
                 </div>
 
                 {/* 5.4 Mandatory Acknowledgement Checkbox */}

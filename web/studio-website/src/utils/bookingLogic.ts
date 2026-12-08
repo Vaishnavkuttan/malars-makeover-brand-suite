@@ -771,41 +771,65 @@ export function buildBookingSummary(
 /**
  * Single shared formatter for BOTH the on-screen WhatsApp Note Preview
  * and the URL-encoded https://wa.me/... message.
+ * Groups events cleanly by person and uses WhatsApp-native *bold* / _italic_ hierarchy.
  * Individual per-service prices are intentionally omitted; only the combined Estimated Budget is shared.
  */
 export function buildWhatsAppNote(summary: BookingSummary): string {
   const lines: string[] = [
-    `Hello Malar's Makeover Studio,`,
-    `I would like to enquire about booking a consultation:`,
+    `*MALAR'S MAKEOVER STUDIO*`,
+    `_Consultation Booking Enquiry_`,
     '',
+    '*CLIENT DETAILS*',
   ];
 
   if (summary.clientNameDisplay !== 'Not provided') {
-    lines.push(`Client Name: ${summary.clientNameDisplay}`);
+    lines.push(`• Name: ${summary.clientNameDisplay}`);
   }
-  lines.push(`Venue / City: ${summary.venueDisplay}`);
+  lines.push(`• Venue / City: ${summary.venueDisplay}`);
   lines.push('');
+  lines.push('━━━━━━━━━━━━━━');
 
-  summary.rows.forEach((row, idx) => {
-    lines.push(`${idx + 1}. ${row.person} — ${row.event}`);
-    lines.push(`   • Service: ${row.service}`);
-    lines.push(`   • Date: ${row.dateDisplay}`);
-    lines.push(`   • Time: ${row.timeDisplay}`);
-    lines.push(`   • Styling: ${row.stylingDisplay}`);
-    if (row.drapeDisplay !== '—') {
-      lines.push(`   • Saree Draping: ${row.drapeDisplay}`);
+  // Group rows by person + service so multi-event packages never repeat the service name
+  const personGroups: { person: string; service: string; rows: SummaryRow[] }[] = [];
+  for (const row of summary.rows) {
+    const existing = personGroups.find(
+      (g) => g.person === row.person && g.service === row.service
+    );
+    if (existing) {
+      existing.rows.push(row);
+    } else {
+      personGroups.push({ person: row.person, service: row.service, rows: [row] });
+    }
+  }
+
+  personGroups.forEach((group, gIdx) => {
+    lines.push(`*${gIdx + 1}. ${group.person.toUpperCase()} · ${group.service}*`);
+    group.rows.forEach((row) => {
+      lines.push('');
+      lines.push(`▸ *${row.event}*`);
+      lines.push(`  Date: ${row.dateDisplay}`);
+      lines.push(`  Time: ${row.timeDisplay}`);
+      lines.push(`  Styling: ${row.stylingDisplay}`);
+      if (row.drapeDisplay !== '—') {
+        lines.push(`  Draping: ${row.drapeDisplay}`);
+      }
+    });
+    if (gIdx < personGroups.length - 1) {
+      lines.push('');
     }
   });
 
   lines.push('');
-  lines.push(summary.totalDisplay);
-  lines.push(`Note: ${summary.totalNote}`);
-
+  lines.push('━━━━━━━━━━━━━━');
+  lines.push('*ESTIMATED BUDGET*');
+  lines.push(`*${summary.estimateRangeDisplay}*`);
+  lines.push(`_${summary.totalNote}_`);
   lines.push('');
-  lines.push(`Cancellation Policy: ${summary.cancellation.headline}`);
-  lines.push(summary.cancellation.detail);
+  lines.push('*CANCELLATION POLICY*');
+  lines.push(`*${summary.cancellation.headline}*`);
+  lines.push(`_${summary.cancellation.detail}_`);
   lines.push('');
-  lines.push('Please share availability and final quote details. Thank you!');
+  lines.push('Please confirm availability and final quote. Thank you!');
 
   return lines.join('\n');
 }
