@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, MoveHorizontal, X } from 'lucide-react';
-import CircularGallery, { type CircularGalleryItem } from './reactbits/CircularGallery/CircularGallery';
+import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Move3d, X } from 'lucide-react';
+import { CardBody, CardContainer, CardItem } from './aceternity/ThreeDCard';
 import type { LookbookItem } from '../data/studioData';
 
 interface LookbookLightboxProps {
@@ -23,27 +24,6 @@ export function LookbookLightbox({
 
   const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
   const activeLook = isOpen ? items[activeIndex!] : null;
-
-  const supportsWebGL2 = useMemo(() => {
-    if (typeof document === 'undefined') return false;
-    try {
-      const testCanvas = document.createElement('canvas');
-      return Boolean(testCanvas.getContext('webgl2'));
-    } catch {
-      return false;
-    }
-  }, []);
-
-  const galleryItems: CircularGalleryItem[] = useMemo(
-    () =>
-      items.map((item) => ({
-        image: item.image,
-        text: item.title,
-        alt: item.title,
-        description: item.caption,
-      })),
-    [items]
-  );
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -84,122 +64,157 @@ export function LookbookLightbox({
     };
   }, [isOpen, activeIndex, items.length, onClose, onNavigate]);
 
-  if (!activeLook || activeIndex === null) return null;
-
   return (
-    <div
-      className="lightbox-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lightbox-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="lightbox-panel lightbox-panel--circular" ref={panelRef}>
-        <button
-          ref={closeBtnRef}
-          type="button"
-          className="lightbox-close"
-          aria-label="Close lookbook preview"
-          onClick={onClose}
+    <AnimatePresence>
+      {activeLook && activeIndex !== null && (
+        <motion.div
+          key="lookbook-3d-backdrop"
+          className="lightbox-backdrop lightbox-backdrop--3d"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.16 } }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
         >
-          <X size={20} aria-hidden="true" />
-        </button>
+          <div className="lightbox-3d-shell" ref={panelRef}>
+            {items.length > 1 && (
+              <button
+                type="button"
+                className="lightbox-3d-side-arrow lightbox-3d-side-arrow--prev"
+                aria-label="Previous look"
+                onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+              >
+                <ChevronLeft size={22} aria-hidden="true" />
+              </button>
+            )}
 
-        <div className="lightbox-carousel-stage">
-          {supportsWebGL2 ? (
-            <CircularGallery
-              items={galleryItems}
-              initialIndex={activeIndex}
-              activeIndex={activeIndex}
-              onActiveChange={onNavigate}
-              bend={2.2}
-              textColor="#FAF6F0"
-              font="600 18px Montserrat"
-              borderRadius={0.06}
-              itemSize={1.06}
-              itemAspect={0.82}
-              gap={0.28}
-              wave={0.9}
-              fadeEdges={0.14}
-              shadow={0.35}
-              openOnClick={false}
-              intro={false}
-              scrollSpeed={2.2}
-              scrollEase={0.07}
-            />
-          ) : (
-            <div className="lightbox-media">
-              <img
-                src={activeLook.image}
-                alt={activeLook.title}
-                width={activeLook.width}
-                height={activeLook.height}
-              />
-            </div>
-          )}
-
-          <div className="lightbox-swipe-hint" aria-hidden="true">
-            <MoveHorizontal size={14} />
-            <span>Swipe, drag, or click any look</span>
-          </div>
-        </div>
-
-        {items.length > 1 && (
-          <div className="lightbox-nav">
-            <button
-              type="button"
-              className="lightbox-arrow"
-              aria-label="Previous look"
-              onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+            <motion.div
+              key={activeLook.id}
+              className="lightbox-3d-card-wrap"
+              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
+              transition={{ type: 'spring', stiffness: 400, damping: 30, mass: 0.85 }}
             >
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <span className="lightbox-counter">
-              {activeIndex + 1} / {items.length}
-            </span>
-            <button
-              type="button"
-              className="lightbox-arrow"
-              aria-label="Next look"
-              onClick={() => onNavigate((activeIndex + 1) % items.length)}
-            >
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </div>
-        )}
+              <CardContainer>
+                <CardBody className="lightbox-3d-card">
+                  <div className="lightbox-3d-card__topbar">
+                    <CardItem translateZ={30} className="lightbox-3d-card__tag-wrap">
+                      <span className="lightbox-3d-card__tag">{activeLook.tag}</span>
+                      <span className="lightbox-3d-card__counter">
+                        {activeIndex + 1} / {items.length}
+                      </span>
+                    </CardItem>
 
-        <div className="lightbox-body lightbox-body--circular">
-          <div className="lightbox-details-col">
-            <p className="lightbox-tag">{activeLook.tag}</p>
-            <h3 id="lightbox-title">{activeLook.title}</h3>
-            <p className="lightbox-caption">{activeLook.caption}</p>
-            <p className="lightbox-details">{activeLook.details}</p>
-          </div>
+                    <button
+                      ref={closeBtnRef}
+                      type="button"
+                      className="lightbox-3d-card__close"
+                      aria-label="Close lookbook preview"
+                      onClick={onClose}
+                    >
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  </div>
 
-          <div className="lightbox-actions lightbox-actions--circular">
-            <button
-              type="button"
-              className="lightbox-primary-btn"
-              onClick={() => {
-                onClose();
-                onRequestLook(activeLook.preset);
-              }}
-            >
-              Request this look on WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
-            <a
-              className="lightbox-secondary-link"
-              href={activeLook.igUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Instagram size={15} aria-hidden="true" /> Open original post on Instagram
-            </a>
+                  <CardItem as="h3" id="lightbox-title" translateZ={42} className="lightbox-3d-card__title">
+                    {activeLook.title}
+                  </CardItem>
+
+                  <CardItem as="p" translateZ={26} className="lightbox-3d-card__caption">
+                    {activeLook.caption}
+                  </CardItem>
+
+                  <CardItem translateZ={64} className="lightbox-3d-card__media">
+                    <img
+                      src={activeLook.image}
+                      alt={activeLook.title}
+                      width={activeLook.width}
+                      height={activeLook.height}
+                      style={{ objectPosition: activeLook.objectPosition }}
+                    />
+                    <span className="lightbox-3d-card__tilt-badge" aria-hidden="true">
+                      <Move3d size={13} />
+                      <span>3D Inspect</span>
+                    </span>
+                  </CardItem>
+
+                  <CardItem as="p" translateZ={24} className="lightbox-3d-card__details">
+                    {activeLook.details}
+                  </CardItem>
+
+                  <div className="lightbox-3d-card__footer">
+                    <CardItem translateZ={34}>
+                      <a
+                        className="lightbox-3d-card__ig"
+                        href={activeLook.igUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Instagram size={15} aria-hidden="true" />
+                        <span>View on Instagram</span>
+                      </a>
+                    </CardItem>
+
+                    <CardItem translateZ={44}>
+                      <button
+                        type="button"
+                        className="lightbox-3d-card__cta"
+                        onClick={() => {
+                          onClose();
+                          onRequestLook(activeLook.preset);
+                        }}
+                      >
+                        <span>Request this look</span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </button>
+                    </CardItem>
+                  </div>
+                </CardBody>
+              </CardContainer>
+            </motion.div>
+
+            {items.length > 1 && (
+              <button
+                type="button"
+                className="lightbox-3d-side-arrow lightbox-3d-side-arrow--next"
+                aria-label="Next look"
+                onClick={() => onNavigate((activeIndex + 1) % items.length)}
+              >
+                <ChevronRight size={22} aria-hidden="true" />
+              </button>
+            )}
+
+            {items.length > 1 && (
+              <div className="lightbox-3d-mobile-nav">
+                <button
+                  type="button"
+                  className="lightbox-arrow"
+                  aria-label="Previous look"
+                  onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <span className="lightbox-counter">
+                  {activeIndex + 1} / {items.length}
+                </span>
+                <button
+                  type="button"
+                  className="lightbox-arrow"
+                  aria-label="Next look"
+                  onClick={() => onNavigate((activeIndex + 1) % items.length)}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
