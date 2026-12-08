@@ -1915,24 +1915,27 @@ a {
 .count-pills,
 .event-check-pills {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-wrap: nowrap;
+  gap: 6px;
 }
 
 .count-pill,
 .event-check-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   min-height: 2.25rem;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(212, 175, 55, 0.34);
   background: rgba(250, 246, 240, 0.05);
   color: var(--brand-ivory);
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.79rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
@@ -3384,7 +3387,7 @@ a {
 
 .active-person-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(215px, 0.82fr) minmax(350px, 1.18fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -3670,6 +3673,16 @@ a {
 
   .person-pill-tabs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .event-check-pills {
+    gap: 5px;
+  }
+
+  .event-check-pill {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    gap: 4px;
   }
 
   .person-pill-tab {
