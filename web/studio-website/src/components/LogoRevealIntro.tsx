@@ -18,6 +18,10 @@ export function LogoRevealIntro({ onEnter }: LogoRevealIntroProps) {
 
   const handleEnter = () => {
     if (exiting) return;
+    // Position the Hero section at the top immediately so the 520ms crossfade reveals Hero cleanly
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     setExiting(true);
     window.setTimeout(onEnter, 520);
   };

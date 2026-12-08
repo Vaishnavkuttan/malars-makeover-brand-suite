@@ -34,6 +34,26 @@ export default function App() {
     createInitialConsultationState('bridal-muhurtham')
   );
 
+  // Prevent browser refresh scroll-restoration from trapping users on lower sections behind the intro overlay
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
+
+  const handleEnterStudio = () => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+    setActiveSection('');
+    setShowIntro(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    });
+  };
+
   useEffect(() => {
     const ids = NAV_LINKS.map((link) => link.id);
     const elements = ids
@@ -110,7 +130,7 @@ export default function App() {
 
   return (
     <div className="studio-page" id="top">
-      {showIntro && <LogoRevealIntro onEnter={() => setShowIntro(false)} />}
+      {showIntro && <LogoRevealIntro onEnter={handleEnterStudio} />}
 
       <a className="skip-link" href="#main-content">
         Skip to content
