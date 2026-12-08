@@ -10,6 +10,8 @@ import { ConsultationSection } from './components/ConsultationSection';
 import { SiteFooter } from './components/SiteFooter';
 import { LogoRevealIntro } from './components/LogoRevealIntro';
 import { useStudioTheme } from './components/animate-ui/ThemeTogglerButton';
+import { ToastProvider } from './components/spectrum-ui/ToastStack';
+import { FeedbackWidget } from './components/spectrum-ui/FeedbackWidget';
 import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
 import {
@@ -140,7 +142,8 @@ export default function App() {
   const selectedBrideServiceName = SERVICE_BY_ID[consultationState.bride.serviceId].name;
 
   return (
-    <div className="studio-page" id="top">
+    <ToastProvider>
+      <div className="studio-page" id="top">
       {showIntro && <LogoRevealIntro onEnter={handleEnterStudio} />}
 
       <a className="skip-link" href="#main-content">
@@ -200,6 +203,8 @@ export default function App() {
       </main>
 
       <SiteFooter whatsappHref={GENERAL_WHATSAPP_HREF} />
+      {!showIntro && <FeedbackWidget />}
     </div>
+    </ToastProvider>
   );
 }

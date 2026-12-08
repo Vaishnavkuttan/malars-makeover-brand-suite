@@ -20,6 +20,8 @@ import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
 import ContactActionButton from './uiverse/ContactActionButton/ContactActionButton';
 import { ConsultationProgressCard } from './ConsultationProgressCard';
 import { ServicesStepPlanner } from './consultation/ServicesStepPlanner';
+import { CalendarDatePicker } from './spectrum-ui/CalendarDatePicker';
+import { useToastStack } from './spectrum-ui/ToastStack';
 import instagramQr from '../assets/instagram-qr.svg';
 import igArtistAvatar from '../assets/ig-artist-avatar.png';
 import { INSTAGRAM_URL, PHONE_DISPLAY, WHATSAPP_NUMBER } from '../data/studioData';
@@ -73,6 +75,7 @@ export function ConsultationSection({
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [igLinkCopied, setIgLinkCopied] = useState(false);
+  const { pushToast, updateToast } = useToastStack();
   const downloadTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const igCopyTimerRef = useRef<number | null>(null);
@@ -92,6 +95,11 @@ export function ConsultationSection({
     try {
       await navigator.clipboard.writeText(INSTAGRAM_URL);
       setIgLinkCopied(true);
+      pushToast({
+        status: 'success',
+        title: 'Instagram link copied',
+        description: '@malarsmakeover profile URL is ready to share.',
+      });
       if (igCopyTimerRef.current !== null) window.clearTimeout(igCopyTimerRef.current);
       igCopyTimerRef.current = window.setTimeout(() => setIgLinkCopied(false), 2000);
     } catch {
@@ -111,8 +119,18 @@ export function ConsultationSection({
     try {
       await navigator.clipboard.writeText(whatsappMessage);
       setCopyStatus('copied');
+      pushToast({
+        status: 'success',
+        title: 'WhatsApp note copied',
+        description: 'Paste it anytime in WhatsApp to share your booking summary.',
+      });
     } catch {
       setCopyStatus('failed');
+      pushToast({
+        status: 'error',
+        title: 'Could not copy note',
+        description: 'Please select and copy the preview text manually.',
+      });
     }
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 2400);
@@ -137,13 +155,28 @@ export function ConsultationSection({
     if (downloadingPng) return;
     setDownloadingPng(true);
     setDownloadStatus(null);
+    const toastId = pushToast({
+      status: 'loading',
+      title: 'Preparing summary PNG…',
+      description: 'Rendering your full consultation summary image.',
+    });
     try {
       await downloadSummaryAsPng(summary);
       setDownloadStatus('Summary PNG saved');
+      updateToast(toastId, {
+        status: 'success',
+        title: 'Summary image downloaded',
+        description: 'Saved as a crisp PNG ready to share on WhatsApp.',
+      });
       if (downloadTimerRef.current !== null) window.clearTimeout(downloadTimerRef.current);
       downloadTimerRef.current = window.setTimeout(() => setDownloadStatus(null), 2600);
     } catch {
       setDownloadStatus('Could not export image — try again');
+      updateToast(toastId, {
+        status: 'error',
+        title: 'Could not export image',
+        description: 'Please try downloading again in a moment.',
+      });
     } finally {
       setDownloadingPng(false);
     }
@@ -204,21 +237,12 @@ export function ConsultationSection({
               <label className="field-label field-label--sub" htmlFor={dateInputId}>
                 Event Date
               </label>
-              <input
+              <CalendarDatePicker
                 id={dateInputId}
-                className="text-input text-input--compact date-input"
-                type="date"
-                min={todayIst}
+                minDateIso={todayIst}
                 value={entry.date}
-                onClick={(e) => {
-                  try {
-                    e.currentTarget.showPicker?.();
-                  } catch {
-                    // Browser fallback
-                  }
-                }}
-                onChange={(e) => {
-                  const val = e.target.value;
+                ariaLabel={`${person.label} ${EVENT_LABELS[entry.eventKey]} event date`}
+                onChange={(val) => {
                   onStateChange((prev) =>
                     updatePersonEvent(prev, person.id, entry.eventKey, (cur) => ({
                       ...cur,
@@ -315,21 +339,12 @@ export function ConsultationSection({
             <label className="field-label field-label--sub" htmlFor={dateInputId}>
               Event Date
             </label>
-            <input
+            <CalendarDatePicker
               id={dateInputId}
-              className="text-input text-input--compact date-input"
-              type="date"
-              min={todayIst}
+              minDateIso={todayIst}
               value={entry.date}
-              onClick={(e) => {
-                try {
-                  e.currentTarget.showPicker?.();
-                } catch {
-                  // Browser fallback
-                }
-              }}
-              onChange={(e) => {
-                const val = e.target.value;
+              ariaLabel={`Custom Makeover ${cfg.name} event date`}
+              onChange={(val) => {
                 onStateChange((prev) =>
                   updateCustomOccasion(prev, entry.occasionId, (cur) => ({
                     ...cur,

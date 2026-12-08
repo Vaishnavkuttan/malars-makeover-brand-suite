@@ -4,6 +4,7 @@ import GlideSelect from '../reactbits/GlideSelect/GlideSelect';
 import GooeySwitch from '../uiverse/GooeySwitch/GooeySwitch';
 import { DrapeSummaryDisclosure } from './DrapeSummaryDisclosure';
 import { LiveConsultationPlanCard } from './LiveConsultationPlanCard';
+import { MultipleSelector } from '../spectrum-ui/MultipleSelector';
 import {
   BOOKING_ASSUMPTIONS,
   BRIDESMAID_EVENT_OPTIONS,
@@ -427,41 +428,25 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                                 <span className="field-label field-label--sub">
                                   Ceremonies (1 or more)
                                 </span>
-                                <div
-                                  className="event-check-pills"
-                                  role="group"
-                                  aria-label={`${bm.label} ceremonies`}
-                                >
-                                  {BRIDESMAID_EVENT_OPTIONS.map((evOpt) => {
-                                    const selected = bm.events.some(
-                                      (e) => e.eventKey === evOpt.key
-                                    );
-                                    const isLastSelected = selected && bm.events.length === 1;
-                                    return (
-                                      <button
-                                        key={evOpt.key}
-                                        type="button"
-                                        className={`event-check-pill${
-                                          selected ? ' is-active' : ''
-                                        }`}
-                                        aria-pressed={selected}
-                                        disabled={isLastSelected}
-                                        onClick={() =>
-                                          onStateChange((prev) =>
-                                            toggleBridesmaidEvent(
-                                              prev,
-                                              bmIdx,
-                                              evOpt.key as BridesmaidEventKey
-                                            )
-                                          )
-                                        }
-                                      >
-                                        {selected && <Check size={12} aria-hidden="true" />}
-                                        <span>{evOpt.label}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
+                                <MultipleSelector
+                                  options={BRIDESMAID_EVENT_OPTIONS.map((evOpt) => ({
+                                    value: evOpt.key,
+                                    label: evOpt.label,
+                                  }))}
+                                  selectedValues={bm.events.map((e) => e.eventKey)}
+                                  minSelected={1}
+                                  placeholder="Add ceremony…"
+                                  ariaLabel={`${bm.label} ceremonies`}
+                                  onToggleValue={(val) =>
+                                    onStateChange((prev) =>
+                                      toggleBridesmaidEvent(
+                                        prev,
+                                        bmIdx,
+                                        val as BridesmaidEventKey
+                                      )
+                                    )
+                                  }
+                                />
                               </div>
                             )}
                           </div>
