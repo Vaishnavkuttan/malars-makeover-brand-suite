@@ -338,7 +338,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'disabled',
       sareeDraping: 'disabled',
     },
-    basePriceInr: 2000,
+    basePriceInr: 2500,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'none',
     isFullPackage: false,
