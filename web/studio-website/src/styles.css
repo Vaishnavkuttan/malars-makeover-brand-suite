@@ -5992,6 +5992,432 @@ a {
   }
 }
 
+/* ================================================================
+   5. Spectrum UI SerifTiers (Ember Variant — Curated Packages)
+   ================================================================ */
+.packages-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.serif-tiers {
+  width: 100%;
+}
+
+.serif-tiers__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.serif-tiers__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.48rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--brand-antique-gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  box-shadow:
+    0 1px 2px rgba(74, 14, 23, 0.08),
+    0 0 0 1px var(--border-subtle);
+}
+
+.serif-tiers__heading {
+  margin-top: 1.15rem;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.serif-tiers__subheading {
+  margin-top: 0.75rem;
+  max-width: 56ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.serif-tiers__toggle {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: 0 2px 8px -2px rgba(74, 14, 23, 0.08);
+}
+
+.serif-tiers__tab {
+  position: relative;
+  padding: 0.52rem 1.2rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.serif-tiers__tab:hover,
+.serif-tiers__tab.is-active {
+  color: var(--ink-primary);
+}
+
+.serif-tiers__tab-glider {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: #f2ebe0;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.42);
+  z-index: 0;
+}
+
+.serif-tiers__tab-text {
+  position: relative;
+  z-index: 1;
+}
+
+.serif-tiers__grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.serif-tier-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 1.65rem;
+  background: #f4efe6;
+  border: 1px solid rgba(74, 14, 23, 0.1);
+  color: var(--ink-primary);
+  transition: transform 420ms var(--studio-spring), border-color 200ms ease, box-shadow 240ms ease;
+}
+
+.serif-tier-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 18px 36px -22px rgba(74, 14, 23, 0.25);
+}
+
+.serif-tier-card--featured {
+  background: #170408;
+  border-color: rgba(212, 175, 55, 0.48);
+  color: #faf6f0;
+  box-shadow: 0 28px 60px -24px rgba(43, 7, 12, 0.55);
+}
+
+.serif-tier-card--featured:hover {
+  border-color: var(--brand-gold);
+  box-shadow: 0 32px 64px -22px rgba(43, 7, 12, 0.68);
+}
+
+.serif-tier-card__ember-primary {
+  position: absolute;
+  right: -7rem;
+  bottom: -9rem;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: #be123c;
+  opacity: 0.62;
+  filter: blur(82px);
+  pointer-events: none;
+}
+
+.serif-tier-card__ember-secondary {
+  position: absolute;
+  right: -3.5rem;
+  bottom: -5rem;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #d4af37;
+  opacity: 0.45;
+  filter: blur(64px);
+  pointer-events: none;
+}
+
+.serif-tier-card__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.serif-tier-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.serif-tier-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: rgba(74, 14, 23, 0.08);
+  border: 1px solid rgba(74, 14, 23, 0.14);
+  color: var(--brand-maroon);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.serif-tier-card__badge--ember {
+  background: linear-gradient(90deg, #d4af37 0%, #e11d48 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.serif-tier-card__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.serif-tier-card--featured .serif-tier-card__duration {
+  color: rgba(250, 246, 240, 0.72);
+}
+
+.serif-tier-card__title {
+  margin-top: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.serif-tier-card--featured .serif-tier-card__title {
+  color: #faf6f0;
+}
+
+.serif-tier-card__tagline {
+  margin-top: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.serif-tier-card--featured .serif-tier-card__tagline {
+  color: rgba(243, 235, 224, 0.78);
+}
+
+.serif-tier-card__price-row {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.serif-tier-card__price-caption {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--brand-antique-gold);
+}
+
+.serif-tier-card--featured .serif-tier-card__price-caption {
+  color: var(--brand-gold-soft);
+}
+
+.serif-tier-card__price {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 2.4vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.serif-tier-card--featured .serif-tier-card__price {
+  color: #ffffff;
+}
+
+.serif-tier-card__cta {
+  margin-top: 1.25rem;
+  height: 46px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(74, 14, 23, 0.16);
+  background: #ffffff;
+  color: var(--brand-maroon);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(74, 14, 23, 0.08);
+  transition:
+    transform 420ms var(--studio-spring),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.serif-tier-card__cta:hover {
+  background: var(--brand-maroon);
+  border-color: var(--brand-maroon);
+  color: #faf6f0;
+}
+
+.serif-tier-card__cta:active {
+  transform: scale(0.97);
+  transition-duration: 0s;
+}
+
+.serif-tier-card__cta--featured {
+  background: #faf6f0;
+  border-color: transparent;
+  color: #170408;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.55);
+}
+
+.serif-tier-card__cta--featured:hover {
+  background: var(--brand-gold);
+  border-color: var(--brand-gold);
+  color: #170408;
+}
+
+.serif-tier-card__list-label {
+  margin-top: 1.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.serif-tier-card--featured .serif-tier-card__list-label {
+  color: rgba(243, 235, 224, 0.65);
+}
+
+.serif-tier-card__features {
+  list-style: none;
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.serif-tier-card__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.58rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.serif-tier-card--featured .serif-tier-card__features li {
+  color: rgba(250, 246, 240, 0.9);
+}
+
+.serif-tiers__star {
+  width: 13px;
+  height: 13px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  color: var(--brand-antique-gold);
+}
+
+.serif-tier-card--featured .serif-tiers__star {
+  color: var(--brand-gold-soft);
+}
+
+/* Dark Theme Adaptation for SerifTiers */
+:root[data-theme='dark'] .serif-tiers__eyebrow,
+:root[data-theme='dark'] .serif-tiers__toggle {
+  background: #23060c;
+  border-color: rgba(212, 175, 55, 0.24);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .serif-tiers__tab-glider {
+  background: rgba(212, 175, 55, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.45);
+}
+
+:root[data-theme='dark'] .serif-tier-card:not(.serif-tier-card--featured) {
+  background: #24070d;
+  border-color: rgba(212, 175, 55, 0.22);
+}
+
+:root[data-theme='dark'] .serif-tier-card:not(.serif-tier-card--featured) .serif-tier-card__badge {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.34);
+  color: var(--brand-gold-soft);
+}
+
+:root[data-theme='dark'] .serif-tier-card:not(.serif-tier-card--featured) .serif-tier-card__cta {
+  background: rgba(250, 246, 240, 0.1);
+  border-color: rgba(212, 175, 55, 0.35);
+  color: #faf6f0;
+}
+
+:root[data-theme='dark'] .serif-tier-card:not(.serif-tier-card--featured) .serif-tier-card__cta:hover {
+  background: var(--brand-gold);
+  border-color: var(--brand-gold);
+  color: #170408;
+}
+
+:root[data-theme='dark'] .serif-tier-card--featured {
+  background: #120306;
+  border-color: rgba(212, 175, 55, 0.58);
+}
+
+@media (max-width: 1200px) {
+  .serif-tiers__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .serif-tiers__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .serif-tier-card {
+    padding: 1.35rem;
+  }
+
+  .serif-tiers__tab {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.78rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
