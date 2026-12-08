@@ -863,18 +863,18 @@ export function ConsultationSection({
                   <span>Open to Travel</span>
                 </div>
 
-                <div className="ig-profile-card__stats" aria-label="Instagram profile overview">
+                <div className="ig-profile-card__stats" aria-label="Studio highlights">
                   <div className="ig-profile-card__stat">
-                    <strong>13</strong>
-                    <span>Posts</span>
+                    <strong>Certified</strong>
+                    <span>Pro Artist</span>
                   </div>
                   <div className="ig-profile-card__stat">
-                    <strong>104</strong>
-                    <span>Followers</span>
+                    <strong>HD &amp; Glass</strong>
+                    <span>Bridal Skin</span>
                   </div>
                   <div className="ig-profile-card__stat">
-                    <strong>129</strong>
-                    <span>Following</span>
+                    <strong>Silk Drapes</strong>
+                    <span>All Styles</span>
                   </div>
                 </div>
 
