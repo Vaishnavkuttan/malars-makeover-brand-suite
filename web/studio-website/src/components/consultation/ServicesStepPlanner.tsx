@@ -333,52 +333,27 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
             {/* PANEL 1: BRIDE */}
             {activeTab === 'bride' && (
               <div className="planner-panel-stack">
-                {!state.includeBride ? (
-                  <ConnectSourceEmptyState
-                    hubIcon={<Crown size={16} />}
-                    eyebrow="Connect a Bride Service"
-                    heading="Choose your bridal look to begin"
-                    description="Pick a primary bridal package or trial session below to connect it directly to your consultation plan."
-                    sources={brideQuickSources}
-                    onConnectSource={handleConnectBrideLook}
-                  />
-                ) : (
+                <ConnectSourceEmptyState
+                  hubIcon={<Crown size={16} />}
+                  eyebrow={state.includeBride ? brideSvc.shortTag : 'Connect a Bride Service'}
+                  heading={
+                    state.includeBride
+                      ? 'Bride · Choose One Service'
+                      : 'Choose your bridal look to begin'
+                  }
+                  description={
+                    state.includeBride
+                      ? 'Your active bridal look is connected below. Tap any other look to switch instantly.'
+                      : 'Pick a primary bridal package or trial session below to connect it directly to your consultation plan.'
+                  }
+                  sources={brideQuickSources}
+                  connectedIds={state.includeBride ? [state.bride.serviceId] : []}
+                  compact={state.includeBride}
+                  onConnectSource={handleConnectBrideLook}
+                />
+
+                {state.includeBride && (
                   <>
-                    <div className="planner-panel-head">
-                      <div>
-                        <h4>Bride · Choose One Service</h4>
-                        <p>Select your primary bridal look or trial session below.</p>
-                      </div>
-                      <span className="bridesmaid-card__tag">{brideSvc.shortTag}</span>
-                    </div>
-
-                    <div
-                      className="bride-radio-grid"
-                      role="radiogroup"
-                      aria-label="Bride service selection"
-                    >
-                      {BRIDE_SERVICES.map((svc) => {
-                        const selected = state.bride.serviceId === svc.id;
-                        return (
-                          <button
-                            key={svc.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            className={`bride-radio-option${selected ? ' is-selected' : ''}`}
-                            onClick={() =>
-                              onStateChange((prev) => setBrideService(prev, svc.id))
-                            }
-                          >
-                            <span className="bride-radio-dot" aria-hidden="true">
-                              {selected && <Check size={11} strokeWidth={3} />}
-                            </span>
-                            <span className="bride-radio-label">{svc.name}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
                     <div className="planner-inline-row">
                       <span className="field-label field-label--sub">Included Styling</span>
                       <div className="inline-pills-row" aria-label="Included styling for Bride">
@@ -733,7 +708,9 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                           >
                             <button
                               type="button"
-                              className="custom-occasion-card__toggle"
+                              className={`custom-occasion-card__toggle connect-source-tile connect-source-tile--embedded${
+                                isChecked ? ' is-connected' : ''
+                              }`}
                               aria-pressed={isChecked}
                               onClick={() =>
                                 onStateChange((prev) =>
@@ -741,13 +718,34 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                                 )
                               }
                             >
-                              <span
-                                className={`custom-check-box${isChecked ? ' is-checked' : ''}`}
-                                aria-hidden="true"
-                              >
-                                {isChecked && <Check size={12} strokeWidth={3} />}
+                              <span className="connect-source-tile__icon" aria-hidden="true">
+                                {occ.id === 'housewarming' ? (
+                                  <Home size={15} />
+                                ) : occ.id === 'custom-party' ? (
+                                  <PartyPopper size={15} />
+                                ) : occ.id === 'babyshower' ? (
+                                  <Flower2 size={15} />
+                                ) : (
+                                  <Sparkles size={15} />
+                                )}
                               </span>
-                              <span className="custom-occasion-card__name">{occ.name}</span>
+                              <span className="connect-source-tile__copy">
+                                <strong>{occ.name}</strong>
+                                <span>Makeup · Hair · Draping</span>
+                              </span>
+                              <span className="connect-source-tile__action" aria-hidden="true">
+                                {isChecked ? (
+                                  <>
+                                    <Check size={12} strokeWidth={2.6} />
+                                    <span>Added</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus size={12} />
+                                    <span>Add</span>
+                                  </>
+                                )}
+                              </span>
                             </button>
 
                             {activeEntry && (
