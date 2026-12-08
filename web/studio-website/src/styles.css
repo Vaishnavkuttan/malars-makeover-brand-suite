@@ -3635,6 +3635,14 @@ a {
   margin-top: var(--space-1);
 }
 
+.stepper-download-btn--footer {
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .stepper-complete-wa {
   display: inline-flex;
   align-items: center;

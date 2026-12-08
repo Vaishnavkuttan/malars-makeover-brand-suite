@@ -424,19 +424,6 @@ export function ConsultationSection({
                   <div className="stepper-head-actions">
                     <button
                       type="button"
-                      className="stepper-download-btn"
-                      onClick={handleDownloadImage}
-                      disabled={downloadingPng}
-                    >
-                      <Download size={14} aria-hidden="true" />
-                      <span>
-                        {downloadingPng
-                          ? 'Preparing PNG…'
-                          : downloadStatus || 'Download as Image'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
                       className="stepper-edit-btn"
                       onClick={() => onBookingStepChange(1)}
                     >
@@ -676,6 +663,19 @@ export function ConsultationSection({
                 </div>
 
                 <div className="stepper-complete-actions">
+                  <button
+                    type="button"
+                    className="stepper-download-btn stepper-download-btn--footer"
+                    onClick={handleDownloadImage}
+                    disabled={downloadingPng}
+                  >
+                    <Download size={16} aria-hidden="true" />
+                    <span>
+                      {downloadingPng
+                        ? 'Preparing PNG…'
+                        : downloadStatus || 'Download as Image'}
+                    </span>
+                  </button>
                   <ContactActionButton
                     href={whatsappHref}
                     label="Confirm on WhatsApp"
