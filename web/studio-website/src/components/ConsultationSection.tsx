@@ -11,6 +11,7 @@ import {
   Instagram,
   MessageCircle,
   Phone,
+  Share2,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import ContactActionButton from './uiverse/ContactActionButton/ContactActionButt
 import { ConsultationProgressCard } from './ConsultationProgressCard';
 import { ServicesStepPlanner } from './consultation/ServicesStepPlanner';
 import instagramQr from '../assets/instagram-qr.svg';
+import igArtistAvatar from '../assets/ig-artist-avatar.png';
 import { INSTAGRAM_URL, PHONE_DISPLAY, WHATSAPP_NUMBER } from '../data/studioData';
 import {
   BOOKING_ASSUMPTIONS,
@@ -70,8 +72,10 @@ export function ConsultationSection({
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [igLinkCopied, setIgLinkCopied] = useState(false);
   const downloadTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const igCopyTimerRef = useRef<number | null>(null);
 
   const todayIst = useMemo(() => getTodayIstIso(), []);
   const fingerprint = useMemo(() => getBookingFingerprint(state), [state]);
@@ -80,8 +84,20 @@ export function ConsultationSection({
     return () => {
       if (downloadTimerRef.current !== null) window.clearTimeout(downloadTimerRef.current);
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (igCopyTimerRef.current !== null) window.clearTimeout(igCopyTimerRef.current);
     };
   }, []);
+
+  const handleCopyInstagramLink = async () => {
+    try {
+      await navigator.clipboard.writeText(INSTAGRAM_URL);
+      setIgLinkCopied(true);
+      if (igCopyTimerRef.current !== null) window.clearTimeout(igCopyTimerRef.current);
+      igCopyTimerRef.current = window.setTimeout(() => setIgLinkCopied(false), 2000);
+    } catch {
+      window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   // Mandatory rule: if ANY booking selection changes, untick BOTH confirmation checkboxes
   useEffect(() => {
@@ -800,28 +816,91 @@ export function ConsultationSection({
               className="ig-spotlight-card"
               theme="dark"
               spotlightColor="#D4AF37"
-              intensity={0.26}
-              borderGlow={0.8}
-              grain={0.08}
+              intensity={0.22}
+              spotlightSize={260}
+              borderGlow={0.85}
+              ambient
+              grain={0.05}
             >
-              <div className="ig-spotlight-inner">
-                <img
-                  src={instagramQr}
-                  alt="Scan QR code for @malarsmakeover on Instagram"
-                  width={76}
-                  height={76}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <span className="ig-spotlight-kicker">Follow Our Daily Bridal Work</span>
-                  <strong translate="no">@malarsmakeover</strong>
-                  <p>Scan on your phone or open Instagram to browse recent brides and reels.</p>
-                  <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
-                    <Instagram size={14} aria-hidden="true" />
-                    <span>Open Instagram Profile</span>
-                    <ArrowUpRight size={13} aria-hidden="true" />
+              <div className="ig-profile-card">
+                <div className="ig-profile-card__top">
+                  <img
+                    className="ig-profile-card__avatar"
+                    src={igArtistAvatar}
+                    alt="Malar MakeOver Artist profile photo"
+                    width={72}
+                    height={72}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="ig-profile-card__qr-wrap">
+                    <img
+                      className="ig-profile-card__qr"
+                      src={instagramQr}
+                      alt="Scan QR code for @malarsmakeover on Instagram"
+                      width={72}
+                      height={72}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="ig-profile-card__qr-label">Scan QR</span>
+                  </div>
+                </div>
+
+                <div className="ig-profile-card__identity">
+                  <span className="ig-profile-card__kicker">Follow Our Daily Bridal Work</span>
+                  <h3 className="ig-profile-card__name" translate="no">
+                    Malar MakeOver Artist
+                  </h3>
+                  <p className="ig-profile-card__role">
+                    <span translate="no">@malarsmakeover</span> · Guduvanchery, Chennai
+                  </p>
+                </div>
+
+                <div className="ig-profile-card__tags" aria-label="Studio specialties">
+                  <span>Bridal Makeup</span>
+                  <span>Hair Stylist</span>
+                  <span>Open to Travel</span>
+                </div>
+
+                <div className="ig-profile-card__stats" aria-label="Instagram profile overview">
+                  <div className="ig-profile-card__stat">
+                    <strong>13</strong>
+                    <span>Posts</span>
+                  </div>
+                  <div className="ig-profile-card__stat">
+                    <strong>104</strong>
+                    <span>Followers</span>
+                  </div>
+                  <div className="ig-profile-card__stat">
+                    <strong>129</strong>
+                    <span>Following</span>
+                  </div>
+                </div>
+
+                <div className="ig-profile-card__actions">
+                  <a
+                    className="ig-profile-card__cta"
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Instagram size={16} aria-hidden="true" />
+                    <span>Follow @malarsmakeover</span>
                   </a>
+                  <button
+                    type="button"
+                    className={`ig-profile-card__share${igLinkCopied ? ' is-copied' : ''}`}
+                    onClick={handleCopyInstagramLink}
+                    aria-label={igLinkCopied ? 'Instagram link copied' : 'Copy Instagram profile link'}
+                    title={igLinkCopied ? 'Instagram link copied!' : 'Copy Instagram profile link'}
+                  >
+                    {igLinkCopied ? (
+                      <Check size={17} aria-hidden="true" />
+                    ) : (
+                      <Share2 size={17} aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
               </div>
             </SpotlightCard>
