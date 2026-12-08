@@ -45,8 +45,9 @@ export function LogoRevealIntro({ onEnter }: LogoRevealIntroProps) {
 
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = LOGICAL_SIZE * dpr;
-    canvas.height = LOGICAL_SIZE * dpr;
+    const renderScale = dpr * 1.6;
+    canvas.width = Math.round(LOGICAL_SIZE * renderScale);
+    canvas.height = Math.round(LOGICAL_SIZE * renderScale);
 
     let raf = 0;
     const start = performance.now();
@@ -56,7 +57,7 @@ export function LogoRevealIntro({ onEnter }: LogoRevealIntroProps) {
       const progress = reduceMotion ? 1 : Math.min(1, elapsedMs / REVEAL_DURATION_MS);
 
       ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
       ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
       renderBrandScene(ctx, {
         themeKey: 'maroon',
