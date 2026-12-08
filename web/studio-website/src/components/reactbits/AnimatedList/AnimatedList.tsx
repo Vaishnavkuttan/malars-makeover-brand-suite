@@ -546,8 +546,9 @@ const AnimatedList = ({
         aria-activedescendant={selected >= 0 && selected < items.length ? `${baseId}-${selected}` : undefined}
         style={{
           maxHeight: size(maxHeight),
-          maskImage: showGradients ? FADE_MASK : undefined,
-          WebkitMaskImage: showGradients ? FADE_MASK : undefined
+          overflowY: maxHeight === 'none' ? 'visible' : undefined,
+          maskImage: showGradients && maxHeight !== 'none' ? FADE_MASK : undefined,
+          WebkitMaskImage: showGradients && maxHeight !== 'none' ? FADE_MASK : undefined
         }}
       >
         <div ref={trackRef} className="animated-list__track">

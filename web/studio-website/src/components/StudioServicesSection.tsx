@@ -77,6 +77,7 @@ export function StudioServicesSection({
             items={animatedServiceItems}
             width="100%"
             maxHeight="none"
+            showGradients={false}
             animation="slide"
             animateOnce
             stagger={0.05}
