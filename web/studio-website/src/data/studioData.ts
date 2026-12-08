@@ -339,7 +339,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
       'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
       'Temple jewellery, netti chutti & jada setting',
-      'Includes 1 pre-pleated saree drape (extra sarees auto-estimated)',
+      'Includes 1 pre-pleated saree drape (extra sarees priced per drape)',
     ],
     presetValue: SERVICE_BY_ID['bridal-muhurtham'].name,
     featured: true,
@@ -356,7 +356,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
       'Two distinct full looks for Muhurtham & Reception',
       'Saves ₹1,500 vs. booking both ceremonies separately',
       'Natural, skin-matched HD bridal makeup & hairstyling for both events',
-      'Includes 1 saree drape per look (extra sarees auto-estimated)',
+      'Includes 1 saree drape per look (extra sarees priced per drape)',
     ],
     presetValue: SERVICE_BY_ID['two-look-combo'].name,
   },
@@ -371,7 +371,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'Undertone-matched HD engagement makeup',
       'Floral braid, sleek bun, or soft waves hairstyling',
-      'Includes 1 saree drape (extra sarees auto-estimated)',
+      'Includes 1 saree drape (extra sarees priced per drape)',
       'Jewellery & lash styling included',
     ],
     presetValue: SERVICE_BY_ID['bridal-engagement'].name,
@@ -387,7 +387,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'Luminous soft-sculpted evening makeup',
       'Textured waves, soft curls, or sleek low bun',
-      '1 drape included on same date (split-date 2nd session auto-estimated)',
+      '1 drape included on same date (split-date 2nd session added automatically)',
       'Lash styling & long-wear lip finish',
     ],
     presetValue: SERVICE_BY_ID['reception-sangeet'].name,
@@ -435,7 +435,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'Choose full Bridesmaid Makeover or Only Makeup / Hair / Draping + extras',
       'Complete 3-service bundle includes 1 saree drape (saves ₹400)',
-      'Flexible 1- or 2-service selections estimated automatically',
+      'Flexible 1- or 2-service selections calculated automatically',
       'Add up to 3 bridesmaids directly in Book a Consultation',
     ],
     presetValue: SERVICE_BY_ID['bridesmaid-makeover'].name,
@@ -499,6 +499,6 @@ export const BRIDAL_FAQS: FaqItem[] = [
     id: 'faq-pricing',
     question: 'How do I receive a quote and confirm my booking?',
     answer:
-      'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive a complete booking summary, a combined estimated budget range, and your cancellation cutoff date—ready to download as an image or send directly on WhatsApp.',
+      'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive an itemized booking summary, your exact actual budget, the 30% booking advance needed to confirm your order on WhatsApp, and your cancellation cutoff date—ready to download as an image or share directly.',
   },
 ];

@@ -8,14 +8,15 @@ interface ColumnSpec {
 }
 
 const COLUMNS: ColumnSpec[] = [
-  { label: 'Section', width: 112, getValue: (r) => r.sectionLabel },
-  { label: 'Person', width: 104, getValue: (r) => r.person },
-  { label: 'Service', width: 214, getValue: (r) => r.service },
-  { label: 'Occasion / Event', width: 146, getValue: (r) => r.event },
-  { label: 'Date', width: 114, getValue: (r) => r.dateDisplay },
-  { label: 'Time Slot / Ready By', width: 170, getValue: (r) => r.timeDisplay },
-  { label: 'Styling', width: 184, getValue: (r) => r.stylingDisplay },
-  { label: 'Drape Category & Qty', width: 228, getValue: (r) => r.drapeDisplay },
+  { label: 'Section', width: 102, getValue: (r) => r.sectionLabel },
+  { label: 'Person', width: 92, getValue: (r) => r.person },
+  { label: 'Service', width: 196, getValue: (r) => r.service },
+  { label: 'Occasion / Event', width: 136, getValue: (r) => r.event },
+  { label: 'Date', width: 108, getValue: (r) => r.dateDisplay },
+  { label: 'Time Slot / Ready By', width: 158, getValue: (r) => r.timeDisplay },
+  { label: 'Styling', width: 168, getValue: (r) => r.stylingDisplay },
+  { label: 'Drape Category & Qty', width: 202, getValue: (r) => r.drapeDisplay },
+  { label: 'Amount', width: 110, getValue: (r) => r.amountDisplay },
 ];
 
 const CANVAS_WIDTH = 1360;
@@ -105,7 +106,7 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
   const metaBarH = 38 + metaLineCount * 20;
   const tableHeaderH = 44;
   const rowsHeight = measuredRows.reduce((sum, r) => sum + r.height, 0);
-  const totalBoxH = 64 + totalNoteLines.length * 19;
+  const totalBoxH = 88 + totalNoteLines.length * 19;
   const cancelBoxH = 56 + cancelDetailLines.length * 19;
   const footerH = 48;
 
@@ -222,10 +223,10 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
         ctx.lineTo(cx, y + height);
         ctx.stroke();
       }
-      ctx.fillStyle = cIdx === 0 ? '#4A0E17' : '#3B181E';
+      ctx.fillStyle = cIdx === 0 || cIdx === COLUMNS.length - 1 ? '#4A0E17' : '#3B181E';
       ctx.font =
-        cIdx === 0
-          ? '600 13px "Montserrat", "Segoe UI", Arial, sans-serif'
+        cIdx === 0 || cIdx === COLUMNS.length - 1
+          ? '700 13px "Montserrat", "Segoe UI", Arial, sans-serif'
           : '500 13px "Montserrat", "Segoe UI", Arial, sans-serif';
       colLines[cIdx].forEach((line, lIdx) => {
         ctx.fillText(line, cx + cellPadX, y + cellPadY + 13 + lIdx * lineHeight);
@@ -241,7 +242,7 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
   ctx.lineWidth = 1;
   ctx.strokeRect(PAD_X, tableStartY, TABLE_WIDTH, tableHeaderH + rowsHeight);
 
-  // Estimated Total Box
+  // Actual Budget & 30% Advance Box
   y += 22;
   drawRoundedRect(ctx, PAD_X, y, TABLE_WIDTH, totalBoxH, 10);
   ctx.fillStyle = '#2B070C';
@@ -252,12 +253,16 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
 
   ctx.fillStyle = '#F4DB84';
   ctx.font = '700 19px "Montserrat", "Segoe UI", Arial, sans-serif';
-  ctx.fillText(summary.totalDisplay, PAD_X + 20, y + 36);
+  ctx.fillText(summary.totalDisplay, PAD_X + 20, y + 34);
 
-  ctx.fillStyle = 'rgba(250, 246, 240, 0.86)';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 14px "Montserrat", "Segoe UI", Arial, sans-serif';
+  ctx.fillText(summary.advanceLineDisplay, PAD_X + 20, y + 58);
+
+  ctx.fillStyle = 'rgba(250, 246, 240, 0.84)';
   ctx.font = '500 13px "Montserrat", "Segoe UI", Arial, sans-serif';
   totalNoteLines.forEach((line, i) => {
-    ctx.fillText(line, PAD_X + 20, y + 58 + i * 19);
+    ctx.fillText(line, PAD_X + 20, y + 82 + i * 19);
   });
 
   // Cancellation Policy Box
@@ -284,7 +289,7 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
   ctx.fillStyle = 'rgba(74, 14, 23, 0.65)';
   ctx.font = '500 12px "Montserrat", "Segoe UI", Arial, sans-serif';
   ctx.fillText(
-    'Reference estimate generated on malarsmakeover studio website. Keep this summary handy when calling or messaging on WhatsApp.',
+    'Consultation summary generated on malarsmakeover studio website. No online payment collected here—30% advance confirms your booking on WhatsApp.',
     PAD_X,
     y
   );

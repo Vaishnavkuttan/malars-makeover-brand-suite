@@ -75,7 +75,7 @@ export function ConsultationProgressCard({
     {
       num: 3,
       label: 'Review & Confirm',
-      meta: bookingStep >= 3 ? summary.estimateRangeDisplay : 'Estimate on review',
+      meta: bookingStep >= 3 ? summary.actualBudgetDisplay : 'Actual budget on review',
       icon: FileText,
     },
   ];
@@ -142,7 +142,7 @@ export function ConsultationProgressCard({
         <div className="mb-flow__footer">
           <span className="mb-flow__title">Live Booking Pipeline</span>
           <span className="mb-flow__subtitle">
-            Click any stage to jump directly or review your combined consultation estimate.
+            Click any stage to jump directly or review your actual service budget &amp; 30% confirmation advance.
           </span>
         </div>
       </div>

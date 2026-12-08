@@ -1,11 +1,11 @@
 import {
   BOOKING_ASSUMPTIONS,
   BRIDESMAID_INDIVIDUAL_PRICING,
+  BUDGET_PAYMENT_CONFIG,
   CUSTOM_MAKEOVER_OCCASIONS,
   CUSTOM_OCCASION_BY_ID,
   DEFAULT_SLOT_BY_EVENT,
   DRAPE_CATEGORIES,
-  ESTIMATE_RANGE_CONFIG,
   EVENT_LABELS,
   SECTION_LABELS,
   SERVICE_BY_ID,
@@ -90,8 +90,10 @@ export interface SummaryRow {
   timeDisplay: string;
   stylingDisplay: string;
   drapeDisplay: string;
-  /** Internal numeric contribution kept silent (never shown per-row to the client) */
-  internalEstimateInr: number;
+  /** Exact service contribution in INR for this row */
+  amountInr: number;
+  /** Formatted INR display for Step 3 Review table, WhatsApp note & PNG summary */
+  amountDisplay: string;
   isPackageIncludedRow?: boolean;
 }
 
@@ -116,12 +118,17 @@ export interface BookingSummary {
   rows: SummaryRow[];
   venueDisplay: string;
   clientNameDisplay: string;
-  estimateMinInr: number;
-  estimateMaxInr: number;
+  actualTotalInr: number;
+  advancePercent: number;
+  advanceAmountInr: number;
+  balanceAmountInr: number;
   hasCustomDrapes: boolean;
   hasSplitReceptionSangeet: boolean;
-  estimateRangeDisplay: string;
+  actualBudgetDisplay: string;
+  advanceDisplay: string;
+  balanceDisplay: string;
   totalDisplay: string;
+  advanceLineDisplay: string;
   totalNote: string;
   cancellation: CancellationSummary;
   validationIssues: ValidationIssue[];
@@ -707,15 +714,25 @@ export function calculateDrapeCostInr(
   return chargeable.reduce((sum, val) => sum + val, 0);
 }
 
-export function computeEstimateRange(exactBaseInr: number): { minInr: number; maxInr: number } {
-  if (exactBaseInr <= 0) {
-    return { minInr: 0, maxInr: 0 };
+export function computeConfirmationSplit(actualTotalInr: number): {
+  advancePercent: number;
+  advanceInr: number;
+  balanceInr: number;
+} {
+  const advancePercent = BUDGET_PAYMENT_CONFIG.confirmationAdvancePercent;
+  if (actualTotalInr <= 0) {
+    return { advancePercent, advanceInr: 0, balanceInr: 0 };
   }
-  const { upperBufferMultiplier, roundStepInr, minSpreadInr } = ESTIMATE_RANGE_CONFIG;
-  const rawUpper = exactBaseInr * upperBufferMultiplier;
-  const roundedUpper = Math.ceil(rawUpper / roundStepInr) * roundStepInr;
-  const maxInr = Math.max(roundedUpper, exactBaseInr + minSpreadInr);
-  return { minInr: exactBaseInr, maxInr };
+  const advanceInr = Math.round((actualTotalInr * advancePercent) / 100);
+  const balanceInr = actualTotalInr - advanceInr;
+  return { advancePercent, advanceInr, balanceInr };
+}
+
+function formatRowAmount(amountInr: number, isPackageIncludedRow: boolean): string {
+  if (isPackageIncludedRow) {
+    return amountInr > 0 ? `+${formatInr(amountInr)} extra` : 'Included';
+  }
+  return amountInr > 0 ? formatInr(amountInr) : '—';
 }
 
 export function buildBookingSummary(
@@ -869,7 +886,8 @@ export function buildBookingSummary(
         timeDisplay: `${slotCfg.label} · Ready by ${schedule.readyBy}`,
         stylingDisplay: formatStylingSelection(entry.styling),
         drapeDisplay,
-        internalEstimateInr: rowEstimateInr,
+        amountInr: rowEstimateInr,
+        amountDisplay: formatRowAmount(rowEstimateInr, isPackageIncludedRow),
         isPackageIncludedRow,
       });
     });
@@ -954,20 +972,28 @@ export function buildBookingSummary(
       timeDisplay: `${slotCfg.label} · Ready by ${entry.readyBy}`,
       stylingDisplay: formatStylingSelection(entry.styling),
       drapeDisplay: entry.styling.sareeDraping ? formatDrapeSelection(entry.drapes) : '—',
-      internalEstimateInr: rowEstimateInr,
+      amountInr: rowEstimateInr,
+      amountDisplay: formatRowAmount(rowEstimateInr, false),
     });
   }
 
-  const { minInr, maxInr } = computeEstimateRange(silentTotalInr);
-  let estimateRangeDisplay: string;
+  const actualTotalInr = silentTotalInr;
+  const { advancePercent, advanceInr, balanceInr } = computeConfirmationSplit(actualTotalInr);
+  let actualBudgetDisplay: string;
+  let advanceDisplay: string;
+  let balanceDisplay: string;
   let totalDisplay: string;
+  let advanceLineDisplay: string;
   let totalNote: string;
 
-  if (minInr > 0) {
-    estimateRangeDisplay = `${formatInr(minInr)} – ${formatInr(maxInr)}`;
-    totalDisplay = `Estimated Budget: ${estimateRangeDisplay}`;
+  if (actualTotalInr > 0) {
+    actualBudgetDisplay = formatInr(actualTotalInr);
+    advanceDisplay = formatInr(advanceInr);
+    balanceDisplay = formatInr(balanceInr);
+    totalDisplay = `Actual Budget: ${actualBudgetDisplay}`;
+    advanceLineDisplay = `${advancePercent}% Advance to Confirm: ${advanceDisplay} · Balance (${100 - advancePercent}%): ${balanceDisplay}`;
     const noteParts: string[] = [
-      'Combined estimate tailored to your selected services, occasions, entourage, and saree count.',
+      `Consultation enquiry only — no online payment is taken on this webpage. To confirm your order and lock your date after WhatsApp consultation, a ${advancePercent}% booking advance (${advanceDisplay}) is required.`,
     ];
     if (hasSplitReceptionSangeet) {
       noteParts.push(
@@ -976,19 +1002,22 @@ export function buildBookingSummary(
     }
     if (hasCustomDrapes) {
       noteParts.push(
-        'Custom drape styling, travel/venue timing, and fresh florals are finalized on WhatsApp.'
+        'Travel/outstation conveyance, custom drape detailing, or fresh florals (if requested) are confirmed separately on WhatsApp.'
       );
     } else {
       noteParts.push(
-        'Final quote confirmed on WhatsApp after reviewing venue location, hair accessories, and ceremony timing.'
+        'Travel/outstation conveyance or fresh florals, if applicable, are confirmed separately on WhatsApp.'
       );
     }
     totalNote = noteParts.join(' ');
   } else {
-    estimateRangeDisplay = 'Pending selection';
-    totalDisplay = 'Estimated Budget: Pending selection';
+    actualBudgetDisplay = 'Pending selection';
+    advanceDisplay = '—';
+    balanceDisplay = '—';
+    totalDisplay = 'Actual Budget: Pending selection';
+    advanceLineDisplay = `${advancePercent}% booking advance applies upon order confirmation`;
     totalNote =
-      'Select at least one service and styling option to calculate your combined consultation estimate.';
+      'Select at least one service and styling option to calculate your exact actual budget and 30% booking confirmation advance.';
   }
 
   const cancellation = evaluateCancellationPolicy(allDates, todayIst);
@@ -997,12 +1026,17 @@ export function buildBookingSummary(
     rows,
     venueDisplay: state.venueCity.replace(/\s+/g, ' ').trim() || 'Not specified yet',
     clientNameDisplay: state.clientName.replace(/\s+/g, ' ').trim() || 'Not provided',
-    estimateMinInr: minInr,
-    estimateMaxInr: maxInr,
+    actualTotalInr,
+    advancePercent,
+    advanceAmountInr: advanceInr,
+    balanceAmountInr: balanceInr,
     hasCustomDrapes,
     hasSplitReceptionSangeet,
-    estimateRangeDisplay,
+    actualBudgetDisplay,
+    advanceDisplay,
+    balanceDisplay,
     totalDisplay,
+    advanceLineDisplay,
     totalNote,
     cancellation,
     validationIssues,
@@ -1030,6 +1064,9 @@ export interface WhatsAppNoteModel {
   clientDetails: { label: string; value: string }[];
   sectionBlocks: WhatsAppSectionBlock[];
   budgetHeadline: string;
+  advanceHeadline: string;
+  balanceHeadline: string;
+  advancePercent: number;
   budgetNote: string;
   policyHeadline: string;
   policyNote: string;
@@ -1080,6 +1117,7 @@ export function buildWhatsAppNoteModel(summary: BookingSummary): WhatsAppNoteMod
         if (row.drapeDisplay !== '—') {
           fields.push({ label: 'Draping', value: row.drapeDisplay });
         }
+        fields.push({ label: 'Amount', value: row.amountDisplay });
         return { eventTitle: row.event, fields };
       }),
     }));
@@ -1094,11 +1132,14 @@ export function buildWhatsAppNoteModel(summary: BookingSummary): WhatsAppNoteMod
   return {
     clientDetails,
     sectionBlocks,
-    budgetHeadline: summary.estimateRangeDisplay,
+    budgetHeadline: summary.actualBudgetDisplay,
+    advanceHeadline: summary.advanceDisplay,
+    balanceHeadline: summary.balanceDisplay,
+    advancePercent: summary.advancePercent,
     budgetNote: summary.totalNote,
     policyHeadline: summary.cancellation.headline,
     policyNote: summary.cancellation.detail,
-    closingLine: 'Please confirm availability and final quote. Thank you!',
+    closingLine: 'Please confirm date availability and share payment details for the 30% booking advance when ready. Thank you!',
   };
 }
 
@@ -1139,8 +1180,12 @@ export function buildWhatsAppNote(summary: BookingSummary): string {
 
   lines.push('');
   lines.push('━━━━━━━━━━━━━━');
-  lines.push('*ESTIMATED BUDGET*');
-  lines.push(`*${model.budgetHeadline}*`);
+  lines.push('*ACTUAL BUDGET*');
+  lines.push(`• *Total Budget:* ${model.budgetHeadline}`);
+  if (model.advanceHeadline !== '—') {
+    lines.push(`• *To Confirm Order (${model.advancePercent}% Advance):* ${model.advanceHeadline}`);
+    lines.push(`• *Balance on Event Day (${100 - model.advancePercent}%):* ${model.balanceHeadline}`);
+  }
   lines.push(`_${model.budgetNote}_`);
   lines.push('');
   lines.push('*CANCELLATION POLICY*');

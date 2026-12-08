@@ -153,7 +153,7 @@ export function DrapeSummaryDisclosure({
           {extraCount > 0 && (
             <p className="drape-extra-callout">
               Includes {includedCount} drape; <strong>{extraCount} extra saree{extraCount > 1 ? 's' : ''}</strong>{' '}
-              will be factored into your consultation estimate.
+              will be added to your actual budget.
             </p>
           )}
         </div>

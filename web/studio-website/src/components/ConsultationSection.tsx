@@ -429,13 +429,13 @@ export function ConsultationSection({
           <div className="consultation-header-meta">
             <p className="section-intro">
               Switch between Bride, Bridesmaid, and Custom Makeover tabs without losing sight of
-              your live plan, pick dates and ready-by times, and review your combined budget
-              estimate. Nothing is stored on a server—download your summary image or confirm on
-              WhatsApp.
+              your live plan, pick dates and ready-by times, and review your actual service budget
+              plus 30% booking advance. Consultation &amp; enquiry only—no online payment collected
+              here.
             </p>
             <ul className="consultation-trust-chips" aria-label="Consultation highlights">
-              <li>Private · No Data Stored</li>
-              <li>Combined Budget Estimate</li>
+              <li>Consultation &amp; Enquiry Only</li>
+              <li>Actual Budget · 30% Advance</li>
               <li>WhatsApp &amp; Image Summary</li>
             </ul>
           </div>
@@ -479,7 +479,7 @@ export function ConsultationSection({
                   <p className="field-hint field-hint--gold">
                     {sameDateRecSangeet
                       ? 'Reception & Sangeet are on the same date: 1 saree drape is included in total.'
-                      : 'Reception & Sangeet are on different dates: 2 separate sessions (1 saree drape per event) are reflected in your estimate.'}
+                      : 'Reception & Sangeet are on different dates: 2 separate sessions (1 saree drape per event) are reflected in your actual budget.'}
                   </p>
                 )}
 
@@ -530,7 +530,7 @@ export function ConsultationSection({
                     style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
                   />
                   Tap <strong>Review &amp; Confirm</strong> below to check your grouped summary,
-                  budget estimate, and 7-day cancellation policy.
+                  actual budget (with 30% confirmation advance), and 7-day cancellation policy.
                 </p>
               </div>
             </Step>
@@ -596,6 +596,7 @@ export function ConsultationSection({
                           <th scope="col">Time slot / Ready by</th>
                           <th scope="col">Styling</th>
                           <th scope="col">Drape category &amp; qty</th>
+                          <th scope="col" className="summary-table__amount-head">Amount</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -609,6 +610,7 @@ export function ConsultationSection({
                             <td>{row.timeDisplay}</td>
                             <td>{row.stylingDisplay}</td>
                             <td>{row.drapeDisplay}</td>
+                            <td className="summary-table__amount">{row.amountDisplay}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -628,8 +630,20 @@ export function ConsultationSection({
                   </div>
 
                   <div className="summary-meta-card summary-meta-card--total">
-                    <span className="summary-meta-label">Estimated Budget</span>
+                    <span className="summary-meta-label">Actual Budget</span>
                     <p className="summary-total-figure">{summary.totalDisplay}</p>
+                    {summary.actualTotalInr > 0 && (
+                      <div className="summary-advance-split" aria-label="Order confirmation payment split">
+                        <div className="summary-advance-pill summary-advance-pill--advance">
+                          <span>To Confirm Order ({summary.advancePercent}% Advance)</span>
+                          <strong>{summary.advanceDisplay}</strong>
+                        </div>
+                        <div className="summary-advance-pill">
+                          <span>Balance on Event Day ({100 - summary.advancePercent}%)</span>
+                          <strong>{summary.balanceDisplay}</strong>
+                        </div>
+                      </div>
+                    )}
                     <p className="summary-meta-note">{summary.totalNote}</p>
                   </div>
                 </div>
@@ -731,10 +745,22 @@ export function ConsultationSection({
 
                     <div className="wa-note-card__summary-grid">
                       <div className="wa-note-callout wa-note-callout--budget">
-                        <span className="wa-note-callout__kicker">Estimated Budget</span>
+                        <span className="wa-note-callout__kicker">Actual Budget</span>
                         <div className="wa-note-callout__headline">
                           <strong>{waPreviewModel.budgetHeadline}</strong>
                         </div>
+                        {waPreviewModel.advanceHeadline !== '—' && (
+                          <div className="wa-note-callout__split">
+                            <span>
+                              Confirm ({waPreviewModel.advancePercent}% Advance):{' '}
+                              <strong>{waPreviewModel.advanceHeadline}</strong>
+                            </span>
+                            <span>
+                              Event-Day Balance ({100 - waPreviewModel.advancePercent}%):{' '}
+                              <strong>{waPreviewModel.balanceHeadline}</strong>
+                            </span>
+                          </div>
+                        )}
                         <p className="wa-note-callout__note">
                           <em>{waPreviewModel.budgetNote}</em>
                         </p>

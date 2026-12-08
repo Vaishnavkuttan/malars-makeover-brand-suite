@@ -375,8 +375,8 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                       if (sameDateRecSangeet && entry.eventKey === 'sangeet') return null;
                       const drapeNote =
                         state.bride.serviceId === 'reception-sangeet' && sameDateRecSangeet
-                          ? 'Reception & Sangeet (same date) · 1 drape included · Extra sarees added to estimate'
-                          : `${EVENT_LABELS[entry.eventKey]} · 1 drape included · Extra sarees added to estimate`;
+                          ? 'Reception & Sangeet (same date) · 1 drape included · Extra sarees added to actual budget'
+                          : `${EVENT_LABELS[entry.eventKey]} · 1 drape included · Extra sarees added to actual budget`;
 
                       return (
                         <DrapeSummaryDisclosure
@@ -555,10 +555,10 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                                 bm.serviceId === 'saree-draping' ? 0 : allThree ? 1 : 0;
                               const drapeNote =
                                 bm.serviceId === 'saree-draping'
-                                  ? 'Standalone saree draping · Each saree factored into estimate'
+                                  ? 'Standalone saree draping · Each saree added to actual budget'
                                   : includedDrapes === 1
-                                    ? '1 drape included in full bundle · Extra sarees added to estimate'
-                                    : 'Each saree factored into your consultation estimate';
+                                    ? '1 drape included in full bundle · Extra sarees added to actual budget'
+                                    : 'Each saree added to your actual budget';
 
                               return (
                                 <div key={entry.eventKey} className="bridesmaid-inline-event">
@@ -798,8 +798,8 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                                     includedCount={allThree ? 1 : 0}
                                     note={
                                       allThree
-                                        ? '1 drape included in full 3-service selection · Extra sarees added to estimate'
-                                        : 'Each saree factored into your consultation estimate'
+                                        ? '1 drape included in full 3-service selection · Extra sarees added to actual budget'
+                                        : 'Each saree added to your actual budget'
                                     }
                                     onChangeDrapes={(nextDrapes) =>
                                       onStateChange((prev) =>

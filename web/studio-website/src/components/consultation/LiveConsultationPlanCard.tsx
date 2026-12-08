@@ -36,7 +36,7 @@ export function LiveConsultationPlanCard({
     <aside className="live-plan-card" aria-label="Your Consultation Plan">
       <div className="live-plan-card__head">
         <h3>Your Consultation Plan</h3>
-        <p>Click any item to jump &amp; edit · Combined budget shown on Review</p>
+        <p>Click any item to jump &amp; edit · Actual budget &amp; 30% advance on Review</p>
       </div>
 
       <div className="live-plan-card__body">

@@ -107,6 +107,7 @@ export interface TimeSlotConfig {
 export const BOOKING_ASSUMPTIONS = {
   timezone: 'Asia/Kolkata',
   cancellationCutoffDays: 7, // Exactly 7 days before counts as locked
+  confirmationAdvancePercent: 30, // 30% advance required to confirm order after consultation
   minBridesmaids: 1,
   maxBridesmaids: 3,
   minSareeQtyPerEvent: 1,
@@ -233,14 +234,13 @@ export const BRIDESMAID_INDIVIDUAL_PRICING = {
 } as const;
 
 /**
- * Silent Estimation Range parameters for Book a Consultation.
- * Lower bound matches exact calculated base; upper bound adds ~13% rounded up to nearest ₹500
- * to leave room for venue timing, hair extensions, fresh florals, or custom drape detailing.
+ * Consultation Order Confirmation Advance Policy.
+ * Website generates the exact Actual Budget from selected services;
+ * once a client decides to confirm their order on WhatsApp, a 30% advance locks the date.
  */
-export const ESTIMATE_RANGE_CONFIG = {
-  upperBufferMultiplier: 1.13,
-  roundStepInr: 500,
-  minSpreadInr: 200,
+export const BUDGET_PAYMENT_CONFIG = {
+  confirmationAdvancePercent: 30,
+  balancePercent: 70,
 } as const;
 
 /**

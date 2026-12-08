@@ -14,7 +14,7 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
           packages={BRIDAL_PACKAGES}
           eyebrow="Curated Packages"
           heading="Tailored to every ceremony."
-          subheading="Introductory studio starting rates listed transparently below. Select any look to prefill Book a Consultation with a tailored combined budget estimate."
+          subheading="Transparent studio rates listed below. Select any look to prefill Book a Consultation with your exact actual budget and 30% order confirmation advance."
           onSelectPreset={onSelectPreset}
         />
       </div>
