@@ -8,14 +8,13 @@ interface ColumnSpec {
 }
 
 const COLUMNS: ColumnSpec[] = [
-  { label: 'Person', width: 112, getValue: (r) => r.person },
-  { label: 'Service', width: 204, getValue: (r) => r.service },
-  { label: 'Event', width: 112, getValue: (r) => r.event },
-  { label: 'Date', width: 118, getValue: (r) => r.dateDisplay },
-  { label: 'Time Slot / Ready By', width: 162, getValue: (r) => r.timeDisplay },
-  { label: 'Styling', width: 158, getValue: (r) => r.stylingDisplay },
-  { label: 'Drape Category & Qty', width: 214, getValue: (r) => r.drapeDisplay },
-  { label: 'Price', width: 192, getValue: (r) => r.priceDisplay },
+  { label: 'Person', width: 118, getValue: (r) => r.person },
+  { label: 'Service', width: 236, getValue: (r) => r.service },
+  { label: 'Event', width: 124, getValue: (r) => r.event },
+  { label: 'Date', width: 126, getValue: (r) => r.dateDisplay },
+  { label: 'Time Slot / Ready By', width: 190, getValue: (r) => r.timeDisplay },
+  { label: 'Styling', width: 198, getValue: (r) => r.stylingDisplay },
+  { label: 'Drape Category & Qty', width: 280, getValue: (r) => r.drapeDisplay },
 ];
 
 const CANVAS_WIDTH = 1360;
@@ -213,9 +212,9 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
         ctx.lineTo(cx, y + height);
         ctx.stroke();
       }
-      ctx.fillStyle = cIdx === 0 || cIdx === COLUMNS.length - 1 ? '#4A0E17' : '#3B181E';
+      ctx.fillStyle = cIdx === 0 ? '#4A0E17' : '#3B181E';
       ctx.font =
-        cIdx === 0 || cIdx === COLUMNS.length - 1
+        cIdx === 0
           ? '600 13px "Montserrat", "Segoe UI", Arial, sans-serif'
           : '500 13px "Montserrat", "Segoe UI", Arial, sans-serif';
       colLines[cIdx].forEach((line, lIdx) => {

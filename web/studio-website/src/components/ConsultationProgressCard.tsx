@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, Check, FileText, Sparkles, SlidersHorizontal, UserCheck } from 'lucide-react';
 import SpotlightCard from './reactbits/SpotlightCard/SpotlightCard';
-import { SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
+import { SERVICE_BY_ID } from '../config/bookingConfig';
 import type { BookingSummary, ConsultationState } from '../utils/bookingLogic';
 
 interface ConsultationProgressCardProps {
@@ -40,9 +40,7 @@ export function ConsultationProgressCard({
   const clampedStep = Math.max(1, Math.min(TOTAL_STEPS, bookingStep));
   const railScale = (clampedStep - 1) / (TOTAL_STEPS - 1);
 
-  const reviewMeta = summary.hasKnownPrices
-    ? `Est. ${formatInr(summary.knownTotalInr)}${summary.hasPriceOnRequest ? '+' : ''}`
-    : 'Price on request';
+  const reviewMeta = summary.estimateRangeDisplay;
 
   const steps = [
     {
@@ -69,7 +67,7 @@ export function ConsultationProgressCard({
     {
       num: 4,
       label: 'Review & Confirm',
-      meta: bookingStep >= 4 ? reviewMeta : 'Next',
+      meta: bookingStep >= 4 ? reviewMeta : 'Estimate on review',
       icon: FileText,
     },
   ];

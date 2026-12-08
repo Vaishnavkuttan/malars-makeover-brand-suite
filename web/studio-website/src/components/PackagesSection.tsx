@@ -16,8 +16,9 @@ export function PackagesSection({ onSelectPreset }: PackagesSectionProps) {
           <h2 id="packages-heading">Tailored to every ceremony.</h2>
           <p className="section-intro">
             Choose a signature bridal bundle or standalone draping and hairstyling session.
-            Starting rates are listed transparently below; final quotes are confirmed on WhatsApp
-            based on venue location and look count.
+            Introductory studio starting rates are listed transparently below; use Book a
+            Consultation to see a combined budget estimate tailored to your ceremonies,
+            entourage, and saree count.
           </p>
         </div>
 

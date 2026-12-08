@@ -31,7 +31,6 @@ import {
   EVENT_LABELS,
   SERVICE_BY_ID,
   TIME_SLOTS,
-  formatInr,
   type BridesmaidEventKey,
   type DrapeCategoryId,
   type EventKey,
@@ -119,11 +118,7 @@ function DrapeSelectorPanel({
               <div className="drape-category-row__main">
                 <div className="drape-category-row__info">
                   <span className="drape-category-row__label">{cat.label}</span>
-                  <span className="drape-category-row__price">
-                    {cat.pricePerSareeInr !== null
-                      ? `${formatInr(cat.pricePerSareeInr)} / saree`
-                      : 'Price on request'}
-                  </span>
+                  <span className="drape-category-row__price">{cat.subtitle}</span>
                 </div>
 
                 <div className="qty-stepper" role="group" aria-label={`${cat.label} quantity`}>
@@ -191,7 +186,7 @@ function DrapeSelectorPanel({
       {extraCount > 0 && (
         <p className="drape-extra-callout">
           Includes {includedCount} drape; <strong>{extraCount} extra saree{extraCount > 1 ? 's' : ''}</strong>{' '}
-          will be quoted as <strong>Price on request</strong>.
+          will be automatically factored into your combined consultation estimate.
         </p>
       )}
     </div>
@@ -403,9 +398,10 @@ export function ConsultationSection({
           <p className="section-label section-label--gold">Book a Consultation</p>
           <h2 id="consultation-heading">Your occasion, beautifully considered.</h2>
           <p className="section-intro">
-            Follow the 3 quick steps below to build an itemized consultation summary with dates,
-            ready-by times, styling preferences, and saree draping details. Nothing is stored on a
-            server—download your summary image or send directly on WhatsApp.
+            Follow the 3 quick steps below to build your consultation summary with dates,
+            ready-by times, styling preferences, saree draping details, and a combined budget
+            estimate. Nothing is stored on a server—download your summary image or send directly
+            on WhatsApp.
           </p>
         </div>
 
@@ -476,7 +472,7 @@ export function ConsultationSection({
                   </div>
                 )}
 
-                {/* 5.1 Full 8-Column Summary Table */}
+                {/* 5.1 Full 7-Column Summary Table (per-service prices intentionally hidden) */}
                 <div className="summary-table-scroll" role="region" aria-label="Booking summary table" tabIndex={0}>
                   <table className="summary-table">
                     <thead>
@@ -488,7 +484,6 @@ export function ConsultationSection({
                         <th scope="col">Time slot / Ready by</th>
                         <th scope="col">Styling</th>
                         <th scope="col">Drape category &amp; qty</th>
-                        <th scope="col">Price</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -501,14 +496,13 @@ export function ConsultationSection({
                           <td>{row.timeDisplay}</td>
                           <td>{row.stylingDisplay}</td>
                           <td>{row.drapeDisplay}</td>
-                          <td className="summary-table__price">{row.priceDisplay}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
 
-                {/* Meta, Estimated Total & Cancellation Policy */}
+                {/* Meta, Estimated Budget & Cancellation Policy */}
                 <div className="summary-meta-grid">
                   <div className="summary-meta-card">
                     <span className="summary-meta-label">Client &amp; Venue</span>
@@ -521,7 +515,7 @@ export function ConsultationSection({
                   </div>
 
                   <div className="summary-meta-card summary-meta-card--total">
-                    <span className="summary-meta-label">Estimated Total</span>
+                    <span className="summary-meta-label">Estimated Budget</span>
                     <p className="summary-total-figure">{summary.totalDisplay}</p>
                     <p className="summary-meta-note">{summary.totalNote}</p>
                   </div>
@@ -612,13 +606,9 @@ export function ConsultationSection({
                       }
                     />
                     <p className="field-hint">
-                      {SERVICE_BY_ID[state.bride.serviceId].basePriceInr !== null
-                        ? `Starting from ${formatInr(
-                            SERVICE_BY_ID[state.bride.serviceId].basePriceInr!
-                          )} · Covers ${state.bride.events
-                            .map((e) => EVENT_LABELS[e.eventKey])
-                            .join(' & ')}`
-                        : 'Price on request · Quoted directly on WhatsApp or call'}
+                      Covers{' '}
+                      {state.bride.events.map((e) => EVENT_LABELS[e.eventKey]).join(' & ')} ·
+                      Combined budget estimate calculated automatically on review
                     </p>
                   </div>
                 </div>
@@ -757,7 +747,7 @@ export function ConsultationSection({
                   <p className="field-hint field-hint--gold">
                     {sameDateRecSangeet
                       ? 'Reception & Sangeet are on the same date: 1 saree drape is included in total.'
-                      : 'Reception & Sangeet are on different dates: 1 saree drape is included per event.'}
+                      : 'Reception & Sangeet are on different dates: 2 separate sessions (1 saree drape per event) are reflected in your estimate.'}
                   </p>
                 )}
 
@@ -827,13 +817,13 @@ export function ConsultationSection({
                             <span className="styling-person-card__svc">{svc.name}</span>
                           </div>
                           <span className="styling-person-card__charge">
-                            {svc.isFullPackage && svc.basePriceInr !== null
-                              ? `Package · Starting from ${formatInr(svc.basePriceInr)}`
-                              : person.serviceId === 'bridal-trial' && svc.basePriceInr !== null
-                                ? `Starting from ${formatInr(svc.basePriceInr)}`
+                            {svc.isFullPackage
+                              ? 'Full Bridal Package'
+                              : person.serviceId === 'bridal-trial'
+                                ? 'In-Studio Trial · Adjustable'
                                 : isBridesmaidLooks
-                                  ? 'All 3: ₹3,000 / event · Partial: Price on request'
-                                  : 'Price on request'}
+                                  ? 'Flexible Per-Event Selection'
+                                  : 'Standalone Styling'}
                           </span>
                         </div>
 
@@ -866,10 +856,10 @@ export function ConsultationSection({
                                       }`}
                                     >
                                       {allThree
-                                        ? `Starting from ${formatInr(svc.fullBundlePriceInr!)} bundle`
+                                        ? 'Complete 3-Service Bundle'
                                         : noneSelected
                                           ? 'Select at least 1 option'
-                                          : 'Price on request'}
+                                          : 'Custom Selection'}
                                     </span>
                                   </div>
 
@@ -905,8 +895,8 @@ export function ConsultationSection({
                                       includedCount={allThree ? 1 : 0}
                                       note={
                                         allThree
-                                          ? '1 saree drape included in ₹3,000 bundle · Extra sarees: Price on request'
-                                          : 'Saree Draping priced on request'
+                                          ? '1 saree drape included in the 3-service bundle · Extra sarees factored into estimate'
+                                          : 'Selected sarees factored into your combined consultation estimate'
                                       }
                                       onChangeDrapes={(nextDrapes) =>
                                         onStateChange((prev) =>
@@ -956,10 +946,10 @@ export function ConsultationSection({
 
                               const includedCount = svc.isFullPackage ? 1 : 0;
                               const drapeNote = isRecSangeetSameDay
-                                ? 'Reception & Sangeet (same date) · 1 saree drape included in total · Extra sarees: Price on request'
+                                ? 'Reception & Sangeet (same date) · 1 saree drape included in total · Extra sarees factored into estimate'
                                 : svc.isFullPackage
-                                  ? `${EVENT_LABELS[entry.eventKey]} · 1 saree drape included in package · Extra sarees: Price on request`
-                                  : `${EVENT_LABELS[entry.eventKey]} · All saree categories are Price on request`;
+                                  ? `${EVENT_LABELS[entry.eventKey]} · 1 saree drape included in package · Extra sarees factored into estimate`
+                                  : `${EVENT_LABELS[entry.eventKey]} · Choose your drape categories and quantities for your estimate`;
 
                               return (
                                 <DrapeSelectorPanel
@@ -989,8 +979,8 @@ export function ConsultationSection({
 
                 <p className="field-hint">
                   <Sparkles size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
-                  Tap <strong>Review note</strong> below to inspect your itemized table, download
-                  as an image, and confirm on WhatsApp or call.
+                  Tap <strong>Review note</strong> below to inspect your booking summary,
+                  combined budget estimate, download as an image, and confirm on WhatsApp or call.
                 </p>
               </div>
             </Step>

@@ -38,9 +38,11 @@ export interface ServiceConfig {
   defaultEvents: EventKey[];
   allowMultipleEvents?: boolean;
   stylingRules: Record<StylingOptionKey, StylingRuleState>;
-  /** Numeric "Starting from" base price in INR, or null when Price on request */
+  /** Numeric "Starting from" base price in INR (used on Curated Packages & silent estimation) */
   basePriceInr: number | null;
   priceLabelPrefix?: 'Starting from';
+  /** Extra session charge when Reception & Sangeet are scheduled on two separate dates */
+  splitDateAddonInr?: number;
   /** Per-event full 3-service bundle price (used by Bridesmaid Looks) */
   fullBundlePriceInr?: number;
   /** Number of drapes included per look/event; Reception & Sangeet has date-aware logic */
@@ -51,7 +53,11 @@ export interface ServiceConfig {
 export interface DrapeCategoryConfig {
   id: DrapeCategoryId;
   label: string;
-  pricePerSareeInr: number | null; // null => "Price on request"
+  subtitle: string;
+  /** Standalone Saree Draping rate per saree (used silently in consultation estimation) */
+  standalonePriceInr: number;
+  /** Extra saree add-on rate inside full packages / bridesmaid selections */
+  extraSareePriceInr: number;
   hasCustomText?: boolean;
 }
 
@@ -151,24 +157,51 @@ export const DRAPE_CATEGORIES: DrapeCategoryConfig[] = [
   {
     id: 'traditional',
     label: 'Traditional & Regional Drapes',
-    pricePerSareeInr: null, // Price on request
+    subtitle: 'Kanjeevaram, Gujarati, Madisar & classic regional pleats',
+    standalonePriceInr: 1000,
+    extraSareePriceInr: 800,
   },
   {
     id: 'bridalModern',
     label: 'Bridal & Modern Variations',
-    pricePerSareeInr: null, // Price on request
+    subtitle: 'Sculpted bridal pleats, floating pallu & modern silhouettes',
+    standalonePriceInr: 1200,
+    extraSareePriceInr: 1000,
   },
   {
     id: 'custom',
     label: 'Custom Drapes',
-    pricePerSareeInr: null, // Price on request
+    subtitle: 'Lehenga-style, double drape or custom outfit requirement',
+    standalonePriceInr: 1500,
+    extraSareePriceInr: 1200,
     hasCustomText: true,
   },
 ];
 
 /**
+ * Silent per-option pricing for partial Bridesmaid Looks (when 1 or 2 services are selected).
+ * Selecting all 3 automatically applies the ₹3,000 bundle (saves ₹400 on a standard drape).
+ */
+export const BRIDESMAID_INDIVIDUAL_PRICING = {
+  makeup: 1600,
+  hairstyling: 1000,
+} as const;
+
+/**
+ * Silent Estimation Range parameters for Book a Consultation.
+ * Lower bound matches exact calculated base; upper bound adds ~13% rounded up to nearest ₹500
+ * to leave room for venue timing, hair extensions, fresh florals, or custom drape detailing.
+ */
+export const ESTIMATE_RANGE_CONFIG = {
+  upperBufferMultiplier: 1.13,
+  roundStepInr: 500,
+  minSpreadInr: 200,
+} as const;
+
+/**
  * Exact 8 canonical studio services — single source of truth for Consultation,
  * Packages, Lookbook presets, and BranchedMenu shortcuts.
+ * Launch Rate Card (First 10 Solo Brides · Guduvanchery / Chennai).
  */
 export const BOOKING_SERVICES: ServiceConfig[] = [
   {
@@ -183,7 +216,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'included_locked',
       sareeDraping: 'included_locked',
     },
-    basePriceInr: 15000,
+    basePriceInr: 11500,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'one_per_event',
     isFullPackage: true,
@@ -200,7 +233,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'included_locked',
       sareeDraping: 'included_locked',
     },
-    basePriceInr: 26000,
+    basePriceInr: 19500,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'one_per_event',
     isFullPackage: true,
@@ -217,7 +250,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'included_locked',
       sareeDraping: 'included_locked',
     },
-    basePriceInr: 12000,
+    basePriceInr: 9000,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'one_per_event',
     isFullPackage: true,
@@ -234,7 +267,8 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'included_locked',
       sareeDraping: 'included_locked',
     },
-    basePriceInr: 12000,
+    basePriceInr: 9500,
+    splitDateAddonInr: 7500,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'reception_sangeet_date_aware',
     isFullPackage: true,
@@ -251,7 +285,8 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'disabled',
       sareeDraping: 'selected_locked',
     },
-    basePriceInr: null, // Price on request
+    basePriceInr: 1000,
+    priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'none',
     isFullPackage: false,
   },
@@ -267,7 +302,8 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'selected_locked',
       sareeDraping: 'disabled',
     },
-    basePriceInr: null, // Price on request
+    basePriceInr: 3000,
+    priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'none',
     isFullPackage: false,
   },
@@ -284,7 +320,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'optional',
       sareeDraping: 'optional',
     },
-    basePriceInr: null, // Only full 3-service bundle has fixed starting price
+    basePriceInr: null,
     fullBundlePriceInr: 3000,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'one_on_full_bundle',
@@ -302,7 +338,7 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
       hairstyling: 'disabled',
       sareeDraping: 'disabled',
     },
-    basePriceInr: 2500,
+    basePriceInr: 2000,
     priceLabelPrefix: 'Starting from',
     includedDrapesMode: 'none',
     isFullPackage: false,
@@ -332,8 +368,6 @@ export const BRIDESMAID_SERVICE_OPTIONS: GlideSelectOption[] = BOOKING_SERVICES.
   label: s.name,
   tag: s.shortTag,
 }));
-
-export const EXTRA_SAREE_PRICE_INR: number | null = null; // Price on request
 
 /**
  * Legacy preset mapping -> canonical ServiceId

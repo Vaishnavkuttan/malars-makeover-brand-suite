@@ -339,7 +339,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
       'Natural, skin-matched HD & waterproof bridal makeup',
       'Traditional jasmine braid or floral bun styling',
       'Temple jewellery, netti chutti & jada setting',
-      'Includes 1 pre-pleated saree drape (extra sarees: Price on request)',
+      'Includes 1 pre-pleated saree drape (extra sarees auto-estimated)',
     ],
     presetValue: SERVICE_BY_ID['bridal-muhurtham'].name,
     featured: true,
@@ -354,9 +354,9 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     priceValue: formatInr(SERVICE_BY_ID['two-look-combo'].basePriceInr!),
     highlights: [
       'Two distinct full looks for Muhurtham & Reception',
-      'Natural, skin-matched HD bridal makeup for both events',
-      'Hairstyling & 1 saree drape included per look',
-      'Extra sarees quoted on request',
+      'Saves ₹1,500 vs. booking both ceremonies separately',
+      'Natural, skin-matched HD bridal makeup & hairstyling for both events',
+      'Includes 1 saree drape per look (extra sarees auto-estimated)',
     ],
     presetValue: SERVICE_BY_ID['two-look-combo'].name,
   },
@@ -371,7 +371,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'Undertone-matched HD engagement makeup',
       'Floral braid, sleek bun, or soft waves hairstyling',
-      'Includes 1 saree drape (extra sarees: Price on request)',
+      'Includes 1 saree drape (extra sarees auto-estimated)',
       'Jewellery & lash styling included',
     ],
     presetValue: SERVICE_BY_ID['bridal-engagement'].name,
@@ -387,7 +387,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'Luminous soft-sculpted evening makeup',
       'Textured waves, soft curls, or sleek low bun',
-      '1 drape included on same date (1 per event if dates differ)',
+      '1 drape included on same date (split-date 2nd session auto-estimated)',
       'Lash styling & long-wear lip finish',
     ],
     presetValue: SERVICE_BY_ID['reception-sangeet'].name,
@@ -398,8 +398,8 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: SERVICE_BY_ID['saree-draping'].name,
     idealFor: 'Traditional & regional drapes, bridal & modern variations, and custom drape styles.',
     duration: '30 – 45 mins',
-    priceCaption: 'Custom Quote',
-    priceValue: 'Price on request',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['saree-draping'].basePriceInr!),
     highlights: [
       'Traditional & Regional Drapes (including Classic Gujarati)',
       'Bridal & Modern Variations',
@@ -414,8 +414,8 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     title: SERVICE_BY_ID['party-makeup-hair'].name,
     idealFor: 'Polished makeup and hairstyling for receptions, festive gatherings, and family events.',
     duration: '60 – 90 mins',
-    priceCaption: 'Custom Quote',
-    priceValue: 'Price on request',
+    priceCaption: 'Starting from',
+    priceValue: formatInr(SERVICE_BY_ID['party-makeup-hair'].basePriceInr!),
     highlights: [
       'Breathable, luminous party makeup finish',
       'Custom hairstyling (braids, buns, or soft waves)',
@@ -434,8 +434,8 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     priceValue: `${formatInr(SERVICE_BY_ID['bridesmaid-looks'].fullBundlePriceInr!)} / event`,
     highlights: [
       'Select Makeup, Hairstyling & Saree Draping independently per event',
-      'All 3 selected: ₹3,000 starting bundle (includes 1 saree drape)',
-      '1 or 2 services selected: Price on request',
+      'Complete 3-service bundle includes 1 saree drape (saves ₹400)',
+      'Flexible 1- or 2-service selections estimated automatically',
       'Add up to 3 bridesmaids directly in Book a Consultation',
     ],
     presetValue: SERVICE_BY_ID['bridesmaid-looks'].name,
@@ -499,6 +499,6 @@ export const BRIDAL_FAQS: FaqItem[] = [
     id: 'faq-pricing',
     question: 'How do I receive a quote and confirm my booking?',
     answer:
-      'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will see an itemized summary table, estimated total, and cancellation cutoff date—ready to download as an image or send directly on WhatsApp.',
+      'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive a complete booking summary, a combined estimated budget range, and your cancellation cutoff date—ready to download as an image or send directly on WhatsApp.',
   },
 ];

@@ -1,7 +1,9 @@
 import {
   BOOKING_ASSUMPTIONS,
+  BRIDESMAID_INDIVIDUAL_PRICING,
   DEFAULT_SLOT_BY_EVENT,
   DRAPE_CATEGORIES,
+  ESTIMATE_RANGE_CONFIG,
   EVENT_LABELS,
   SERVICE_BY_ID,
   TIME_SLOTS,
@@ -67,10 +69,9 @@ export interface SummaryRow {
   timeDisplay: string;
   stylingDisplay: string;
   drapeDisplay: string;
-  priceDisplay: string;
-  numericChargeInr: number | null;
+  /** Internal numeric contribution kept silent (never shown per-row to the client) */
+  internalEstimateInr: number;
   isPackageIncludedRow?: boolean;
-  hasPriceOnRequest: boolean;
 }
 
 export interface CancellationSummary {
@@ -94,9 +95,11 @@ export interface BookingSummary {
   rows: SummaryRow[];
   venueDisplay: string;
   clientNameDisplay: string;
-  knownTotalInr: number;
-  hasKnownPrices: boolean;
-  hasPriceOnRequest: boolean;
+  estimateMinInr: number;
+  estimateMaxInr: number;
+  hasCustomDrapes: boolean;
+  hasSplitReceptionSangeet: boolean;
+  estimateRangeDisplay: string;
   totalDisplay: string;
   totalNote: string;
   cancellation: CancellationSummary;
@@ -545,6 +548,35 @@ export function formatStylingSelection(styling: EventStylingState): string {
   return chosen.length > 0 ? chosen.join(', ') : 'None selected';
 }
 
+export function calculateDrapeCostInr(
+  drapes: DrapeSelection,
+  mode: 'standalone' | 'extra_or_bridesmaid',
+  includedCount: number
+): number {
+  const unitPrices: number[] = [];
+  for (const cat of DRAPE_CATEGORIES) {
+    const qty = drapes[cat.id];
+    const rate = mode === 'standalone' ? cat.standalonePriceInr : cat.extraSareePriceInr;
+    for (let i = 0; i < qty; i += 1) {
+      unitPrices.push(rate);
+    }
+  }
+  unitPrices.sort((a, b) => a - b);
+  const chargeable = unitPrices.slice(Math.max(0, includedCount));
+  return chargeable.reduce((sum, val) => sum + val, 0);
+}
+
+export function computeEstimateRange(exactBaseInr: number): { minInr: number; maxInr: number } {
+  if (exactBaseInr <= 0) {
+    return { minInr: 0, maxInr: 0 };
+  }
+  const { upperBufferMultiplier, roundStepInr, minSpreadInr } = ESTIMATE_RANGE_CONFIG;
+  const rawUpper = exactBaseInr * upperBufferMultiplier;
+  const roundedUpper = Math.ceil(rawUpper / roundStepInr) * roundStepInr;
+  const maxInr = Math.max(roundedUpper, exactBaseInr + minSpreadInr);
+  return { minInr: exactBaseInr, maxInr };
+}
+
 export function buildBookingSummary(
   state: ConsultationState,
   todayIst: string = getTodayIstIso()
@@ -556,11 +588,12 @@ export function buildBookingSummary(
   const rows: SummaryRow[] = [];
   const validationIssues: ValidationIssue[] = [];
   const allDates: string[] = [];
-  let knownTotalInr = 0;
-  let hasKnownPrices = false;
-  let hasPriceOnRequest = false;
+  let silentTotalInr = 0;
+  let hasCustomDrapes = false;
 
   const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride);
+  const hasSplitReceptionSangeet =
+    state.bride.serviceId === 'reception-sangeet' && !sameDateRecSangeet;
 
   for (const person of people) {
     const svc = SERVICE_BY_ID[person.serviceId];
@@ -598,6 +631,9 @@ export function buildBookingSummary(
 
       const effectiveDrapes = isSharedSangeetRow ? createEmptyDrapes() : entry.drapes;
       const totalDrapeQty = getTotalDrapes(effectiveDrapes);
+      if (entry.styling.sareeDraping && !isSharedSangeetRow && effectiveDrapes.custom > 0) {
+        hasCustomDrapes = true;
+      }
 
       if (entry.styling.sareeDraping && !isSharedSangeetRow) {
         if (
@@ -611,62 +647,54 @@ export function buildBookingSummary(
         }
       }
 
-      // Compute price & extra sarees for this row
-      let priceDisplay = 'Price on request';
-      let numericChargeInr: number | null = null;
-      let rowHasPor = false;
+      // Silent internal estimate calculation (individual per-row prices are intentionally not displayed)
+      let rowEstimateInr = 0;
       let isPackageIncludedRow = false;
 
       if (svc.isFullPackage && svc.basePriceInr !== null) {
         const includedDrapes = isSharedSangeetRow ? 0 : 1;
-        const extraSarees = isSharedSangeetRow ? 0 : Math.max(0, totalDrapeQty - includedDrapes);
+        const extraDrapeCharge = isSharedSangeetRow
+          ? 0
+          : calculateDrapeCostInr(effectiveDrapes, 'extra_or_bridesmaid', includedDrapes);
 
         if (eventIdx === 0) {
-          numericChargeInr = svc.basePriceInr;
-          knownTotalInr += svc.basePriceInr;
-          hasKnownPrices = true;
-          priceDisplay = `Starting from ${formatInr(svc.basePriceInr)}`;
+          rowEstimateInr = svc.basePriceInr + extraDrapeCharge;
+        } else if (
+          person.role === 'bride' &&
+          person.serviceId === 'reception-sangeet' &&
+          !sameDateRecSangeet &&
+          svc.splitDateAddonInr
+        ) {
+          // Separate date for Sangeet adds the second session + any extra sarees beyond its 1 included drape
+          rowEstimateInr = svc.splitDateAddonInr + extraDrapeCharge;
         } else {
           isPackageIncludedRow = true;
-          numericChargeInr = null;
-          priceDisplay = 'Included in package';
-        }
-
-        if (extraSarees > 0) {
-          rowHasPor = true;
-          hasPriceOnRequest = true;
-          priceDisplay += ` + ${extraSarees} extra saree${extraSarees > 1 ? 's' : ''} (Price on request)`;
+          rowEstimateInr = extraDrapeCharge;
         }
       } else if (person.serviceId === 'bridal-trial' && svc.basePriceInr !== null) {
-        numericChargeInr = svc.basePriceInr;
-        knownTotalInr += svc.basePriceInr;
-        hasKnownPrices = true;
-        priceDisplay = `Starting from ${formatInr(svc.basePriceInr)}`;
+        rowEstimateInr = svc.basePriceInr;
+      } else if (person.serviceId === 'party-makeup-hair' && svc.basePriceInr !== null) {
+        rowEstimateInr = svc.basePriceInr;
+      } else if (person.serviceId === 'saree-draping') {
+        rowEstimateInr = calculateDrapeCostInr(effectiveDrapes, 'standalone', 0);
       } else if (person.serviceId === 'bridesmaid-looks') {
         const allThree =
           entry.styling.makeup && entry.styling.hairstyling && entry.styling.sareeDraping;
         if (allThree && svc.fullBundlePriceInr) {
-          numericChargeInr = svc.fullBundlePriceInr;
-          knownTotalInr += svc.fullBundlePriceInr;
-          hasKnownPrices = true;
-          const extraSarees = Math.max(0, totalDrapeQty - 1);
-          priceDisplay = `Starting from ${formatInr(svc.fullBundlePriceInr)}`;
-          if (extraSarees > 0) {
-            rowHasPor = true;
-            hasPriceOnRequest = true;
-            priceDisplay += ` + ${extraSarees} extra saree${extraSarees > 1 ? 's' : ''} (Price on request)`;
-          }
+          const extraDrapeCharge = calculateDrapeCostInr(effectiveDrapes, 'extra_or_bridesmaid', 1);
+          rowEstimateInr = svc.fullBundlePriceInr + extraDrapeCharge;
         } else {
-          rowHasPor = true;
-          hasPriceOnRequest = true;
-          priceDisplay = 'Price on request';
+          let partial = 0;
+          if (entry.styling.makeup) partial += BRIDESMAID_INDIVIDUAL_PRICING.makeup;
+          if (entry.styling.hairstyling) partial += BRIDESMAID_INDIVIDUAL_PRICING.hairstyling;
+          if (entry.styling.sareeDraping) {
+            partial += calculateDrapeCostInr(effectiveDrapes, 'extra_or_bridesmaid', 0);
+          }
+          rowEstimateInr = partial;
         }
-      } else {
-        // Saree Draping (Traditional/Modern) and Party Makeup & Hairstyling -> Price on request
-        rowHasPor = true;
-        hasPriceOnRequest = true;
-        priceDisplay = 'Price on request';
       }
+
+      silentTotalInr += rowEstimateInr;
 
       const drapeDisplay = !entry.styling.sareeDraping
         ? '—'
@@ -688,29 +716,37 @@ export function buildBookingSummary(
         timeDisplay: `${slotCfg.label} · Ready by ${schedule.readyBy}`,
         stylingDisplay: formatStylingSelection(entry.styling),
         drapeDisplay,
-        priceDisplay,
-        numericChargeInr,
+        internalEstimateInr: rowEstimateInr,
         isPackageIncludedRow,
-        hasPriceOnRequest: rowHasPor,
       });
     });
   }
 
+  const { minInr, maxInr } = computeEstimateRange(silentTotalInr);
+  let estimateRangeDisplay: string;
   let totalDisplay: string;
   let totalNote: string;
 
-  if (hasKnownPrices && hasPriceOnRequest) {
-    totalDisplay = `Estimated Total: Starting from ${formatInr(knownTotalInr)}`;
-    totalNote =
-      'Excludes "Price on request" items (custom/extra sarees, standalone draping, party or partial bridesmaid selections). Final quote confirmed on WhatsApp or call.';
-  } else if (hasKnownPrices) {
-    totalDisplay = `Estimated Total: Starting from ${formatInr(knownTotalInr)}`;
-    totalNote =
-      'Estimate based on "Starting from" package rates. Final quote confirmed after reviewing venue and ceremony details.';
+  if (minInr > 0) {
+    estimateRangeDisplay = `${formatInr(minInr)} – ${formatInr(maxInr)}`;
+    totalDisplay = `Estimated Budget: ${estimateRangeDisplay}`;
+    const noteParts: string[] = [
+      'Combined estimate tailored to your selected services, dates, entourage, and saree count.',
+    ];
+    if (hasSplitReceptionSangeet) {
+      noteParts.push('Includes two separate event sessions for Reception and Sangeet on different dates.');
+    }
+    if (hasCustomDrapes) {
+      noteParts.push('Custom drape styling, travel/venue timing, and fresh florals are finalized on WhatsApp.');
+    } else {
+      noteParts.push('Final quote confirmed on WhatsApp after reviewing venue location, hair accessories, and ceremony timing.');
+    }
+    totalNote = noteParts.join(' ');
   } else {
-    totalDisplay = 'Estimated Total: Price on request';
+    estimateRangeDisplay = 'Pending selection';
+    totalDisplay = 'Estimated Budget: Pending selection';
     totalNote =
-      'All selected items are "Price on request" and excluded from a fixed numeric total (never ₹0). Final quote confirmed on WhatsApp or call.';
+      'Select at least one styling option for every listed ceremony to calculate your combined consultation estimate.';
   }
 
   const cancellation = evaluateCancellationPolicy(allDates, todayIst);
@@ -719,9 +755,11 @@ export function buildBookingSummary(
     rows,
     venueDisplay: state.venueCity.trim() || 'Not specified yet',
     clientNameDisplay: state.clientName.trim() || 'Not provided',
-    knownTotalInr,
-    hasKnownPrices,
-    hasPriceOnRequest,
+    estimateMinInr: minInr,
+    estimateMaxInr: maxInr,
+    hasCustomDrapes,
+    hasSplitReceptionSangeet,
+    estimateRangeDisplay,
     totalDisplay,
     totalNote,
     cancellation,
@@ -733,6 +771,7 @@ export function buildBookingSummary(
 /**
  * Single shared formatter for BOTH the on-screen WhatsApp Note Preview
  * and the URL-encoded https://wa.me/... message.
+ * Individual per-service prices are intentionally omitted; only the combined Estimated Budget is shared.
  */
 export function buildWhatsAppNote(summary: BookingSummary): string {
   const lines: string[] = [
@@ -756,14 +795,11 @@ export function buildWhatsAppNote(summary: BookingSummary): string {
     if (row.drapeDisplay !== '—') {
       lines.push(`   • Saree Draping: ${row.drapeDisplay}`);
     }
-    lines.push(`   • Price: ${row.priceDisplay}`);
   });
 
   lines.push('');
   lines.push(summary.totalDisplay);
-  if (summary.hasPriceOnRequest) {
-    lines.push(`Note: ${summary.totalNote}`);
-  }
+  lines.push(`Note: ${summary.totalNote}`);
 
   lines.push('');
   lines.push(`Cancellation Policy: ${summary.cancellation.headline}`);
