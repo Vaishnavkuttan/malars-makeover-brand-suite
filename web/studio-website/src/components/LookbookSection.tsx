@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Expand, Instagram } from 'lucide-react';
 import MagicBento from './reactbits/MagicBento/MagicBento';
-import { LookbookLightbox } from './LookbookLightbox';
 import {
   BENTO_FEATURES,
   BRIDAL_TIMELINE,
@@ -10,6 +9,10 @@ import {
   LOOKBOOK_ITEMS,
   type LookCategory,
 } from '../data/studioData';
+
+const LazyLookbookLightbox = React.lazy(() =>
+  import('./LookbookLightbox').then((m) => ({ default: m.LookbookLightbox }))
+);
 
 interface LookbookSectionProps {
   onSelectPreset: (preset: string) => void;
@@ -26,7 +29,12 @@ function readInitialFilter(): LookCategory {
 export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
   const [lookFilter, setLookFilter] = useState<LookCategory>(readInitialFilter);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const preloadLightbox = () => {
+    void import('./LookbookLightbox');
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -49,6 +57,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
 
   const openLightbox = (index: number, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
+    setHasOpenedLightbox(true);
     setLightboxIdx(index);
   };
 
@@ -120,6 +129,8 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                   type="button"
                   className="look-card__media-btn"
                   aria-label={`Inspect ${look.title} full size`}
+                  onMouseEnter={preloadLightbox}
+                  onFocus={preloadLightbox}
                   onClick={(e) => openLightbox(idx, e.currentTarget)}
                 >
                   <img
@@ -204,13 +215,17 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
         </div>
       </div>
 
-      <LookbookLightbox
-        items={filteredLooks}
-        activeIndex={lightboxIdx}
-        onClose={closeLightbox}
-        onNavigate={setLightboxIdx}
-        onRequestLook={onSelectPreset}
-      />
+      {hasOpenedLightbox && (
+        <React.Suspense fallback={null}>
+          <LazyLookbookLightbox
+            items={filteredLooks}
+            activeIndex={lightboxIdx}
+            onClose={closeLightbox}
+            onNavigate={setLightboxIdx}
+            onRequestLook={onSelectPreset}
+          />
+        </React.Suspense>
+      )}
     </section>
   );
 }

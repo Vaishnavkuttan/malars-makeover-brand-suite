@@ -95,6 +95,12 @@ html {
   max-width: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 section[id],
 .process-block[id] {
   scroll-margin-top: 4.75rem;
@@ -118,6 +124,9 @@ body {
   background: var(--surface-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;

@@ -21,6 +21,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             width={1024}
             height={640}
             fetchPriority="high"
+            decoding="sync"
           />
           <div className="hero-bg-scrim" />
         </div>
@@ -37,6 +38,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             alt="Malar’s Makeover Studio butterfly emblem and wordmark"
             width={204}
             height={250}
+            decoding="async"
           />
 
           <h1 className="hero-title" id="hero-title">

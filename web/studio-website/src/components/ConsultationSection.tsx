@@ -48,7 +48,6 @@ import {
   type PersonBooking,
   type PersonEventEntry,
 } from '../utils/bookingLogic';
-import { downloadSummaryAsPng } from '../utils/exportSummaryImage';
 
 interface ConsultationSectionProps {
   state: ConsultationState;
@@ -161,6 +160,7 @@ export function ConsultationSection({
       description: 'Rendering your full consultation summary image.',
     });
     try {
+      const { downloadSummaryAsPng } = await import('../utils/exportSummaryImage');
       await downloadSummaryAsPng(summary);
       setDownloadStatus('Summary PNG saved');
       updateToast(toastId, {
