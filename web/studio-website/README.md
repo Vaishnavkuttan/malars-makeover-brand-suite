@@ -24,6 +24,18 @@ This folder is the dedicated Antigravity workspace for the existing Malar's Make
 | [QA_CHECKLIST.md](docs/QA_CHECKLIST.md) | Master audit prompts, test plan, legal/privacy and compliance audit |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Tools, SDLC, delivery workflow, priorities and Antigravity operating rules |
 
+## Confirmed business identity and contact details
+
+Owner-provided details (14 December 2026):
+
+- Brand/business name: **Malar's Makeover Studio**
+- Artist/owner name: **Malarvizhi**
+- Instagram: https://www.instagram.com/malarsmakeover/
+- Phone / WhatsApp contact supplied: **+91 6382196722**
+- Location/service-area wording: **Chennai, India; Guduvanchery, Chennai; open to travel.**
+
+Use the supplied contact details consistently where appropriate. Before publishing a click-to-WhatsApp action, verify the number is WhatsApp-enabled and that the existing link opens the intended conversation. Do not invent a street address, postal code, opening hours, email address or travel radius. “Open to travel” does not imply unlimited coverage; confirm travel availability and charges for each enquiry.
+
 ## Existing application facts
 
 Verified from the current repository at the time these documents were prepared:
