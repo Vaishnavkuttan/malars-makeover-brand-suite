@@ -146,3 +146,20 @@ Do not promise a particular number of bookings, rankings or revenue from a desig
 - Whether analytics/cookie consent is required for the final chosen tools and deployment setup.
 
 Record decisions in this document or a dated decision log. Do not silently infer them.
+
+## 10. Owner-confirmed business identity and contact details
+
+The owner supplied these details on 14 December 2026. Treat them as the current source of truth unless the owner updates them:
+
+| Field | Confirmed detail |
+|---|---|
+| Business name | **Malar's Makeover Studio** |
+| Artist/owner | **Malarvizhi** |
+| Phone | **+91 6382196722** |
+| Instagram | https://www.instagram.com/malarsmakeover/ |
+| Location wording | **Chennai, India; Guduvanchery, Chennai** |
+| Travel | **Open to travel**; destination availability and charges must be confirmed per enquiry |
+
+The phone number was supplied as a contact number. Verify that it is WhatsApp-enabled before using a WhatsApp-specific label or deep link. Do not invent a full street address, postal code, email, opening hours, travel radius or travel fee. Do not publish a precise map pin without an owner-approved address or coordinates.
+
+If existing source constants differ from these owner-confirmed details, report the discrepancy and obtain approval before changing the website's public contact data.
