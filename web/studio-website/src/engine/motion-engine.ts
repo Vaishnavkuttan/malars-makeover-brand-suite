@@ -1051,39 +1051,6 @@ export function renderExtraMotion(ctx: CanvasRenderingContext2D, opts: RenderSce
   if (lockup === 'vertical') {
     emblem(ctx, palette, p);
     verticalText(ctx, palette, p);
-    if (motion === 'grand') {
-      const frameProg = easeOutCubic(subProg(p, 0.78, 1.0));
-      if (frameProg > 0.01) {
-        const pad = 16;
-        const size = LOGICAL_SIZE - pad * 2;
-        const half = size / 2;
-        const perim = size * 2;
-        const drawn = perim * frameProg;
-        ctx.save();
-        ctx.strokeStyle = hexToRgba(palette.gold, 0.42 * frameProg);
-        ctx.lineWidth = 1;
-        // Symmetrical left & right hairline trace from top-center to bottom-center
-        for (const dir of [-1, 1]) {
-          let rem = drawn;
-          ctx.beginPath();
-          ctx.moveTo(LOGICAL_SIZE / 2, pad);
-          const topSeg = Math.min(rem, half);
-          ctx.lineTo(LOGICAL_SIZE / 2 + dir * topSeg, pad);
-          rem -= topSeg;
-          if (rem > 0) {
-            const sideSeg = Math.min(rem, size);
-            ctx.lineTo(LOGICAL_SIZE / 2 + dir * half, pad + sideSeg);
-            rem -= sideSeg;
-          }
-          if (rem > 0) {
-            const botSeg = Math.min(rem, half);
-            ctx.lineTo(LOGICAL_SIZE / 2 + dir * (half - botSeg), pad + size);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-    }
   } else if (lockup === 'horizontal') {
     ctx.font = "600 24px 'Cinzel', Georgia, serif";
     const mainW = measureSpacedText(ctx, "MALAR'S", 5.0);
