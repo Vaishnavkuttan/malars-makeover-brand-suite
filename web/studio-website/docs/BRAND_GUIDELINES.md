@@ -25,11 +25,13 @@ Owner supplied these details on 14 December 2026:
 | Local area | Guduvanchery, Chennai |
 | Travel | Open to travel |
 
-Use the phone as the supplied contact number. Before calling it a WhatsApp number or publishing a WhatsApp deep link, verify that WhatsApp is active on it and test the actual link. Do not invent an email, postal address, postcode, opening hours, travel radius or travel charge. “Open to travel” means travel enquiries can be made; availability and cost still need confirmation.
+Use the phone as the supplied contact number. The owner confirmed it is on WhatsApp; test the actual deep link before publishing it. Do not invent an email, postal address, postcode, opening hours, travel radius or travel charge. “Open to travel” means travel enquiries can be made; availability and cost still need confirmation.
 
 ## 3. Official visual identity
 
 The repository includes an official brand asset pack and logo guide. Use supplied production artwork, not a recreated logo. The official guide is authoritative for logo variants, background use and construction.
+
+The logo is a butterfly-"M" crest, documented in the "Malar's Makeover Studio" logo guide (16 pages, Edition 2026). A maroon `favicon.svg` is also available.
 
 Project brand palette:
 

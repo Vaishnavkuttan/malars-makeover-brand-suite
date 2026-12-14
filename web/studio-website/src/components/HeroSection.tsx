@@ -64,7 +64,7 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
               baseColor="#8a6a12"
               onClick={onBookClick}
             >
-              Book via WhatsApp
+              Book Consultation
             </SpecularButton>
             <SpecularButton
               size="md"

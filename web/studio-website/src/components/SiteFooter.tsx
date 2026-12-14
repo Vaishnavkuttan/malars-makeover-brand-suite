@@ -34,6 +34,33 @@ export function SiteFooter({ whatsappHref }: SiteFooterProps) {
             Back to top <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
+
+        <details className="footer-legal" id="privacy-terms">
+          <summary className="footer-legal__summary">
+            Privacy Notice &amp; Booking Terms
+          </summary>
+          <div className="footer-legal__body">
+            <p>
+              <strong>Enquiry vs. Confirmed Booking:</strong> Submitting a consultation summary or
+              opening WhatsApp is an availability enquiry, not a confirmed booking. Your date is
+              locked only after Malar&apos;s Makeover Studio confirms availability and receives the
+              30% booking advance.
+            </p>
+            <p>
+              <strong>Cancellation Policy:</strong> Cancellations are allowed up to and including 7
+              days before the earliest event date (IST), and not after (6 days or fewer before the
+              event is non-cancellable).
+            </p>
+            <p>
+              <strong>Privacy &amp; Data Use:</strong> Your consultation details (name, venue/city,
+              dates, and service selections) remain in your browser and are only formatted into your
+              local PNG download or WhatsApp message when you choose to share them. This site uses
+              no third-party analytics, session replay, or tracking cookies (only your theme
+              preference is saved in browser storage). For privacy or data-correction requests,
+              contact {PHONE_DISPLAY} or @malarsmakeover on Instagram.
+            </p>
+          </div>
+        </details>
       </footer>
 
       {/* Mobile-only Sticky Booking Bar for Thumb-Friendly WhatsApp/Call Access */}

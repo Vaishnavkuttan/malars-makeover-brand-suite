@@ -810,6 +810,12 @@ export function ConsultationSection({
                   </label>
                 </div>
 
+                <p className="consultation-privacy-note">
+                  Your enquiry details stay in your browser until you download the summary PNG or
+                  open WhatsApp. An enquiry is not a confirmed booking.{' '}
+                  <a href="#privacy-terms">Privacy &amp; Booking Terms</a>
+                </p>
+
                 <div className="stepper-complete-actions">
                   <button
                     type="button"

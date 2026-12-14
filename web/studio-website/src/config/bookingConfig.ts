@@ -106,14 +106,15 @@ export interface TimeSlotConfig {
  */
 export const BOOKING_ASSUMPTIONS = {
   timezone: 'Asia/Kolkata',
-  cancellationCutoffDays: 7, // Exactly 7 days before counts as locked
+  cancellationCutoffDays: 7, // Allowed up to and including 7 days before; locked at < 7 days (6 days or fewer)
   confirmationAdvancePercent: 30, // 30% advance required to confirm order after consultation
   minBridesmaids: 1,
   maxBridesmaids: 3,
   minSareeQtyPerEvent: 1,
   maxSareeQtyPerEvent: 10,
   ackServicesText: 'I have checked my selected services and occasions',
-  ackCancellationText: 'I understand I cannot cancel within 7 days of the event date',
+  ackCancellationText:
+    'I understand cancellations are allowed up to and including 7 days before the event date, and not after',
 } as const;
 
 export const SECTION_LABELS: Record<BookingSectionId, string> = {

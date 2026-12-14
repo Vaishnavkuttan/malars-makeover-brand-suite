@@ -105,7 +105,7 @@ Owner-confirmed public details:
 - Instagram: https://www.instagram.com/malarsmakeover/
 - Location wording: Chennai, India; Guduvanchery, Chennai; open to travel.
 
-Verify the phone is WhatsApp-enabled before implementing a WhatsApp deep link. A control labelled “WhatsApp” must open WhatsApp; it must not merely scroll to the consultation section. A “Book consultation” or “Start enquiry” button may scroll to the form. The label must match the action.
+The owner confirmed the phone is on WhatsApp; test any WhatsApp deep link. A control labelled “WhatsApp” must open WhatsApp; it must not merely scroll to the consultation section. A “Book consultation” or “Start enquiry” button may scroll to the form. The label must match the action.
 
 Do not invent email, street address, postal code, business hours, exact travel radius or travel fees. If existing code constants conflict with owner-confirmed details, report the discrepancy before changing them.
 

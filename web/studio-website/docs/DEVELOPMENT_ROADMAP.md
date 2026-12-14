@@ -64,36 +64,34 @@
 - Monitor Search Console and performance.
 - Keep rollback path.
 
-## 3. Tools from “12 Tools behind a real site” — known evaluation
+## 3. Evaluation of "Twelve tools behind a real site"
 
-The PDF was discussed earlier, but the complete exact list of twelve tool names is not present in the currently accessible text. The following are the tools explicitly identified in the earlier review. This is **not an exhaustive verified classification of all twelve**; reopen the original PDF to complete the remaining entries without guessing.
+Source: AI with Vimal guide (saved 12 December 2026). Its method: list what users do, turn each action into a feature, and give each feature one tool. This site has no login, database or online payment.
 
-### Must-have baseline
-
-| Tool | Role | Project decision |
+| Tool | Job in the guide | Verdict for this project |
 |---|---|---|
-| Google Lighthouse | Local performance, accessibility, SEO and best-practice audits | Must-have; run at meaningful milestones |
-| PageSpeed Insights | Performance diagnostics and Core Web Vitals data | Must-have baseline |
-| Figma | Wireframes, visual design and review | Must-have when shared design review is needed |
-| Google Search Console | Indexing and organic search monitoring | Must-have after production site verification |
+| Claude Code | Writes code | Not required; Antigravity fills this role |
+| GitHub | Version history and checks | Must have (already used). Useful addition: a build check on each change |
+| Netlify | Hosting | Optional; see hosting note |
+| GoDaddy | Domain | Optional; a custom domain from any registrar |
+| Supabase | Login and database | Not required |
+| Resend | Automated email | Not required |
+| Zoho Mail | Business inbox | Optional, if a business email is wanted |
+| Cloudflare Turnstile | Bot check | Not required; no server-side form |
+| Cloudflare R2 | Database backups | Not required |
+| PostHog | Analytics | Optional later, after privacy review; do not overlap with Clarity |
+| Stripe | Card payments | Not required; compare India-friendly providers if payments are added |
+| Smallest AI | Speech to text | Not required |
 
-### Useful when needed
+**Hosting note:** GitHub Pages limits say it is not for running an online business or e-commerce site, or sites primarily facilitating commercial transactions. Owner to decide whether an enquiry site is acceptable there or should move (for example to Netlify) after checking that host's terms. Source: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
 
-| Tool | Role | Project decision |
-|---|---|---|
-| Microsoft Clarity | Heatmaps and session-replay-style insights | Useful, but only after privacy, consent, masking, retention and sensitive form-field handling review |
-| BrowserStack | Cross-browser/device testing | Useful if the available local device/browser matrix has a real gap |
+### Other tools used in quality checks
 
-### Optional or not currently justified
+Lighthouse, PageSpeed Insights and Google Search Console are must-have. Figma is must-have when shared design review is needed. BrowserStack and Microsoft Clarity are useful only when a real need exists (Clarity needs privacy review first).
 
-- Duplicate analytics products that overlap in purpose.
-- A second frontend framework or migration away from React/Vite.
-- A backend/CMS when the static website and enquiry workflow meet approved needs.
-- Paid device-testing subscriptions before a coverage gap is demonstrated.
-- Multiple overlapping heatmap/session replay tools.
-- AI image-generation for bride/model/client portfolio imagery — explicitly not allowed.
+### Open-source alternatives and Antigravity plugins
 
-Do not label the six unidentified PDF tools “not required”; their names and purpose must be checked in the source PDF first.
+None are needed for launch. Cal.com (booking calendar) and Chatwoot (shared inbox) may be revisited if enquiry volume grows. Do not use AI image generators for people. Do not install autonomous-loop plugins during audit-first work.
 
 ## 4. Recommended working tool stack
 
@@ -177,10 +175,10 @@ A stage is done only when:
 
 ## 10. Outstanding owner inputs
 
-- Original “12 Tools behind a real site.pdf” for exact item-by-item classification of all twelve tools.
+- Decision on the GitHub Pages hosting note in section 3.
 - Current approved rate card and package inclusions.
 - Final booking advance, cancellation, rescheduling and refund policy.
-- Confirmation that +91 6382196722 is WhatsApp-enabled.
+- Test of the final WhatsApp link (number confirmed as on WhatsApp).
 - Approved travel coverage/charges.
 - Whether a full public postal address or email should be displayed.
 - Permission-cleared portfolio photos and testimonials.

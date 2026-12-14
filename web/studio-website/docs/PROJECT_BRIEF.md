@@ -132,20 +132,20 @@ Track measurable outcomes only when analytics/measurement is properly configured
 
 Do not promise a particular number of bookings, rankings or revenue from a design or SEO change.
 
-## 9. Open decisions to resolve with the owner
+## 9. Owner decisions log (14 December 2026)
 
+Confirmed by owner on 14 December 2026:
+- **30% booking advance**: Approved to keep in UI and calculations.
+- **Current INR rates & packages**: Current rates in `src/config/bookingConfig.ts` and `src/data/studioData.ts` approved.
+- **Credentials & artist name**: `"Malarvizhi M."` and `"Plush Academy, Chennai (ISO 9001:2015 certified academy)"` approved for public display.
+- **Intro animation**: Keep intro animation, with direct section hash links preserved.
+- **Cancellation policy**: Allowed up to and including 7 days before the event (`daysUntil < 7` locked).
+
+Still open / optional for future review:
 - Final approved business name casing and wording.
-- Approved service list and exact inclusions.
-- Current written rate card and package terms.
-- Final booking advance, cancellation/rescheduling and refund terms.
-- Exact service area and travel charges.
-- Final phone/WhatsApp, email, address and social links.
-- Whether the intro animation should remain, be shortened or be removed.
-- Which testimonials and portfolio assets have documented permission.
+- Exact travel charges per destination (currently confirmed per enquiry).
 - Whether separate page routes are needed or a single-page section structure remains preferred.
-- Whether analytics/cookie consent is required for the final chosen tools and deployment setup.
-
-Record decisions in this document or a dated decision log. Do not silently infer them.
+- Whether analytics/cookie consent is required if optional tracking is added later.
 
 ## 10. Owner-confirmed business identity and contact details
 
@@ -160,6 +160,6 @@ The owner supplied these details on 14 December 2026. Treat them as the current 
 | Location wording | **Chennai, India; Guduvanchery, Chennai** |
 | Travel | **Open to travel**; destination availability and charges must be confirmed per enquiry |
 
-The phone number was supplied as a contact number. Verify that it is WhatsApp-enabled before using a WhatsApp-specific label or deep link. Do not invent a full street address, postal code, email, opening hours, travel radius or travel fee. Do not publish a precise map pin without an owner-approved address or coordinates.
+The phone number was supplied as a contact number. The owner confirmed it is on WhatsApp; test the deep link before release. Do not invent a full street address, postal code, email, opening hours, travel radius or travel fee. Do not publish a precise map pin without an owner-approved address or coordinates.
 
 If existing source constants differ from these owner-confirmed details, report the discrepancy and obtain approval before changing the website's public contact data.

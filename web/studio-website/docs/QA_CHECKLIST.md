@@ -258,6 +258,9 @@ This is a practical issue-spotting checklist, not legal advice or a certificatio
 | Service selection | Choose each preset | Correct consultation state |
 | Booking state | Change event/date/time/options | Summary updates accurately |
 | Price logic | Test bundles, split dates, extras and custom options | Results match owner-approved rules |
+| Bridesmaid limit | Select 3, then try a 4th | 3 accepted with or without Bride; 4th blocked with a clear message |
+| Acknowledgement | Confirm without acknowledging | Confirmation blocked; reason shown |
+| Cancellation notice | Check event dates 6, 7 and 8 days away | 6 days: cancellation not allowed; 7 and 8 days: allowed |
 | Validation | Submit missing/invalid fields | Clear errors; data preserved |
 | WhatsApp | Activate contact and consultation actions | Correct verified destination and encoded message |
 | Privacy | Inspect network and third-party scripts | No unnecessary personal data transmitted |

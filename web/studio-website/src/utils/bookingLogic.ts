@@ -625,17 +625,17 @@ export function evaluateCancellationPolicy(
       isLocked: false,
       headline: '7-day cancellation policy applies',
       detail:
-        'Bookings cannot be cancelled within 7 days of the earliest event date (exactly 7 days before counts as locked, India time). Select your event date(s) to see the exact cutoff date.',
+        'Cancellations are allowed up to and including 7 days before the earliest event date, and not after (6 days or fewer is locked, India time). Select your event date(s) to see the exact cutoff date.',
     };
   }
 
   const earliest = validDates[0];
   const earliestDisplay = formatCalendarDate(earliest);
   const daysUntil = diffCalendarDays(todayIst, earliest) ?? 0;
-  // Cutoff: 7 days or less counts as locked -> last cancellable day is 8 days before event
-  const lastCancelIso = addCalendarDays(earliest, -(BOOKING_ASSUMPTIONS.cancellationCutoffDays + 1));
+  // Cutoff: allowed up to and including 7 days before event; locked when fewer than 7 days remain
+  const lastCancelIso = addCalendarDays(earliest, -BOOKING_ASSUMPTIONS.cancellationCutoffDays);
   const lastCancelDisplay = formatCalendarDate(lastCancelIso);
-  const isLocked = daysUntil <= BOOKING_ASSUMPTIONS.cancellationCutoffDays;
+  const isLocked = daysUntil < BOOKING_ASSUMPTIONS.cancellationCutoffDays;
 
   if (isLocked) {
     const timingDesc =
@@ -655,7 +655,7 @@ export function evaluateCancellationPolicy(
       daysUntil,
       isLocked: true,
       headline: 'Non-cancellable once confirmed',
-      detail: `Your earliest event (${earliestDisplay}) is ${timingDesc} — within the 7-day lock window (last cancellation date was ${lastCancelDisplay}, IST). This booking cannot be cancelled once confirmed.`,
+      detail: `Your earliest event (${earliestDisplay}) is ${timingDesc} — fewer than 7 days away (last cancellation date was ${lastCancelDisplay}, IST). This booking cannot be cancelled once confirmed.`,
     };
   }
 
@@ -668,7 +668,7 @@ export function evaluateCancellationPolicy(
     daysUntil,
     isLocked: false,
     headline: `Last cancellation date: ${lastCancelDisplay}`,
-    detail: `Free cancellation up to ${lastCancelDisplay} (IST). Starting 7 days before your earliest event (${earliestDisplay}), the booking is locked and non-cancellable.`,
+    detail: `Free cancellation up to and including ${lastCancelDisplay} (IST) — 7 days before your earliest event (${earliestDisplay}). Fewer than 7 days before the event, the booking is locked and non-cancellable.`,
   };
 }
 

@@ -4,7 +4,7 @@ This folder is the dedicated Antigravity workspace for the existing Malar's Make
 
 ## Start here
 
-1. Read this file.
+1. Read [AGENTS.md](AGENTS.md) and this file.
 2. Read all nine documents in [docs/](docs/).
 3. Inspect the current source code before proposing implementation changes.
 4. Treat the repository's official brand assets and logo guide as authoritative for brand identity.
@@ -31,10 +31,10 @@ Owner-provided details (14 December 2026):
 - Brand/business name: **Malar's Makeover Studio**
 - Artist/owner name: **Malarvizhi**
 - Instagram: https://www.instagram.com/malarsmakeover/
-- Phone / WhatsApp contact supplied: **+91 6382196722**
+- Phone contact supplied: **+91 6382196722** (on WhatsApp, owner-confirmed; test the link)
 - Location/service-area wording: **Chennai, India; Guduvanchery, Chennai; open to travel.**
 
-Use the supplied contact details consistently where appropriate. Before publishing a click-to-WhatsApp action, verify the number is WhatsApp-enabled and that the existing link opens the intended conversation. Do not invent a street address, postal code, opening hours, email address or travel radius. “Open to travel” does not imply unlimited coverage; confirm travel availability and charges for each enquiry.
+Use the supplied contact details consistently where appropriate. Before publishing a click-to-WhatsApp action, test that the existing link opens the intended conversation. Do not invent a street address, postal code, opening hours, email address or travel radius. “Open to travel” does not imply unlimited coverage; confirm travel availability and charges for each enquiry.
 
 ## Existing application facts
 

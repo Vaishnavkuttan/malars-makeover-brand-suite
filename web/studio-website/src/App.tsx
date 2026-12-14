@@ -35,7 +35,10 @@ const GENERAL_WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURI
 
 export default function App() {
   const { theme, resolvedTheme, setTheme } = useStudioTheme();
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    return !hash || hash === '#top';
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [bookingStep, setBookingStep] = useState<number>(1);
@@ -43,8 +46,16 @@ export default function App() {
     createInitialConsultationState('bridal-muhurtham')
   );
 
-  // Prevent browser refresh scroll-restoration from trapping users on lower sections behind the intro overlay
+  // Preserve direct section hash links while preventing scroll-restoration traps when the intro overlay is active
   useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash && hash !== 'top') {
+      const target = document.getElementById(hash);
+      if (target) {
+        window.requestAnimationFrame(() => scrollToSection(hash));
+        return;
+      }
+    }
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
@@ -52,9 +63,6 @@ export default function App() {
   }, []);
 
   const handleEnterStudio = () => {
-    if (window.location.hash) {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-    }
     setActiveSection('');
     setShowIntro(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });

@@ -129,7 +129,7 @@ export function CalendarDatePicker({
         day: d,
         outside: true,
         disabled: diff < 0,
-        withinLockWindow: diff >= 0 && diff <= 7,
+        withinLockWindow: diff >= 0 && diff < 7,
       });
     }
 
@@ -142,7 +142,7 @@ export function CalendarDatePicker({
         day: d,
         outside: false,
         disabled: diff < 0,
-        withinLockWindow: diff >= 0 && diff <= 7,
+        withinLockWindow: diff >= 0 && diff < 7,
       });
     }
 
@@ -159,7 +159,7 @@ export function CalendarDatePicker({
         day: nextDay,
         outside: true,
         disabled: diff < 0,
-        withinLockWindow: diff >= 0 && diff <= 7,
+        withinLockWindow: diff >= 0 && diff < 7,
       });
       nextDay += 1;
     }
@@ -314,11 +314,11 @@ export function CalendarDatePicker({
                     disabled={cell.disabled}
                     aria-pressed={isSelected}
                     aria-label={`${formatDisplayDate(cell.iso)}${
-                      cell.withinLockWindow ? ' (within 7-day non-cancellable window)' : ''
+                      cell.withinLockWindow ? ' (fewer than 7 days: non-cancellable)' : ''
                     }`}
                     title={
                       cell.withinLockWindow
-                        ? 'Within 7 days (non-cancellable in IST)'
+                        ? 'Fewer than 7 days away (non-cancellable in IST)'
                         : formatDisplayDate(cell.iso)
                     }
                     className={`studio-datepicker__day${cell.outside ? ' is-outside' : ''}${
@@ -343,7 +343,7 @@ export function CalendarDatePicker({
             <div className="studio-datepicker__footer">
               <span className="studio-datepicker__legend">
                 <span className="studio-datepicker__lock-dot" aria-hidden="true" />
-                <span>Within 7-day lock (IST)</span>
+                <span>Fewer than 7 days (non-cancellable, IST)</span>
               </span>
               <button
                 type="button"

@@ -79,9 +79,24 @@ Form requirements:
 - Do not say the message was sent until the user completes the external action.
 - Do not say a date is booked until the studio confirms availability and terms.
 
+### 6.1 "Book a Consultation" rules (requested change)
+
+- Service paths: **Bride**, optional **Bridesmaid**, and **Custom Makeover**.
+- Bridesmaid selection is limited to a maximum of 3 people.
+- The customer must give an explicit acknowledgement before confirming. It must not be pre-ticked.
+- Bridesmaid can be booked without Bride.
+- Cancellation is allowed up to and including 7 days before the event, and not after. Show this before the acknowledgement.
+
+Acceptance criteria:
+- A fourth bridesmaid cannot be added, and the limit is explained in text.
+- Confirm stays unavailable, or shows a clear error, until the acknowledgement is given.
+- The enquiry summary reflects the selected services and bridesmaid count.
+
+Open points (owner to decide): the exact acknowledgement wording; how rescheduling and any advance are handled. Cancellation wording still needs legal review before release.
+
 ## 7. WhatsApp and contact handoff
 
-The owner supplied +91 6382196722 as the contact number. Verify that it is WhatsApp-enabled and test the final deep link.
+The owner supplied +91 6382196722 as the contact number. The owner confirmed it is on WhatsApp (14 December 2026). Test the final deep link.
 
 - Encode message text correctly.
 - Include only enquiry details needed by the studio.
@@ -95,7 +110,10 @@ Instagram: https://www.instagram.com/malarsmakeover/
 
 ## 8. Commercial transparency
 
-Do not publish unapproved commercial policies. Existing source configuration reportedly includes a 30% booking advance and a seven-day cancellation cutoff; owner confirmation and legal review are required before treating either as current policy.
+Owner-confirmed commercial policies (14 December 2026):
+- **30% booking advance**: Approved to display and calculate in the consultation UI, summary, PNG export, and WhatsApp note (balance 70% on event day).
+- **Current INR rates**: Current rates in `src/config/bookingConfig.ts` and `src/data/studioData.ts` are owner-approved.
+- **Cancellation policy**: Cancellations are allowed up to and including 7 days before the earliest event date (IST), and not after (6 days or fewer is locked). Legal wording review remains recommended before final release.
 
 Before a customer commits, make clear:
 - Services and inclusions.
