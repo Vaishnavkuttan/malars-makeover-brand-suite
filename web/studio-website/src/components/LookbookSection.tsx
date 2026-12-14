@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Expand, Instagram } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Expand, Instagram, LayoutGrid } from 'lucide-react';
 import {
   INSTAGRAM_URL,
   LOOKBOOK_FILTERS,
   LOOKBOOK_ITEMS,
   type LookCategory,
 } from '../data/studioData';
+import { LookbookBookAlbum } from './LookbookBookAlbum';
 
 const LazyLookbookLightbox = React.lazy(() =>
   import('./LookbookLightbox').then((m) => ({ default: m.LookbookLightbox }))
@@ -25,6 +26,7 @@ function readInitialFilter(): LookCategory {
 
 export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
   const [lookFilter, setLookFilter] = useState<LookCategory>(readInitialFilter);
+  const [viewMode, setViewMode] = useState<'book' | 'grid'>('book');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -103,10 +105,35 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                 );
               })}
             </div>
+
+            <div className="lookbook-view-toggle" role="group" aria-label="Lookbook view mode">
+              <button
+                type="button"
+                className={`lookbook-view-btn${viewMode === 'book' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'book'}
+                onClick={() => setViewMode('book')}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                <span>Book</span>
+              </button>
+              <button
+                type="button"
+                className={`lookbook-view-btn${viewMode === 'grid' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'grid'}
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid size={14} aria-hidden="true" />
+                <span>Grid</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div id="lookbook-gallery" className="lookbook-grid" aria-live="polite">
+        <div
+          id="lookbook-gallery"
+          className={viewMode === 'grid' && filteredLooks.length > 0 ? 'lookbook-grid' : 'lookbook-album-host'}
+          aria-live="polite"
+        >
           {filteredLooks.length === 0 ? (
             <div className="empty-state-box" role="status">
               <h3>No looks match this filter</h3>
@@ -119,6 +146,13 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                 Show all looks
               </button>
             </div>
+          ) : viewMode === 'book' ? (
+            <LookbookBookAlbum
+              looks={filteredLooks}
+              onOpenLightbox={openLightbox}
+              onPreloadLightbox={preloadLightbox}
+              onSelectPreset={onSelectPreset}
+            />
           ) : (
             filteredLooks.map((look, idx) => (
               <article className="look-card" key={look.id}>
