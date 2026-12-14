@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SiteHeader } from './components/SiteHeader';
 import { HeroSection } from './components/HeroSection';
+import { BrandsStrip } from './components/BrandsStrip';
 import { StudioServicesSection } from './components/StudioServicesSection';
 import { MeetArtistSection } from './components/MeetArtistSection';
 import { LookbookSection } from './components/LookbookSection';
@@ -218,6 +219,8 @@ export default function App() {
 
       <main id="main-content">
         <HeroSection onBookClick={() => scrollToSection('consultation')} />
+
+        <BrandsStrip />
 
         <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
           <StudioServicesSection

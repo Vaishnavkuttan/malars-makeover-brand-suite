@@ -769,6 +769,114 @@ a {
   font-size: 0.75rem;
 }
 
+/* ===== Brands We Use Strip ===== */
+.brands-strip {
+  margin-top: -1px;
+  padding-block: clamp(1.35rem, 2.6vw, 2rem);
+  border-top: 1px solid var(--line, var(--border-subtle));
+  border-bottom: 1px solid var(--line, var(--border-subtle));
+  background: var(--surface-muted);
+  color: var(--ink-primary);
+}
+
+.brands-strip__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.brands-strip__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+}
+
+.brands-strip__eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brand-antique-gold);
+}
+
+.brands-strip__subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.brands-strip__list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem clamp(1.25rem, 2.6vw, 2.35rem);
+  max-width: 100%;
+}
+
+.brands-strip__item {
+  color: var(--ink-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.brands-strip__item--display {
+  font-family: var(--font-display);
+  font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.brands-strip__item--sans {
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1.1vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.brands-strip__item--geo {
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1.1vw, 0.96rem);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.brands-strip__item--serif {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.35vw, 1.16rem);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.brands-strip__item--lowercase {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brands-strip__item--italic-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+
+@media (max-width: 540px) {
+  .brands-strip__list {
+    gap: 0.65rem 1.15rem;
+  }
+}
+
 /* ===== Atelier Services (Clean 2-Column Editorial Spread) ===== */
 .story-section {
   display: grid;

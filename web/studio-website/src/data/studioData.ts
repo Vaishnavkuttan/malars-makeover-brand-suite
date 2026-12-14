@@ -502,3 +502,20 @@ export const BRIDAL_FAQS: FaqItem[] = [
       'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive an itemized booking summary, your exact actual budget, the 30% booking advance needed to confirm your order on WhatsApp, and your cancellation cutoff date—ready to download as an image or share directly.',
   },
 ];
+
+export interface StudioBrandItem {
+  name: string;
+  styleVariant: 'display' | 'sans' | 'geo' | 'serif' | 'lowercase' | 'italic-serif';
+}
+
+export const STUDIO_BRANDS: StudioBrandItem[] = [
+  { name: 'M·A·C', styleVariant: 'display' },
+  { name: 'KRYOLAN', styleVariant: 'sans' },
+  { name: 'FOREVER52', styleVariant: 'geo' },
+  { name: 'EMBRYOLISSE', styleVariant: 'serif' },
+  { name: 'e.l.f.', styleVariant: 'lowercase' },
+  { name: 'MAYBELLINE', styleVariant: 'sans' },
+  { name: 'PAC', styleVariant: 'display' },
+  { name: 'KAY BEAUTY', styleVariant: 'italic-serif' },
+  { name: 'IKONIC', styleVariant: 'geo' },
+];
