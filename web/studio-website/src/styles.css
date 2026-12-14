@@ -112,8 +112,15 @@ html {
 }
 
 section[id],
-.process-block[id] {
-  scroll-margin-top: 4.75rem;
+.process-block[id],
+#the-studio,
+#artist,
+#lookbook,
+#packages,
+#faq,
+#consultation,
+#privacy-terms {
+  scroll-margin-top: 5.5rem;
 }
 
 button,
@@ -264,7 +271,7 @@ a {
   min-height: 4.75rem;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: clamp(0.75rem, 1.8vw, var(--space-6));
   padding: var(--space-3) max(var(--gutter-inline), calc((100vw - var(--container-max)) / 2));
   border-bottom: 1px solid var(--border-subtle);
   background: rgba(250, 246, 240, 0.95);
@@ -276,6 +283,8 @@ a {
   align-items: center;
   gap: var(--space-3);
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .header-mark {
@@ -342,13 +351,14 @@ a {
 .primary-nav a {
   position: relative;
   z-index: 1;
-  padding: 0.42rem 0.85rem;
+  padding: 0.42rem 0.72rem;
   border-radius: var(--radius-pill);
   color: var(--ink-primary);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 160ms ease;
 }
 
@@ -367,6 +377,14 @@ a {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-actions .desktop-cta,
+.header-actions .desktop-cta .specular-button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .theme-toggle-switch {
@@ -548,7 +566,7 @@ a {
 
 :root[data-theme='dark'] .faq-item.is-open .faq-icon {
   background: var(--brand-maroon);
-  color: var(--brand-maroon-deep);
+  color: var(--brand-gold-soft);
 }
 
 :root[data-theme='dark'] .artist-photo-frame {
@@ -4891,6 +4909,7 @@ a {
   flex-wrap: wrap;
   gap: var(--space-6);
   padding: var(--space-8) max(var(--gutter-inline), calc((100vw - var(--container-max)) / 2));
+  padding-bottom: calc(var(--space-8) + 3rem);
   border-top: 1px solid var(--border-subtle);
   background: var(--surface-canvas);
 }
@@ -4993,25 +5012,7 @@ a {
   }
 }
 
-@media (max-width: 780px) {
-  .content-shell {
-    width: calc(100% - 2rem);
-  }
-
-  .story-section,
-  .artist-section,
-  .lookbook-section,
-  .packages-section,
-  .faq-section,
-  .contact-section {
-    padding-block: clamp(2.25rem, 6vw, 3rem);
-  }
-
-  .credential-row {
-    grid-template-columns: 1fr;
-    gap: var(--space-1);
-  }
-
+@media (max-width: 980px) {
   .primary-nav {
     position: absolute;
     top: 100%;
@@ -5053,12 +5054,32 @@ a {
     font-size: 0.9375rem;
   }
 
-  .header-actions .desktop-cta {
-    display: none;
-  }
-
   .menu-toggle {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 780px) {
+  .content-shell {
+    width: calc(100% - 2rem);
+  }
+
+  .story-section,
+  .artist-section,
+  .lookbook-section,
+  .packages-section,
+  .faq-section,
+  .contact-section {
+    padding-block: clamp(2.25rem, 6vw, 3rem);
+  }
+
+  .credential-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .header-actions .desktop-cta {
+    display: none;
   }
 
   /* Mobile Unified Hero: portrait fills the whole first screen; face stays clear in the
@@ -5340,7 +5361,7 @@ a {
 .toast-stack-viewport {
   position: fixed;
   right: max(1.25rem, env(safe-area-inset-right, 0px));
-  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   display: flex;
   flex-direction: column-reverse;
@@ -5705,8 +5726,9 @@ a {
 /* 3. Feedback Widget */
 .feedback-widget-shell {
   position: fixed;
-  left: max(1.25rem, env(safe-area-inset-left, 0px));
-  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  left: auto;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 95;
 }
 
@@ -6127,6 +6149,19 @@ a {
   color: rgba(243, 235, 224, 0.6);
 }
 
+@media (max-width: 1280px) {
+  .feedback-trigger-pill {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .feedback-trigger-pill__text {
+    display: none;
+  }
+}
+
 @media (max-width: 780px) {
   .toast-stack-viewport {
     bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
@@ -6155,6 +6190,13 @@ a {
   .studio-datepicker__popover {
     left: 0;
     width: min(304px, calc(100vw - 2.5rem));
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header {
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
   }
 }
 

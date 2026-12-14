@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vaishnavkuttan.github.io/malars-makeover-brand-suite/sitemap.xml

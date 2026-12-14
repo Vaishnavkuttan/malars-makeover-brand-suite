@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, MessageSquareHeart, Send, X } from 'lucide-react';
 import { WHATSAPP_NUMBER } from '../../data/studioData';
@@ -23,16 +23,42 @@ export function FeedbackWidget() {
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const shouldFocusDialogRef = useRef(false);
+  const shouldRestoreFocusRef = useRef(false);
   const { pushToast } = useToastStack();
+
+  const handleTriggerRef = useCallback((node: HTMLButtonElement | null) => {
+    if (node && shouldRestoreFocusRef.current) {
+      shouldRestoreFocusRef.current = false;
+      node.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const handleCloseBtnRef = useCallback((node: HTMLButtonElement | null) => {
+    if (node && shouldFocusDialogRef.current) {
+      shouldFocusDialogRef.current = false;
+      node.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const openFeedback = () => {
+    shouldFocusDialogRef.current = true;
+    setOpen(true);
+  };
+
+  const closeFeedback = useCallback((restoreFocus: boolean) => {
+    shouldRestoreFocusRef.current = restoreFocus;
+    setOpen(false);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') closeFeedback(true);
     };
     const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        closeFeedback(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -41,7 +67,7 @@ export function FeedbackWidget() {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [open]);
+  }, [open, closeFeedback]);
 
   const activeMoodObj = MOODS.find((m) => m.id === selectedMood);
 
@@ -77,10 +103,11 @@ export function FeedbackWidget() {
       <AnimatePresence mode="wait">
         {!open ? (
           <motion.button
+            ref={handleTriggerRef}
             key="feedback-pill"
             type="button"
             className="feedback-trigger-pill"
-            onClick={() => setOpen(true)}
+            onClick={openFeedback}
             initial={{ opacity: 0, scale: 0.9, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 8, transition: { duration: 0.12 } }}
@@ -109,10 +136,11 @@ export function FeedbackWidget() {
                 <h3 className="feedback-card__title">How was your experience?</h3>
               </div>
               <button
+                ref={handleCloseBtnRef}
                 type="button"
                 className="feedback-card__close"
                 aria-label="Close feedback card"
-                onClick={() => setOpen(false)}
+                onClick={() => closeFeedback(true)}
               >
                 <X size={15} aria-hidden="true" />
               </button>

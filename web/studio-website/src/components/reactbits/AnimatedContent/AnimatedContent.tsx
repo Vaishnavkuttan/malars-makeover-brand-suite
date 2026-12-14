@@ -102,7 +102,16 @@ const AnimatedContent = ({
 
       gsap.set(el, { visibility: 'visible' });
 
-      if (reduce) {
+      const rawHash = window.location.hash;
+      const hashId = rawHash.startsWith('#') ? rawHash.slice(1) : '';
+      const hashTarget = hashId && hashId !== 'top' ? document.getElementById(hashId) : null;
+      const isDirectHashReveal =
+        Boolean(hashId && hashId !== 'top') &&
+        (Boolean(hashTarget && (el === hashTarget || el.contains(hashTarget))) ||
+          el.getBoundingClientRect().top <= window.innerHeight * 0.98);
+
+      if (reduce || isDirectHashReveal) {
+        gsap.set(targets, { [axis]: 0, scale: 1, opacity: 1 });
         callbacksRef.current.onComplete?.();
         return;
       }

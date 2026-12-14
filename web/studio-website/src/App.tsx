@@ -52,14 +52,59 @@ export default function App() {
     if (hash && hash !== 'top') {
       const target = document.getElementById(hash);
       if (target) {
-        window.requestAnimationFrame(() => scrollToSection(hash));
-        return;
+        let userScrolled = false;
+        const mainEl = document.getElementById('main-content');
+        let resizeObserver: ResizeObserver | null = null;
+        let stopResizeTimer = 0;
+
+        const cleanupListeners = () => {
+          window.removeEventListener('wheel', markUserScrolled);
+          window.removeEventListener('touchstart', markUserScrolled);
+          window.removeEventListener('pointerdown', markUserScrolled);
+          window.removeEventListener('keydown', markUserScrolled);
+          window.removeEventListener('load', realign);
+          resizeObserver?.disconnect();
+          window.clearTimeout(stopResizeTimer);
+        };
+
+        const markUserScrolled = () => {
+          userScrolled = true;
+          cleanupListeners();
+        };
+
+        const realign = () => {
+          if (!userScrolled) {
+            scrollToSection(hash, true);
+          }
+        };
+
+        if (typeof ResizeObserver !== 'undefined' && mainEl) {
+          resizeObserver = new ResizeObserver(() => realign());
+          resizeObserver.observe(mainEl);
+        }
+
+        stopResizeTimer = window.setTimeout(() => {
+          resizeObserver?.disconnect();
+        }, 2500);
+
+        window.addEventListener('wheel', markUserScrolled, { passive: true });
+        window.addEventListener('touchstart', markUserScrolled, { passive: true });
+        window.addEventListener('pointerdown', markUserScrolled, { passive: true });
+        window.addEventListener('keydown', markUserScrolled);
+        window.addEventListener('load', realign);
+
+        realign();
+        window.requestAnimationFrame(realign);
+        document.fonts?.ready.then(realign).catch(() => {});
+
+        return cleanupListeners;
       }
     }
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    return undefined;
   }, []);
 
   const handleEnterStudio = () => {
@@ -111,7 +156,7 @@ export default function App() {
     [whatsappMessage]
   );
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = (id: string, instant = false) => {
     setMenuOpen(false);
     const el = document.getElementById(id);
     if (!el) return;
@@ -128,7 +173,7 @@ export default function App() {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
       top: Math.max(0, layoutTop - headerHeight),
-      behavior: reduceMotion ? 'auto' : 'smooth',
+      behavior: instant || reduceMotion ? 'instant' : 'smooth',
     });
   };
 
