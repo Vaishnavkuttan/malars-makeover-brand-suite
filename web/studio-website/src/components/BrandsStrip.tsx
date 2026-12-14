@@ -16,7 +16,10 @@ export function BrandsStrip() {
               key={brand.name}
               className={`brands-strip__item brands-strip__item--${brand.styleVariant}`}
             >
-              <span>{brand.name}</span>
+              <span className="brands-strip__wordmark">{brand.name}</span>
+              {brand.subLabel && (
+                <span className="brands-strip__sublabel">{brand.subLabel}</span>
+              )}
             </li>
           ))}
         </ul>

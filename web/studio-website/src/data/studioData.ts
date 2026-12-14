@@ -505,17 +505,14 @@ export const BRIDAL_FAQS: FaqItem[] = [
 
 export interface StudioBrandItem {
   name: string;
-  styleVariant: 'display' | 'sans' | 'geo' | 'serif' | 'lowercase' | 'italic-serif';
+  subLabel?: string;
+  styleVariant: 'display' | 'sans' | 'geo' | 'serif';
 }
 
 export const STUDIO_BRANDS: StudioBrandItem[] = [
   { name: 'M·A·C', styleVariant: 'display' },
-  { name: 'KRYOLAN', styleVariant: 'sans' },
-  { name: 'FOREVER52', styleVariant: 'geo' },
-  { name: 'EMBRYOLISSE', styleVariant: 'serif' },
-  { name: 'e.l.f.', styleVariant: 'lowercase' },
-  { name: 'MAYBELLINE', styleVariant: 'sans' },
-  { name: 'PAC', styleVariant: 'display' },
-  { name: 'KAY BEAUTY', styleVariant: 'italic-serif' },
-  { name: 'IKONIC', styleVariant: 'geo' },
+  { name: 'KRYOLAN', subLabel: 'PROFESSIONAL', styleVariant: 'sans' },
+  { name: 'FOREVER52', subLabel: 'DAILY LIFE', styleVariant: 'geo' },
+  { name: 'EMBRYOLISSE', subLabel: 'PARIS', styleVariant: 'serif' },
+  { name: 'MAYBELLINE', subLabel: 'NEW YORK', styleVariant: 'sans' },
 ];
