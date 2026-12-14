@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Expand, Instagram } from 'lucide-react';
-import MagicBento from './reactbits/MagicBento/MagicBento';
 import {
-  BENTO_FEATURES,
-  BRIDAL_TIMELINE,
   INSTAGRAM_URL,
   LOOKBOOK_FILTERS,
   LOOKBOOK_ITEMS,
@@ -176,42 +173,6 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
               </article>
             ))
           )}
-        </div>
-
-        {/* Chronological 4-Step Bridal Process (Where 01-04 Numbering Belongs) */}
-        <div className="process-block" id="process">
-          <div className="section-heading section-heading--light">
-            <p className="section-label section-label--gold">How a Booking Unfolds</p>
-            <h2>Calm preparation. Lasting finish.</h2>
-            <p className="section-intro">
-              Every bridal appointment follows four unhurried stages—from early saree colour
-              coordination to final Muhurtham touch-ups.
-            </p>
-          </div>
-
-          <ol className="timeline-grid">
-            {BRIDAL_TIMELINE.map((item) => (
-              <li className="timeline-card" key={item.step}>
-                <div className="timeline-card__head">
-                  <span className="timeline-step-num">{item.step}</span>
-                  <span className="timeline-phase">{item.phase}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div className="bento-showcase">
-            <MagicBento
-              items={BENTO_FEATURES}
-              theme="dark"
-              glowColor="212, 175, 55"
-              enableSpotlight
-              enableBorderGlow
-              enableStars
-            />
-          </div>
         </div>
       </div>
 
