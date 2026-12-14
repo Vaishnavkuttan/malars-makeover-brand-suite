@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4A0E17" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Page Not Found | Malar's Makeover Studio</title>
+  <meta name="description" content="This page seems to have wandered off. Return to Malar's Makeover Studio and discover your next beautiful look." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ivory: #FAF6F0;
+      --ivory-deep: #F2EBE0;
+      --gold: #D4AF37;
+      --gold-soft: #F4DB84;
+      --maroon: #4A0E17;
+      --maroon-deep: #2B070C;
+      --antique-gold: #785B0F;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --display: 'Cinzel', Georgia, serif;
+      --sans: 'Montserrat', Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; background: var(--ivory); }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--maroon);
+      font-family: var(--sans);
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(212,175,55,.13), transparent 31rem),
+        radial-gradient(ellipse at 88% 82%, rgba(74,14,23,.07), transparent 30rem),
+        var(--ivory);
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+    button { font: inherit; }
+    .page-shell {
+      position: relative;
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(1.25rem, 4vw, 2.75rem);
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .ambient {
+      position: absolute;
+      z-index: -1;
+      width: min(70vw, 44rem);
+      aspect-ratio: 1;
+      border: 1px solid rgba(212,175,55,.22);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .ambient::before, .ambient::after {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border: 1px solid rgba(74,14,23,.08);
+      border-radius: 50%;
+    }
+    .ambient::after { inset: 17%; border-color: rgba(212,175,55,.2); }
+    .ambient-orbit {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      animation: orbit 34s linear infinite;
+    }
+    .ambient-orbit::before, .ambient-orbit::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 5px rgba(212,175,55,.12), 0 0 22px rgba(212,175,55,.55);
+      top: 16%;
+      left: 16%;
+    }
+    .ambient-orbit::after { top: auto; left: auto; right: 12%; bottom: 24%; width: 4px; height: 4px; }
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      background-image: radial-gradient(rgba(74,14,23,.28) .55px, transparent .55px);
+      background-size: 7px 7px;
+      mask-image: linear-gradient(transparent, #000 22%, #000 80%, transparent);
+    }
+
+    .topbar, .footer {
+      width: min(100%, 1120px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: block;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      box-shadow: 0 5px 18px rgba(43,7,12,.12);
+    }
+    .brand-name {
+      font-family: var(--display);
+      font-size: .83rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+    .top-note {
+      color: rgba(74,14,23,.68);
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    main {
+      width: min(100%, 900px);
+      display: grid;
+      place-items: center;
+      flex: 1;
+      padding: clamp(2.5rem, 7vh, 5rem) 0;
+    }
+    .message-card {
+      position: relative;
+      width: min(100%, 720px);
+      padding: clamp(2rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 4.5rem);
+      overflow: hidden;
+      text-align: center;
+      border: 1px solid rgba(212,175,55,.48);
+      border-radius: 3px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.13), transparent 55%),
+        linear-gradient(145deg, #52131d, var(--maroon-deep) 76%);
+      box-shadow: 0 32px 90px rgba(43,7,12,.18), 0 4px 18px rgba(43,7,12,.08);
+      transform: perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+      transition: transform .28s ease, box-shadow .35s ease;
+    }
+    .message-card::before, .message-card::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(212,175,55,.2);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .message-card::before { top: -132px; left: -116px; box-shadow: 0 0 0 15px rgba(212,175,55,.025), 0 0 0 30px rgba(212,175,55,.02); }
+    .message-card::after { right: -135px; bottom: -145px; width: 240px; height: 240px; }
+
+    .ornament {
+      position: relative;
+      display: grid;
+      width: 104px;
+      aspect-ratio: 1;
+      place-items: center;
+      margin: 0 auto 1.4rem;
+    }
+    .ornament-ring {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(212,175,55,.62);
+      border-radius: 50%;
+      animation: orbit 24s linear infinite;
+    }
+    .ornament-ring::before, .ornament-ring::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 14px rgba(212,175,55,.8);
+    }
+    .ornament-ring::after { top: auto; left: auto; right: 8px; bottom: 25px; width: 4px; height: 4px; }
+    .ornament-inner {
+      display: grid;
+      width: 76px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(212,175,55,.32);
+      border-radius: 50%;
+      background: rgba(250,246,240,.045);
+    }
+    .ornament img { width: 52px; height: 52px; object-fit: contain; }
+    .eyebrow {
+      margin: 0 0 .9rem;
+      color: var(--gold-soft);
+      font-size: .66rem;
+      font-weight: 600;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .error-code {
+      margin: 0;
+      color: var(--ivory);
+      font-family: var(--display);
+      font-size: clamp(5rem, 16vw, 9.5rem);
+      font-weight: 400;
+      letter-spacing: .04em;
+      line-height: .95;
+      text-shadow: 0 7px 30px rgba(0,0,0,.18);
+    }
+    .error-code span { color: var(--gold); }
+    h1 {
+      margin: 1.2rem 0 .75rem;
+      color: var(--ivory);
+      font-family: var(--serif);
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .description {
+      max-width: 440px;
+      margin: 0 auto;
+      color: rgba(250,246,240,.76);
+      font-size: .83rem;
+      line-height: 1.9;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .85rem;
+      margin-top: 2rem;
+    }
+    .home-link, .sparkle-button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      padding: .8rem 1.3rem;
+      border: 1px solid var(--gold);
+      border-radius: 2px;
+      font-size: .67rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .home-link {
+      color: var(--maroon-deep);
+      background: var(--gold);
+      box-shadow: 0 8px 24px rgba(212,175,55,.15);
+    }
+    .home-link:hover { background: var(--gold-soft); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(212,175,55,.22); }
+    .sparkle-button { color: var(--ivory); background: transparent; }
+    .sparkle-button:hover { color: var(--gold-soft); background: rgba(212,175,55,.09); transform: translateY(-2px); }
+    .home-link:focus-visible, .sparkle-button:focus-visible, .footer a:focus-visible, .brand:focus-visible {
+      outline: 3px solid var(--gold-soft);
+      outline-offset: 4px;
+    }
+    .arrow { font-size: 1rem; line-height: 1; }
+    .status {
+      min-height: 1.2rem;
+      margin: .95rem 0 0;
+      color: rgba(250,246,240,.64);
+      font-size: .67rem;
+      letter-spacing: .05em;
+    }
+
+    .footer {
+      color: rgba(74,14,23,.65);
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .footer p { margin: 0; }
+    .footer-links { display: flex; gap: 1.2rem; }
+    .footer a { text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 3px; }
+    .footer a:hover { color: var(--maroon); border-color: var(--gold); }
+
+    .spark {
+      position: fixed;
+      z-index: 5;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      color: var(--gold);
+      animation: sparkle-pop 850ms cubic-bezier(.16,.7,.25,1) forwards;
+    }
+    .spark::before, .spark::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      background: currentColor;
+      transform: translate(-50%, -50%);
+      border-radius: 2px;
+    }
+    .spark::before { width: 2px; height: 100%; }
+    .spark::after { width: 100%; height: 2px; }
+    .spark:nth-child(3n) { color: #fff0bd; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes sparkle-pop {
+      0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.35) rotate(90deg); }
+    }
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .brand, .message-card > * { animation: rise-in .7s both; }
+    .message-card > *:nth-child(1) { animation-delay: .08s; }
+    .message-card > *:nth-child(2) { animation-delay: .16s; }
+    .message-card > *:nth-child(3) { animation-delay: .24s; }
+    .message-card > *:nth-child(4) { animation-delay: .32s; }
+    .message-card > *:nth-child(5) { animation-delay: .4s; }
+    .message-card > *:nth-child(6) { animation-delay: .48s; }
+
+    @media (max-width: 560px) {
+      .page-shell { padding: 1.1rem; }
+      .topbar, .footer { align-items: flex-start; }
+      .top-note { display: none; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-name { font-size: .7rem; }
+      main { padding: 2rem 0; }
+      .message-card { padding: 2.3rem 1.2rem 2rem; }
+      .ornament { width: 88px; margin-bottom: 1.1rem; }
+      .ornament-inner { width: 64px; }
+      .ornament img { width: 44px; height: 44px; }
+      .actions { flex-direction: column; }
+      .home-link, .sparkle-button { width: 100%; }
+      .footer { flex-direction: column; align-items: center; text-align: center; gap: .75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .message-card { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="ambient" aria-hidden="true"><div class="ambient-orbit"></div></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Malar's Makeover Studio — home">
+        <img class="brand-mark" src="./favicon.svg" alt="" width="44" height="44" />
+        <span class="brand-name">Malar's Makeover<br />Studio</span>
+      </a>
+      <span class="top-note">Refine your natural beauty</span>
+    </header>
+
+    <main id="main-content">
+      <section class="message-card" aria-labelledby="page-title">
+        <div class="ornament" aria-hidden="true">
+          <div class="ornament-ring"></div>
+          <div class="ornament-inner"><img src="./favicon.svg" alt="" /></div>
+        </div>
+        <p class="eyebrow">A little detour</p>
+        <p class="error-code" aria-label="Error 404">4<span>0</span>4</p>
+        <h1 id="page-title">This page has wandered off.</h1>
+        <p class="description">It seems the page you're looking for is no longer here — but your next beautiful look is just around the corner.</p>
+        <div class="actions">
+          <a class="home-link" href="./"><span class="arrow" aria-hidden="true">←</span> Return to the studio</a>
+          <button class="sparkle-button" id="sparkle-button" type="button"><span aria-hidden="true">✧</span> Add a little sparkle</button>
+        </div>
+        <p class="status" id="sparkle-status" aria-live="polite">A graceful little pause. Let's find your way back.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Chennai · Guduvanchery · Open to travel</p>
+      <nav class="footer-links" aria-label="Social links">
+        <a href="https://www.instagram.com/malarsmakeover/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const card = document.querySelector('.message-card');
+      const button = document.getElementById('sparkle-button');
+      const status = document.getElementById('sparkle-status');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let sparkleCount = 0;
+
+      if (card && !reduceMotion.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        card.addEventListener('pointermove', (event) => {
+          const bounds = card.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+          card.style.setProperty('--tilt-x', (x * 2.2).toFixed(2) + 'deg');
+          card.style.setProperty('--tilt-y', (-y * 2.2).toFixed(2) + 'deg');
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--tilt-x', '0deg');
+          card.style.setProperty('--tilt-y', '0deg');
+        });
+      }
+
+      button?.addEventListener('click', () => {
+        sparkleCount += 1;
+        if (!reduceMotion.matches) {
+          const rect = button.getBoundingClientRect();
+          const originX = rect.left + rect.width / 2;
+          const originY = rect.top + rect.height / 2;
+          for (let i = 0; i < 18; i += 1) {
+            const spark = document.createElement('span');
+            const angle = (Math.PI * 2 * i) / 18;
+            const distance = 44 + Math.random() * 76;
+            spark.className = 'spark';
+            spark.setAttribute('aria-hidden', 'true');
+            spark.style.left = originX + 'px';
+            spark.style.top = originY + 'px';
+            spark.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+            spark.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+            document.body.appendChild(spark);
+            spark.addEventListener('animationend', () => spark.remove(), { once: true });
+          }
+        }
+        if (status) status.textContent = sparkleCount === 1
+          ? 'A little sparkle, just for you. ✨'
+          : 'A little more magic for the journey. ✨';
+        if (button) button.innerHTML = '<span aria-hidden="true">✧</span> One more sparkle';
+      });
+    })();
+  </script>
+</body>
+</html>
