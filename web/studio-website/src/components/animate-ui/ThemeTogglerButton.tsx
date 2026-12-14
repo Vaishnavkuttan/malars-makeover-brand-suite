@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AnimatePresence, motion } from 'motion/react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 export type ThemeSelection = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 export type WipeDirection = 'ttb' | 'btt' | 'ltr' | 'rtl';
 
 const STORAGE_KEY = 'malars-studio-theme';
-const THEME_CYCLE: ThemeSelection[] = ['light', 'dark', 'system'];
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
@@ -163,10 +161,10 @@ export function ThemeTogglerButton({
   direction = 'ttb',
   className = '',
 }: ThemeTogglerButtonProps) {
-  const nextIndex = (THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length;
-  const nextTheme = THEME_CYCLE[nextIndex];
+  const isDark = resolvedTheme === 'dark';
+  const nextTheme: ThemeSelection = isDark ? 'light' : 'dark';
 
-  const handleClick = () => {
+  const handleToggle = () => {
     onSelectTheme(nextTheme, direction);
   };
 
@@ -175,35 +173,24 @@ export function ThemeTogglerButton({
   }. Switch to ${MODE_LABELS[nextTheme]} mode`;
 
   return (
-    <button
-      type="button"
-      className={`theme-toggler-btn${className ? ` ${className}` : ''}`}
-      onClick={handleClick}
-      aria-label={label}
-      title={`Theme: ${MODE_LABELS[theme]} — click for ${MODE_LABELS[nextTheme]}`}
+    <label
+      className={`theme-toggle-switch${className ? ` ${className}` : ''}`}
+      title={`Switch to ${MODE_LABELS[nextTheme]} mode`}
       data-theme-mode={theme}
     >
-      <span className="theme-toggler-btn__icon-slot" aria-hidden="true">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={theme}
-            className="theme-toggler-btn__icon"
-            initial={{ opacity: 0, y: -8, rotate: -30, scale: 0.78 }}
-            animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, rotate: 30, scale: 0.78 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.7 }}
-          >
-            {theme === 'light' ? (
-              <Sun size={16} strokeWidth={2.1} />
-            ) : theme === 'dark' ? (
-              <Moon size={16} strokeWidth={2.1} />
-            ) : (
-              <Monitor size={16} strokeWidth={2.1} />
-            )}
-          </motion.span>
-        </AnimatePresence>
+      <input
+        type="checkbox"
+        className="theme-toggle-switch__input"
+        checked={isDark}
+        onChange={handleToggle}
+        aria-label={label}
+      />
+      <span className="theme-toggle-switch__icon theme-toggle-switch__icon--light" aria-hidden="true">
+        <Sun size={18} strokeWidth={2.1} />
       </span>
-      <span className="theme-toggler-btn__label">{MODE_LABELS[theme]}</span>
-    </button>
+      <span className="theme-toggle-switch__icon theme-toggle-switch__icon--dark" aria-hidden="true">
+        <Moon size={18} strokeWidth={2.1} />
+      </span>
+    </label>
   );
 }
