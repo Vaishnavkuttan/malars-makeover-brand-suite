@@ -77,7 +77,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
               <a className="inline-gold-link" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
                 @malarsmakeover
               </a>
-              —click any portrait to inspect skin finish, jasmine braiding, and saree pleating
+              —click any portrait to inspect skin finish, hairstyling, and saree pleating
               up close.
             </p>
           </div>

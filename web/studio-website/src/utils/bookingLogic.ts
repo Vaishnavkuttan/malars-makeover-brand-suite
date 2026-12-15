@@ -1180,11 +1180,11 @@ export function buildBookingSummary(
     }
     if (hasCustomDrapes) {
       noteParts.push(
-        'Travel/outstation conveyance, custom drape detailing, or fresh florals (if requested) are confirmed separately on WhatsApp.'
+        'Travel/outstation conveyance and custom drape detailing are confirmed separately on WhatsApp.'
       );
     } else {
       noteParts.push(
-        'Travel/outstation conveyance or fresh florals, if applicable, are confirmed separately on WhatsApp.'
+        'Travel/outstation conveyance, if applicable, is confirmed separately on WhatsApp.'
       );
     }
     totalNote = noteParts.join(' ');

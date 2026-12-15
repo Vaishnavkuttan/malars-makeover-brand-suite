@@ -72,11 +72,11 @@ export const SERVICES: ServiceDetail[] = [
     id: 'hairstyling',
     number: '03',
     title: 'Party Makeup & Hairstyling',
-    shortDesc: 'Luminous party makeup paired with fresh jasmine braids & sculpted waves',
+    shortDesc: 'Luminous party makeup paired with braids, sleek buns & sculpted waves',
     detail:
-      'Camera-ready party makeup paired with traditional South Indian floral braids, antique jada setting, or soft sculpted buns and modern waves tailored for weddings and festive occasions.',
+      'Camera-ready party makeup paired with traditional braids, soft sculpted buns, or modern waves tailored for weddings and festive occasions.',
     duration: '60 – 90 mins',
-    includes: ['Natural party makeup finish', 'Fresh jasmine & floral pinning', 'Long-wear hair styling'],
+    includes: ['Natural party makeup finish', 'Braid, bun & wave hairstyling', 'Long-wear hair styling'],
     presetValue: 'Party Makeup & Hairstyling',
   },
   {
@@ -292,7 +292,7 @@ export const BRIDAL_TIMELINE: TimelineStep[] = [
     phase: 'Hair & Draping',
     title: 'Hairstyling & Saree Draping',
     description:
-      'Fresh mallipoo floral pinning, secure antique hair ornaments, and neat, pre-pleated saree draping built for all-day comfort.',
+      'Long-wear skin-matched makeup, custom hairstyling, and neat, pre-pleated saree draping built for all-day comfort.',
   },
   {
     step: '04',
@@ -362,8 +362,8 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     priceValue: formatInr(SERVICE_BY_ID['bridal-muhurtham'].basePriceInr!),
     highlights: [
       'Natural, skin-matched HD & waterproof bridal makeup',
-      'Traditional jasmine braid or floral bun styling',
-      'Temple jewellery, netti chutti & jada setting',
+      'Bridal hairstyling (traditional braids, sleek buns, or sculpted waves)',
+      'Lash styling, long-wear setting & ceremony-ready finish',
       'Includes 1 pre-pleated saree drape (extra sarees priced per drape)',
     ],
     presetValue: SERVICE_BY_ID['bridal-muhurtham'].name,
@@ -395,9 +395,9 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     priceValue: formatInr(SERVICE_BY_ID['bridal-engagement'].basePriceInr!),
     highlights: [
       'Undertone-matched HD engagement makeup',
-      'Floral braid, sleek bun, or soft waves hairstyling',
+      'Braids, sleek bun, or soft waves hairstyling',
       'Includes 1 saree drape (extra sarees priced per drape)',
-      'Jewellery & lash styling included',
+      'Lash styling & long-wear lip finish included',
     ],
     presetValue: SERVICE_BY_ID['bridal-engagement'].name,
   },
@@ -476,7 +476,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     highlights: [
       'In-studio foundation shade & undertone matching',
       'Custom eye look & coverage finish preview',
-      'Saree, jewellery & ceremony timeline planning',
+      'Saree drape & ceremony timeline planning',
       '100% adjusted into your bridal bill if booked within 7 days',
     ],
     presetValue: SERVICE_BY_ID['bridal-trial'].name,
@@ -558,9 +558,9 @@ export const BRIDAL_FAQS: FaqItem[] = [
   },
   {
     id: 'faq-flowers',
-    question: 'How do fresh jasmine flowers (mallipoo), lashes, and hair ornaments work?',
+    question: 'Are fresh flowers (mallipoo), temple jewellery, or hair ornaments included?',
     answer:
-      'Lashes, hair padding, bobby pins, and secure drape pinning are part of your styling kit. Fresh flowers (mallipoo/roses) and heirloom temple ornaments (netti chutti, jada billa, rakodi) are placed and secured during your session—we will send you a simple checklist ahead of your ceremony.',
+      'No. Our packages cover makeup artistry, hairstyling, and saree draping only—lashes, hair padding, and drape pins are part of our kit, while fresh flowers (mallipoo/roses), temple jewellery, netti chutti, and jada ornaments are client-arranged.',
   },
   {
     id: 'faq-entourage',
