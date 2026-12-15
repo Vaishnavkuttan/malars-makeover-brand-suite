@@ -632,6 +632,40 @@ export function drawVerticalStackText(ctx: CanvasRenderingContext2D, palette: Th
   ctx.textBaseline = 'alphabetic';
   drawSpacedCentered(ctx, "MALAR'S", 200, 254 + liftY, 6.5);
 
+  // Two delicate 5-petal blossoms perched over the first "A" in MALAR'S
+  const drawCanvasFlower = (cx: number, cy: number, radius: number, rotDeg: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((rotDeg * Math.PI) / 180);
+    const petalFill = palette.isLight ? (palette.gold || '#D4AF37') : '#D4AF37';
+    const petalStroke = palette.isLight ? (palette.ink || '#4A0E17') : '#4A0E17';
+    ctx.fillStyle = petalFill;
+    ctx.strokeStyle = petalStroke;
+    ctx.lineWidth = 0.65;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.cos(a) * radius * 0.56,
+        Math.sin(a) * radius * 0.56,
+        radius * 0.48,
+        radius * 0.34,
+        a,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = petalStroke;
+    ctx.fill();
+    ctx.restore();
+  };
+  drawCanvasFlower(159.5, 236.2 + liftY, 4.1, -18);
+  drawCanvasFlower(164.4, 243.4 + liftY, 3.4, 14);
+
   ctx.fillStyle = palette.goldText || palette.gold;
   ctx.font = "500 9.8px 'Montserrat', sans-serif";
   drawSpacedCentered(ctx, "MAKEOVER • STUDIO", 200, 280 + liftY, 3.3);

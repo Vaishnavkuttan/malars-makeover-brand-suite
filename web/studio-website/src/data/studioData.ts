@@ -354,7 +354,7 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     priceValue: formatInr(SERVICE_BY_ID['two-look-combo'].basePriceInr!),
     highlights: [
       'Two distinct full looks for Muhurtham & Reception',
-      'Saves ₹1,500 vs. booking both ceremonies separately',
+      'Saves ₹1,999 vs. booking both ceremonies separately',
       'Natural, skin-matched HD bridal makeup & hairstyling for both events',
       'Includes 1 saree drape per look (extra sarees priced per drape)',
     ],

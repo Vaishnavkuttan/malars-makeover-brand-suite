@@ -421,8 +421,8 @@ export function ConsultationSection({
     <section className="contact-section" id="consultation" aria-labelledby="consultation-heading">
       <div className="content-shell">
         <div className="consultation-header-bar">
-          <div className="section-heading section-heading--light">
-            <p className="section-label section-label--gold">Book a Consultation</p>
+          <div className="section-heading">
+            <p className="section-label">Book a Consultation</p>
             <h2 id="consultation-heading">Your occasion, beautifully considered.</h2>
           </div>
 

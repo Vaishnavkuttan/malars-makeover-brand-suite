@@ -11,6 +11,7 @@ import {
 import markLightLogo from '../assets/malars-mark-light.svg';
 import markDarkLogo from '../assets/malars-mark-dark.svg';
 import { NAV_LINKS, PHONE_DISPLAY } from '../data/studioData';
+import { BrandWordmarkName } from './BrandWordmarkName';
 
 interface SiteHeaderProps {
   activeSection: string;
@@ -64,7 +65,9 @@ export function SiteHeader({
           height={28}
         />
         <span className="header-wordmark" translate="no">
-          <span className="header-wordmark__name">Malar’s</span>
+          <span className="header-wordmark__name">
+            <BrandWordmarkName />
+          </span>
           <span className="header-wordmark__descriptor">Makeover · Studio</span>
         </span>
       </a>

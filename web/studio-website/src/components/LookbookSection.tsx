@@ -69,8 +69,8 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
     <section className="lookbook-section" id="lookbook" aria-labelledby="lookbook-heading">
       <div className="content-shell">
         <div className="section-header-bar">
-          <div className="section-heading section-heading--light">
-            <p className="section-label section-label--gold">Real Brides &amp; Showcase</p>
+          <div className="section-heading">
+            <p className="section-label">Real Brides &amp; Showcase</p>
             <h2 id="lookbook-heading">Crafted for silk, gold &amp; light.</h2>
             <p className="section-intro">
               Explore recent client work from{' '}

@@ -311,6 +311,42 @@ a {
   line-height: 1.1;
 }
 
+.brand-a-floral {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-a-floral__flowers {
+  position: absolute;
+  top: -0.22em;
+  left: 50%;
+  width: 0.92em;
+  height: 0.92em;
+  transform: translateX(-46%);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.brand-a-floral__petal {
+  fill: var(--brand-flower-petal, #d4af37);
+  stroke: var(--brand-flower-stroke, #4a0e17);
+  stroke-width: 0.95px;
+  stroke-linejoin: round;
+}
+
+.brand-a-floral__center {
+  fill: var(--brand-flower-stroke, #4a0e17);
+}
+
+:root[data-theme='dark'] .brand-a-floral__petal {
+  fill: #d4af37;
+  stroke: #26070c;
+}
+
+:root[data-theme='dark'] .brand-a-floral__center {
+  fill: #26070c;
+}
+
 .header-wordmark__descriptor,
 .footer-wordmark span:last-child {
   margin-top: 3px;
@@ -1199,8 +1235,16 @@ a {
 /* ===== Visual Lookbook + Chronological Bridal Process ===== */
 .lookbook-section {
   padding-block: var(--section-pad-y);
-  background: var(--brand-maroon);
-  color: var(--ink-on-dark);
+  background: var(--surface-muted);
+  color: var(--ink-primary);
+}
+
+.lookbook-section .inline-gold-link {
+  color: var(--brand-antique-gold);
+}
+
+:root[data-theme='dark'] .lookbook-section .inline-gold-link {
+  color: var(--brand-gold-soft);
 }
 
 .section-header-bar {
@@ -1231,7 +1275,7 @@ a {
   padding: 0.22rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-gold);
-  background: rgba(27, 5, 9, 0.55);
+  background: var(--surface-card);
 }
 
 .lookbook-view-btn {
@@ -1270,8 +1314,8 @@ a {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-gold);
-  background: rgba(250, 246, 240, 0.05);
-  color: var(--ink-on-dark);
+  background: var(--surface-card);
+  color: var(--ink-primary);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -2686,8 +2730,8 @@ a {
 /* ===== Consultation Request Studio (WhatsApp Builder) ===== */
 .contact-section {
   padding-block: var(--section-pad-y);
-  background: var(--brand-maroon);
-  color: var(--ink-on-dark);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
 }
 
 .consultation-header-bar {
@@ -2710,7 +2754,7 @@ a {
 .consultation-header-meta .section-intro {
   margin-top: 0;
   max-width: none;
-  color: var(--ink-on-dark-muted);
+  color: var(--ink-secondary);
 }
 
 .consultation-trust-chips {
@@ -2725,12 +2769,16 @@ a {
   align-items: center;
   padding: 0.32rem 0.78rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(212, 175, 55, 0.32);
-  background: rgba(250, 246, 240, 0.06);
-  color: var(--brand-gold-soft);
+  border: 1px solid var(--border-gold);
+  background: var(--surface-card);
+  color: var(--brand-antique-gold);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.03em;
+}
+
+:root[data-theme='dark'] .consultation-trust-chips li {
+  color: var(--brand-gold-soft);
 }
 
 @media (max-width: 920px) {
@@ -2769,27 +2817,34 @@ a {
   gap: var(--space-5);
 }
 
-/* ===== React Bits Guided Stepper (Royal Maroon & Gold) ===== */
+/* ===== React Bits Guided Stepper (Soft Rose-Maroon & Gold in Light Mode) ===== */
 .booking-stepper {
   width: 100% !important;
-  --stepper-frame: rgba(250, 246, 240, 0.05);
-  --stepper-frame-edge: rgba(212, 175, 55, 0.36);
-  --stepper-frame-highlight: rgba(247, 232, 180, 0.14);
-  --stepper-frame-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.55);
-  --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
+  color: var(--ink-on-dark);
+  --stepper-frame: linear-gradient(160deg, #762837 0%, #5c1c29 100%);
+  --stepper-frame-edge: rgba(212, 175, 55, 0.42);
+  --stepper-frame-highlight: rgba(250, 246, 240, 0.16);
+  --stepper-frame-shadow: 0 20px 44px -18px rgba(74, 14, 23, 0.28);
+  --stepper-tile: linear-gradient(180deg, rgba(138, 42, 60, 0.96) 0%, rgba(92, 28, 41, 0.98) 100%);
   --stepper-tile-edge: rgba(212, 175, 55, 0.62);
   --stepper-tile-highlight: rgba(247, 232, 180, 0.28);
-  --stepper-tile-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.62);
-  --stepper-well: rgba(20, 4, 8, 0.62);
-  --stepper-track: rgba(212, 175, 55, 0.22);
+  --stepper-tile-shadow: 0 6px 16px -4px rgba(43, 7, 12, 0.35);
+  --stepper-well: rgba(48, 12, 20, 0.42);
+  --stepper-track: rgba(212, 175, 55, 0.26);
   --stepper-ink: #faf6f0;
-  --stepper-muted: rgba(243, 235, 224, 0.72);
-  --stepper-faint: rgba(212, 175, 55, 0.28);
-  --stepper-ring: rgba(212, 175, 55, 0.55);
+  --stepper-muted: rgba(250, 246, 240, 0.82);
+  --stepper-faint: rgba(212, 175, 55, 0.32);
+  --stepper-ring: rgba(212, 175, 55, 0.58);
   --stepper-solid: #d4af37;
   --stepper-solid-ink: #2b070c;
   --stepper-accent: #d4af37;
   --stepper-accent-ink: #2b070c;
+}
+
+:root[data-theme='dark'] .booking-stepper {
+  --stepper-frame: linear-gradient(160deg, var(--brand-maroon) 0%, var(--brand-maroon-deep) 100%);
+  --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
+  --stepper-well: rgba(20, 4, 8, 0.62);
 }
 
 /* Prevent GlideSelect listbox dropdown clipping inside Step 1 when settled, while preserving full 560ms spring height bounce */
