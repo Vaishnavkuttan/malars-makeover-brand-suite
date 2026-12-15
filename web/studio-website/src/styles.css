@@ -1251,7 +1251,7 @@ a {
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: rgba(250, 246, 240, 0.86);
+  color: var(--ink-primary);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -1261,7 +1261,8 @@ a {
 }
 
 .lookbook-view-btn:hover {
-  color: var(--brand-gold-soft);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--ink-primary);
 }
 
 .lookbook-view-btn.is-active {
