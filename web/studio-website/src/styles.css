@@ -4561,6 +4561,8 @@ a {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
 }
 
 .planner-cat-tab {
@@ -4568,10 +4570,10 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.65rem 0.78rem;
-  border-radius: 12px;
-  background: rgba(20, 4, 8, 0.68);
-  border: 1px solid rgba(212, 175, 55, 0.24);
+  padding: 0.52rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(250, 246, 240, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.22);
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   min-width: 0;
 }
@@ -4581,9 +4583,9 @@ a {
 }
 
 .planner-cat-tab.is-active {
-  background: linear-gradient(135deg, rgba(102, 20, 33, 0.96) 0%, rgba(62, 10, 19, 0.98) 100%);
+  background: rgba(212, 175, 55, 0.14);
   border-color: #d4af37;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 16px -8px rgba(212, 175, 55, 0.45);
 }
 
 .planner-cat-tab__main {
@@ -4621,10 +4623,10 @@ a {
 }
 
 .planner-stage-card {
-  padding: var(--space-5);
-  border-radius: 14px;
-  background: rgba(34, 7, 13, 0.84);
-  border: 1px solid rgba(212, 175, 55, 0.42);
+  padding: 0.35rem 0 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
   min-width: 0;
 }
 
@@ -4790,14 +4792,14 @@ a {
 /* Compact 1-Line Saree Draping Disclosure */
 .drape-disclosure {
   border-radius: 10px;
-  background: rgba(20, 4, 8, 0.68);
-  border: 1px dashed rgba(212, 175, 55, 0.42);
+  background: rgba(20, 4, 8, 0.38);
+  border: 1px solid rgba(212, 175, 55, 0.26);
   overflow: hidden;
 }
 
 .drape-disclosure.is-open {
-  border-style: solid;
-  border-color: rgba(212, 175, 55, 0.62);
+  background: rgba(20, 4, 8, 0.62);
+  border-color: rgba(212, 175, 55, 0.56);
 }
 
 .drape-disclosure__bar {
