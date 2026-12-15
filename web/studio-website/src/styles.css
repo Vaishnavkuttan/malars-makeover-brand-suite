@@ -2143,111 +2143,6 @@ a {
   text-decoration: underline;
 }
 
-/* ===== Maroon & Gold Specialty Ticker ===== */
-.specialty-ticker {
-  overflow: hidden;
-  overflow-x: clip;
-  border-top: 1px solid var(--border-gold);
-  border-bottom: 1px solid var(--border-gold);
-  background: var(--brand-maroon);
-  color: var(--brand-ivory);
-}
-
-:root[data-theme='dark'] .specialty-ticker {
-  background: #1c0409;
-}
-
-.specialty-ticker__viewport {
-  width: 100%;
-  overflow: hidden;
-}
-
-.specialty-ticker__track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  -webkit-animation: specialty-marquee 34s linear infinite;
-  animation: specialty-marquee 34s linear infinite;
-}
-
-.specialty-ticker:hover .specialty-ticker__track,
-.specialty-ticker:focus-within .specialty-ticker__track {
-  -webkit-animation-play-state: paused;
-  animation-play-state: paused;
-}
-
-.specialty-ticker__list {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 0.72rem 1.5rem 0.72rem 0;
-  flex-shrink: 0;
-}
-
-.specialty-ticker__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.5rem;
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  color: var(--brand-ivory);
-}
-
-.specialty-ticker__sep {
-  color: var(--brand-gold);
-  font-size: 0.7rem;
-}
-
-@-webkit-keyframes specialty-marquee {
-  0% {
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    -webkit-transform: translate3d(-50%, 0, 0);
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes specialty-marquee {
-  0% {
-    -webkit-transform: translate3d(0, 0, 0);
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    -webkit-transform: translate3d(-50%, 0, 0);
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .specialty-ticker__track {
-    -webkit-animation: none !important;
-    animation: none !important;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .specialty-ticker__list[aria-hidden='true'] {
-    display: none;
-  }
-
-  .specialty-ticker__list {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem 1.25rem;
-    padding: 0.72rem var(--gutter-inline);
-  }
-
-  .specialty-ticker__item {
-    gap: 1.25rem;
-  }
-}
-
 /* ===== Accessible Photo Lightbox ===== */
 .lightbox-backdrop {
   position: fixed;
@@ -4971,18 +4866,18 @@ a {
 .live-plan-card {
   position: sticky;
   top: 5.5rem;
-  background: var(--surface-canvas);
-  color: var(--ink-primary);
+  background: linear-gradient(165deg, rgba(58, 10, 18, 0.96) 0%, rgba(30, 5, 10, 0.98) 100%);
+  color: var(--brand-ivory);
   border-radius: 14px;
-  border: 1.5px solid rgba(212, 175, 55, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.44);
   overflow: hidden;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
 }
 
 .live-plan-card__head {
   padding: 0.9rem 1.05rem;
-  background: linear-gradient(135deg, #2b070c 0%, #4a0e17 100%);
-  border-bottom: 2px solid #d4af37;
+  background: rgba(24, 5, 9, 0.72);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.38);
   color: var(--brand-ivory);
 }
 
@@ -4993,7 +4888,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--brand-ivory);
+  color: var(--brand-gold-soft);
 }
 
 .live-plan-card__head p {
@@ -5012,11 +4907,11 @@ a {
 .live-plan-empty {
   padding: 0.85rem;
   border-radius: 9px;
-  background: #ffffff;
-  border: 1px dashed rgba(74, 14, 23, 0.25);
+  background: rgba(24, 5, 9, 0.56);
+  border: 1px dashed rgba(212, 175, 55, 0.34);
   font-size: 0.8rem;
   line-height: 1.5;
-  color: #5b2831;
+  color: rgba(250, 246, 240, 0.82);
 }
 
 .live-plan-block {
@@ -5024,9 +4919,9 @@ a {
   text-align: left;
   padding: 0.72rem 0.85rem;
   border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid rgba(74, 14, 23, 0.14);
-  border-left: 3.5px solid #4a0e17;
+  background: rgba(24, 5, 9, 0.68);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-left: 3.5px solid rgba(212, 175, 55, 0.55);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -5039,13 +4934,13 @@ a {
 }
 
 .live-plan-block:hover:not(.live-plan-block--group) {
-  background: #fffdf7;
-  border-color: rgba(212, 175, 55, 0.65);
+  background: rgba(74, 14, 23, 0.78);
+  border-color: rgba(212, 175, 55, 0.62);
 }
 
 .live-plan-block.is-current {
-  background: #fffdf7;
-  border-color: rgba(212, 175, 55, 0.65);
+  background: rgba(74, 14, 23, 0.86);
+  border-color: rgba(212, 175, 55, 0.68);
   border-left-color: #d4af37;
 }
 
@@ -5061,7 +4956,7 @@ a {
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #785b0f;
+  color: var(--brand-gold-soft);
 }
 
 .live-plan-block__edit {
@@ -5070,14 +4965,14 @@ a {
   gap: 0.22rem;
   font-size: 0.68rem;
   font-weight: 700;
-  color: #4a0e17;
-  opacity: 0.72;
+  color: var(--brand-gold-soft);
+  opacity: 0.88;
 }
 
 .live-plan-block__title {
   font-size: 0.84rem;
   font-weight: 700;
-  color: #2b070c;
+  color: #faf6f0;
   line-height: 1.3;
 }
 
@@ -5090,7 +4985,7 @@ a {
 .live-plan-meta-line {
   font-size: 0.74rem;
   line-height: 1.4;
-  color: #5b2831;
+  color: rgba(250, 246, 240, 0.82);
 }
 
 .live-plan-person-list {
@@ -5105,8 +5000,8 @@ a {
   text-align: left;
   padding: 0.5rem 0.6rem;
   border-radius: 7px;
-  border: 1px solid rgba(74, 14, 23, 0.1);
-  background: #faf6f0;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(43, 7, 12, 0.75);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -5129,7 +5024,7 @@ a {
   justify-content: space-between;
   gap: 0.4rem;
   font-size: 0.78rem;
-  color: #2b070c;
+  color: #faf6f0;
 }
 
 @media (max-width: 1080px) {
@@ -7973,6 +7868,17 @@ a {
   font-size: 0.69rem;
   font-weight: 700;
   flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 160ms ease, transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.connect-source-tile:hover .connect-source-tile__action,
+.connect-source-tile:focus-visible .connect-source-tile__action,
+.connect-source-tile.is-connecting .connect-source-tile__action,
+.connect-source-tile.is-connected .connect-source-tile__action {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .connect-source-tile:hover .connect-source-tile__action,

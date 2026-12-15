@@ -5,7 +5,6 @@ import { BrandsStrip } from './components/BrandsStrip';
 import { StudioServicesSection } from './components/StudioServicesSection';
 import { MeetArtistSection } from './components/MeetArtistSection';
 import { LookbookSection } from './components/LookbookSection';
-import { SpecialtyTicker } from './components/SpecialtyTicker';
 import { PackagesSection } from './components/PackagesSection';
 import { FaqSection } from './components/FaqSection';
 import { ConsultationSection } from './components/ConsultationSection';
@@ -247,8 +246,6 @@ export default function App() {
         <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
           <LookbookSection onSelectPreset={choosePresetAndScroll} />
         </AnimatedContent>
-
-        <SpecialtyTicker />
 
         <AnimatedContent distance={32} duration={0.65} threshold={0.06} once>
           <PackagesSection onSelectPreset={choosePresetAndScroll} />
