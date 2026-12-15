@@ -1,6 +1,6 @@
 import type { GlideSelectOption } from '../components/reactbits/GlideSelect/GlideSelect';
 
-export type BookingSectionId = 'bride' | 'bridesmaid' | 'custom';
+export type BookingSectionId = 'bride' | 'bridesmaid' | 'custom' | 'groom';
 
 export type BrideServiceId =
   | 'bridal-muhurtham'
@@ -18,6 +18,10 @@ export type BridesmaidServiceId =
   | 'saree-draping';
 
 export type ServiceId = BrideServiceId | BridesmaidServiceId;
+
+export type GroomServiceId = 'groom-hd' | 'groom-combo' | 'groom-party';
+
+export type GroomEventKey = 'muhurtham' | 'reception' | 'engagement' | 'sangeet' | 'party';
 
 export type CustomOccasionId =
   | 'babyshower'
@@ -67,6 +71,22 @@ export interface ServiceConfig {
   /** Number of drapes included per look/event; Reception & Sangeet has date-aware logic */
   includedDrapesMode: 'none' | 'one_per_event' | 'reception_sangeet_date_aware' | 'one_on_full_bundle';
   isFullPackage: boolean;
+}
+
+export interface GroomServiceConfig {
+  id: GroomServiceId;
+  name: string;
+  shortTag: string;
+  subtitle: string;
+  defaultEvents: GroomEventKey[];
+  allowSingleEventSwitch: boolean;
+  /** Event choices allowed when switching single event */
+  eventOptions?: GroomEventKey[];
+  /** Standard standalone rate in INR */
+  standalonePriceInr: number;
+  /** Discounted rate when paired with an active Bride booking */
+  pairedWithBridePriceInr: number;
+  includedServices: string[];
 }
 
 export interface CustomOccasionConfig {
@@ -121,6 +141,7 @@ export const SECTION_LABELS: Record<BookingSectionId, string> = {
   bride: 'Bride',
   bridesmaid: 'Bridesmaid',
   custom: 'Custom Makeover',
+  groom: 'Groom',
 };
 
 export const EVENT_LABELS: Record<EventKey, string> = {
@@ -450,6 +471,75 @@ export const BOOKING_SERVICES: ServiceConfig[] = [
     isFullPackage: false,
   },
 ];
+
+export const GROOM_DHOTI_PLEATING_ADDON_INR = 500;
+
+export const GROOM_EVENT_OPTIONS: { key: GroomEventKey; label: string }[] = [
+  { key: 'muhurtham', label: 'Muhurtham' },
+  { key: 'reception', label: 'Reception' },
+  { key: 'engagement', label: 'Engagement' },
+  { key: 'sangeet', label: 'Sangeet' },
+  { key: 'party', label: 'Party' },
+];
+
+export const GROOM_SERVICES: GroomServiceConfig[] = [
+  {
+    id: 'groom-hd',
+    name: 'Groom HD Matte Makeover',
+    shortTag: 'Single Event',
+    subtitle: 'Natural shine-free HD skin finish, grooming & hairstyling',
+    defaultEvents: ['muhurtham'],
+    allowSingleEventSwitch: true,
+    eventOptions: ['muhurtham', 'reception'],
+    standalonePriceInr: 4499,
+    pairedWithBridePriceInr: 3999,
+    includedServices: ['HD Matte Makeup', 'Hairstyling'],
+  },
+  {
+    id: 'groom-combo',
+    name: 'Groom 2-Look Wedding Combo',
+    shortTag: '2 Looks',
+    subtitle: 'Two-ceremony HD matte grooming & hairstyling for Muhurtham and Reception',
+    defaultEvents: ['muhurtham', 'reception'],
+    allowSingleEventSwitch: false,
+    standalonePriceInr: 7999,
+    pairedWithBridePriceInr: 7499,
+    includedServices: ['HD Matte Makeup', 'Hairstyling'],
+  },
+  {
+    id: 'groom-party',
+    name: 'Groom Engagement & Party Grooming',
+    shortTag: 'Pre-Wedding / Party',
+    subtitle: 'Light oil-control prep, under-eye brightening & hair setting for Engagement, Sangeet or Party',
+    defaultEvents: ['engagement'],
+    allowSingleEventSwitch: true,
+    eventOptions: ['engagement', 'sangeet', 'party'],
+    standalonePriceInr: 2999,
+    pairedWithBridePriceInr: 2499,
+    includedServices: ['Light Matte Prep', 'Hairstyling'],
+  },
+];
+
+export const GROOM_SERVICE_BY_ID: Record<GroomServiceId, GroomServiceConfig> =
+  GROOM_SERVICES.reduce(
+    (acc, svc) => {
+      acc[svc.id] = svc;
+      return acc;
+    },
+    {} as Record<GroomServiceId, GroomServiceConfig>
+  );
+
+export const GROOM_SERVICE_OPTIONS: GlideSelectOption[] = GROOM_SERVICES.map((s) => ({
+  value: s.id,
+  label: s.name,
+  tag: s.shortTag,
+}));
+
+export const GROOM_PRESET_TO_SERVICE_ID: Record<string, GroomServiceId> = {
+  'Groom HD Matte Makeover': 'groom-hd',
+  'Groom 2-Look Wedding Combo': 'groom-combo',
+  'Groom Engagement & Party Grooming': 'groom-party',
+};
 
 export const CUSTOM_MAKEOVER_OCCASIONS: CustomOccasionConfig[] = [
   {

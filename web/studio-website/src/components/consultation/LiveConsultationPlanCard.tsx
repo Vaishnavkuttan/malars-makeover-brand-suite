@@ -3,12 +3,16 @@ import { Pencil } from 'lucide-react';
 import {
   CUSTOM_OCCASION_BY_ID,
   EVENT_LABELS,
+  GROOM_DHOTI_PLEATING_ADDON_INR,
+  GROOM_SERVICE_BY_ID,
   SERVICE_BY_ID,
+  formatInr,
   type BookingSectionId,
 } from '../../config/bookingConfig';
 import {
   formatDrapeSelection,
   formatStylingSelection,
+  getGroomBasePriceInr,
   getTotalDrapes,
   type ConsultationState,
 } from '../../utils/bookingLogic';
@@ -27,8 +31,10 @@ export function LiveConsultationPlanCard({
   onJumpToSection,
 }: LiveConsultationPlanCardProps) {
   const brideSvc = SERVICE_BY_ID[state.bride.serviceId];
+  const groomSvc = GROOM_SERVICE_BY_ID[state.groom.serviceId];
   const hasAny =
     state.includeBride ||
+    state.includeGroom ||
     (state.includeBridesmaids && state.bridesmaids.length > 0) ||
     (state.includeCustomMakeover && state.customOccasions.length > 0);
 
@@ -42,8 +48,9 @@ export function LiveConsultationPlanCard({
       <div className="live-plan-card__body">
         {!hasAny && (
           <div className="live-plan-empty" role="status">
-            No services turned on yet. Enable <strong>Bride</strong>, <strong>Bridesmaid</strong>,
-            or <strong>Custom Makeover</strong> on the left to start your plan.
+            No services turned on yet. Enable <strong>Bride</strong>, <strong>Groom</strong>,{' '}
+            <strong>Bridesmaid</strong>, or <strong>Custom Makeover</strong> on the left to start
+            your plan.
           </div>
         )}
 
@@ -76,6 +83,41 @@ export function LiveConsultationPlanCard({
                   </span>
                 );
               })}
+            </div>
+          </button>
+        )}
+
+        {/* Groom Block */}
+        {state.includeGroom && (
+          <button
+            type="button"
+            className={`live-plan-block${activeTab === 'groom' ? ' is-current' : ''}`}
+            onClick={() => onJumpToSection('groom')}
+          >
+            <div className="live-plan-block__top">
+              <span className="live-plan-block__kicker">
+                Groom{activeTab === 'groom' ? ' · Editing' : ''}
+              </span>
+              <span className="live-plan-block__edit">
+                <Pencil size={11} aria-hidden="true" />
+                <span>Edit</span>
+              </span>
+            </div>
+            <div className="live-plan-block__title">
+              {groomSvc.name} ·{' '}
+              {formatInr(
+                getGroomBasePriceInr(state.groom.serviceId, state.includeBride) +
+                  (state.groom.dhotiPleating
+                    ? GROOM_DHOTI_PLEATING_ADDON_INR * state.groom.events.length
+                    : 0)
+              )}
+            </div>
+            <div className="live-plan-block__meta">
+              <span className="live-plan-meta-line">
+                {state.groom.events.map((ev) => EVENT_LABELS[ev.eventKey]).join(' & ')} ·{' '}
+                {groomSvc.includedServices.join(', ')}
+                {state.groom.dhotiPleating ? ' + Dhoti Pleating' : ''}
+              </span>
             </div>
           </button>
         )}

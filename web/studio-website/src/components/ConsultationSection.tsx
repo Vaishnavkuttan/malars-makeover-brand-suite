@@ -30,6 +30,7 @@ import {
   CUSTOM_OCCASION_BY_ID,
   EVENT_LABELS,
   TIME_SLOTS,
+  type BookingSectionId,
   type TimeSlotId,
 } from '../config/bookingConfig';
 import {
@@ -41,10 +42,12 @@ import {
   isReceptionSangeetSameDate,
   resolveEventSchedule,
   updateCustomOccasion,
+  updateGroomEvent,
   updatePersonEvent,
   type BookingSummary,
   type ConsultationState,
   type CustomOccasionBooking,
+  type GroomEventEntry,
   type PersonBooking,
   type PersonEventEntry,
 } from '../utils/bookingLogic';
@@ -57,6 +60,8 @@ interface ConsultationSectionProps {
   whatsappHref: string;
   bookingStep: number;
   onBookingStepChange: (step: number) => void;
+  plannerTab?: BookingSectionId;
+  onPlannerTabChange?: (tab: BookingSectionId) => void;
 }
 
 export function ConsultationSection({
@@ -67,6 +72,8 @@ export function ConsultationSection({
   whatsappHref,
   bookingStep,
   onBookingStepChange,
+  plannerTab,
+  onPlannerTabChange,
 }: ConsultationSectionProps) {
   const [ackServices, setAckServices] = useState(false);
   const [ackCancellation, setAckCancellation] = useState(false);
@@ -417,6 +424,106 @@ export function ConsultationSection({
     );
   };
 
+  const renderGroomScheduleControls = (entry: GroomEventEntry) => {
+    const dateInputId = `date-groom-${entry.eventKey}`;
+    const timeSelectId = `time-groom-${entry.eventKey}`;
+
+    return (
+      <div key={`groom-${entry.eventKey}`} className="schedule-event-card">
+        <div className="schedule-event-card__head">
+          <div className="schedule-event-card__title">
+            <Calendar size={14} aria-hidden="true" />
+            <strong>Groom · {EVENT_LABELS[entry.eventKey]}</strong>
+          </div>
+        </div>
+
+        <div className="schedule-controls-grid">
+          <div className="field-group">
+            <label className="field-label field-label--sub" htmlFor={dateInputId}>
+              Event Date
+            </label>
+            <CalendarDatePicker
+              id={dateInputId}
+              minDateIso={todayIst}
+              value={entry.date}
+              ariaLabel={`Groom ${EVENT_LABELS[entry.eventKey]} event date`}
+              onChange={(val) => {
+                onStateChange((prev) =>
+                  updateGroomEvent(prev, entry.eventKey, (cur) => ({
+                    ...cur,
+                    date: val,
+                  }))
+                );
+              }}
+            />
+          </div>
+
+          <div className="field-group">
+            <span className="field-label field-label--sub">Time Slot</span>
+            <div
+              className="slot-pills"
+              role="group"
+              aria-label={`Groom ${EVENT_LABELS[entry.eventKey]} time slot`}
+            >
+              {(['morning', 'evening'] as TimeSlotId[]).map((slotId) => {
+                const slotCfg = TIME_SLOTS[slotId];
+                const active = entry.slot === slotId;
+                return (
+                  <button
+                    key={slotId}
+                    type="button"
+                    className={`slot-pill${active ? ' is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      onStateChange((prev) =>
+                        updateGroomEvent(prev, entry.eventKey, (cur) => {
+                          const nextCfg = TIME_SLOTS[slotId];
+                          const nextReadyBy = nextCfg.times.includes(cur.readyBy)
+                            ? cur.readyBy
+                            : nextCfg.defaultTime;
+                          return { ...cur, slot: slotId, readyBy: nextReadyBy };
+                        })
+                      )
+                    }
+                  >
+                    <span>{slotCfg.label}</span>
+                    <small>{slotCfg.rangeLabel}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label field-label--sub" htmlFor={timeSelectId}>
+              <Clock size={12} aria-hidden="true" /> Ready By Time
+            </label>
+            <select
+              id={timeSelectId}
+              className="text-input text-input--compact select-input"
+              value={entry.readyBy}
+              onChange={(e) => {
+                const nextTime = e.target.value;
+                onStateChange((prev) =>
+                  updateGroomEvent(prev, entry.eventKey, (cur) => ({
+                    ...cur,
+                    readyBy: nextTime,
+                  }))
+                );
+              }}
+            >
+              {TIME_SLOTS[entry.slot].times.map((timeStr) => (
+                <option key={timeStr} value={timeStr}>
+                  {timeStr}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <section className="contact-section" id="consultation" aria-labelledby="consultation-heading">
       <div className="content-shell">
@@ -428,10 +535,10 @@ export function ConsultationSection({
 
           <div className="consultation-header-meta">
             <p className="section-intro">
-              Switch between Bride, Bridesmaid, and Custom Makeover tabs without losing sight of
-              your live plan, pick dates and ready-by times, and review your actual service budget
-              plus 30% booking advance. Consultation &amp; enquiry only—no online payment collected
-              here.
+              Switch between Bride, Groom, Bridesmaid, and Custom Makeover tabs without losing
+              sight of your live plan, pick dates and ready-by times, and review your actual
+              service budget plus 30% booking advance. Consultation &amp; enquiry only—no online
+              payment collected here.
             </p>
             <ul className="consultation-trust-chips" aria-label="Consultation highlights">
               <li>Consultation &amp; Enquiry Only</li>
@@ -457,7 +564,12 @@ export function ConsultationSection({
           >
             {/* STEP 1: Services & Occasions (Option E Hybrid Split Planner) */}
             <Step title="Services & Occasions">
-              <ServicesStepPlanner state={state} onStateChange={onStateChange} />
+              <ServicesStepPlanner
+                state={state}
+                onStateChange={onStateChange}
+                activeTab={plannerTab}
+                onActiveTabChange={onPlannerTabChange}
+              />
             </Step>
 
             {/* STEP 2: Date & Venue (existing fields & rules, unchanged) */}
@@ -472,6 +584,8 @@ export function ConsultationSection({
                   {activePeople.map((person) =>
                     person.events.map((entry) => renderPersonScheduleControls(person, entry))
                   )}
+                  {state.includeGroom &&
+                    state.groom.events.map((entry) => renderGroomScheduleControls(entry))}
                   {activeCustomOccasions.map((entry) => renderCustomScheduleControls(entry))}
                 </div>
 

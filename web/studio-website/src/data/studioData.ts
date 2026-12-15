@@ -1,6 +1,6 @@
 import type { BranchedMenuItem } from '../components/reactbits/BranchedMenu/BranchedMenu';
 import type { MagicBentoItem } from '../components/reactbits/MagicBento/MagicBento';
-import { SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
+import { GROOM_SERVICE_BY_ID, SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
 
 import silkDrapeLook from '../assets/silk-drape-look.jpg';
 
@@ -90,6 +90,21 @@ export const SERVICES: ServiceDetail[] = [
     includes: ['Optional Makeup, Hair & Draping per event', 'Muhurtham, Reception & Sangeet support', 'Synchronised bridal timeline'],
     presetValue: 'Bridesmaid Looks',
   },
+  {
+    id: 'groom',
+    number: '05',
+    title: 'Groom HD Matte Makeover',
+    shortDesc: 'Sweat-resistant HD matte finish, grooming, hairstyling & optional dhoti pleating',
+    detail:
+      'Natural, shine-free HD matte skin correction and hairstyling built for ceremony lights and humid mandapams—never heavy or cakey, with optional Dhoti/Veshti & Angavastram pleating.',
+    duration: '45 – 60 mins',
+    includes: [
+      'Sweat-resistant HD matte base',
+      'Hairstyling & neat grooming finish',
+      'Optional dhoti & angavastram pleating',
+    ],
+    presetValue: 'Groom HD Matte Makeover',
+  },
 ];
 
 export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
@@ -107,11 +122,14 @@ export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
     ],
   },
   {
-    label: 'Draping & Entourage',
+    label: 'Draping, Groom & Entourage',
     children: [
       { label: 'Saree Draping (Traditional/Modern)', value: 'Saree Draping (Traditional/Modern)' },
       { label: 'Party Makeup & Hairstyling', value: 'Party Makeup & Hairstyling' },
       { label: 'Bridesmaid Looks', value: 'Bridesmaid Looks' },
+      { label: 'Groom HD Matte Makeover', value: 'Groom HD Matte Makeover' },
+      { label: 'Groom 2-Look Wedding Combo', value: 'Groom 2-Look Wedding Combo' },
+      { label: 'Groom Engagement & Party Grooming', value: 'Groom Engagement & Party Grooming' },
     ],
   },
 ];
@@ -463,6 +481,54 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
     ],
     presetValue: SERVICE_BY_ID['bridal-trial'].name,
   },
+  {
+    id: 'pkg-groom-hd',
+    badge: 'Paired Rate Available',
+    title: GROOM_SERVICE_BY_ID['groom-hd'].name,
+    idealFor: 'Natural, shine-free HD matte grooming and hairstyling for Muhurtham or Reception.',
+    duration: '45 – 60 mins',
+    priceCaption: 'Standalone ₹4,499 · With Bride',
+    priceValue: formatInr(GROOM_SERVICE_BY_ID['groom-hd'].pairedWithBridePriceInr),
+    highlights: [
+      'Lightweight, sweat-resistant HD matte skin finish (never cakey)',
+      '₹3,999 when paired with Bride booking (₹4,499 standalone)',
+      'Hairstyling & neat grooming finish for camera & stage lights',
+      'Optional Dhoti / Veshti & Angavastram pleating (+ ₹500)',
+    ],
+    presetValue: GROOM_SERVICE_BY_ID['groom-hd'].name,
+  },
+  {
+    id: 'pkg-groom-combo',
+    badge: '2 Ceremonies',
+    title: GROOM_SERVICE_BY_ID['groom-combo'].name,
+    idealFor: 'Coordinated Muhurtham + Reception grooming and hairstyling across both events.',
+    duration: '2 Ceremonies',
+    priceCaption: 'Standalone ₹7,999 · With Bride',
+    priceValue: formatInr(GROOM_SERVICE_BY_ID['groom-combo'].pairedWithBridePriceInr),
+    highlights: [
+      'Two distinct, camera-ready grooming & hair looks for Muhurtham & Reception',
+      '₹7,499 when paired with Bride booking (₹7,999 standalone)',
+      'Saves ₹999 vs. booking two standalone groom sessions',
+      'Optional Dhoti / Veshti & Angavastram pleating (+ ₹500 / event)',
+    ],
+    presetValue: GROOM_SERVICE_BY_ID['groom-combo'].name,
+  },
+  {
+    id: 'pkg-groom-party',
+    badge: 'Pre-Wedding / Party',
+    title: GROOM_SERVICE_BY_ID['groom-party'].name,
+    idealFor: 'Light oil-control prep, under-eye brightening & hair setting for Engagement, Sangeet or Party.',
+    duration: '30 – 45 mins',
+    priceCaption: 'Standalone ₹2,999 · With Bride',
+    priceValue: formatInr(GROOM_SERVICE_BY_ID['groom-party'].pairedWithBridePriceInr),
+    highlights: [
+      'Light matte oil-control skin prep & under-eye brightening',
+      '₹2,499 when paired with Bride booking (₹2,999 standalone)',
+      'Neat hair setting for Engagement, Sangeet, or Party events',
+      'Optional Dhoti / Veshti & Angavastram pleating (+ ₹500)',
+    ],
+    presetValue: GROOM_SERVICE_BY_ID['groom-party'].name,
+  },
 ];
 
 export interface FaqItem {
@@ -507,6 +573,12 @@ export const BRIDAL_FAQS: FaqItem[] = [
     question: 'How do I receive a quote and confirm my booking?',
     answer:
       'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive an itemized booking summary, your exact actual budget, the 30% booking advance needed to confirm your order on WhatsApp, and your cancellation cutoff date—ready to download as an image or share directly.',
+  },
+  {
+    id: 'faq-groom',
+    question: 'Do you offer natural, non-cakey Groom makeup and dhoti pleating?',
+    answer:
+      'Yes. We offer Groom Engagement & Party Grooming (₹2,999 standalone, or ₹2,499 paired with Bride), Groom HD Matte Makeover (₹4,499 standalone, or ₹3,999 paired with Bride) for Muhurtham or Reception, and a Groom 2-Look Wedding Combo (₹7,999 standalone, or ₹7,499 paired with Bride) for Muhurtham and Reception. The finish is lightweight, sweat-resistant, and matte—never heavy or cakey—and includes hairstyling plus optional Dhoti/Veshti & Angavastram pleating (₹500 per event).',
   },
 ];
 

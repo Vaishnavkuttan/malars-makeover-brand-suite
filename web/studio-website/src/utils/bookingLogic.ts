@@ -7,6 +7,8 @@ import {
   DEFAULT_SLOT_BY_EVENT,
   DRAPE_CATEGORIES,
   EVENT_LABELS,
+  GROOM_DHOTI_PLEATING_ADDON_INR,
+  GROOM_SERVICE_BY_ID,
   SECTION_LABELS,
   SERVICE_BY_ID,
   TIME_SLOTS,
@@ -18,6 +20,8 @@ import {
   type CustomOccasionId,
   type DrapeCategoryId,
   type EventKey,
+  type GroomEventKey,
+  type GroomServiceId,
   type ServiceId,
   type StylingOptionKey,
   type TimeSlotId,
@@ -63,6 +67,19 @@ export interface CustomOccasionBooking {
   drapes: DrapeSelection;
 }
 
+export interface GroomEventEntry {
+  eventKey: GroomEventKey;
+  date: string; // YYYY-MM-DD or ''
+  slot: TimeSlotId;
+  readyBy: string;
+}
+
+export interface GroomBooking {
+  serviceId: GroomServiceId;
+  dhotiPleating: boolean;
+  events: GroomEventEntry[];
+}
+
 export interface ConsultationState {
   includeBride: boolean;
   bride: PersonBooking;
@@ -71,6 +88,8 @@ export interface ConsultationState {
   bridesmaids: PersonBooking[];
   includeCustomMakeover: boolean;
   customOccasions: CustomOccasionBooking[];
+  includeGroom: boolean;
+  groom: GroomBooking;
   clientName: string;
   venueCity: string;
 }
@@ -217,6 +236,28 @@ export function createCustomOccasionBooking(occasionId: CustomOccasionId): Custo
   };
 }
 
+export function createGroomEventEntry(eventKey: GroomEventKey): GroomEventEntry {
+  const slotDefault = DEFAULT_SLOT_BY_EVENT[eventKey];
+  return {
+    eventKey,
+    date: '',
+    slot: slotDefault.slot,
+    readyBy: slotDefault.readyBy,
+  };
+}
+
+export function createGroomBooking(
+  serviceId: GroomServiceId = 'groom-hd',
+  dhotiPleating = false
+): GroomBooking {
+  const cfg = GROOM_SERVICE_BY_ID[serviceId];
+  return {
+    serviceId,
+    dhotiPleating,
+    events: cfg.defaultEvents.map((ev) => createGroomEventEntry(ev)),
+  };
+}
+
 export function createInitialConsultationState(
   initialBrideService: BrideServiceId = 'bridal-muhurtham'
 ): ConsultationState {
@@ -231,6 +272,8 @@ export function createInitialConsultationState(
     bridesmaids: [],
     includeCustomMakeover: false,
     customOccasions: [],
+    includeGroom: false,
+    groom: createGroomBooking('groom-hd', false),
     clientName: '',
     venueCity: '',
   };
@@ -425,6 +468,85 @@ export function toggleCustomOccasionStyling(
     styling: nextStyling,
     drapes: nextDrapes,
   };
+}
+
+export function setIncludeGroom(state: ConsultationState, enabled: boolean): ConsultationState {
+  return {
+    ...state,
+    includeGroom: enabled,
+  };
+}
+
+export function setGroomService(
+  state: ConsultationState,
+  serviceId: GroomServiceId
+): ConsultationState {
+  const cfg = GROOM_SERVICE_BY_ID[serviceId];
+  if (!cfg) return state;
+  const prevByKey = new Map(state.groom.events.map((e) => [e.eventKey, e]));
+  const nextEvents = cfg.defaultEvents.map(
+    (ev) => prevByKey.get(ev) ?? createGroomEventEntry(ev)
+  );
+  return {
+    ...state,
+    includeGroom: true,
+    groom: {
+      ...state.groom,
+      serviceId,
+      events: nextEvents,
+    },
+  };
+}
+
+export function setGroomSingleEvent(
+  state: ConsultationState,
+  eventKey: GroomEventKey
+): ConsultationState {
+  const cfg = GROOM_SERVICE_BY_ID[state.groom.serviceId];
+  if (!cfg?.allowSingleEventSwitch) return state;
+  const existing = state.groom.events.find((e) => e.eventKey === eventKey);
+  return {
+    ...state,
+    groom: {
+      ...state.groom,
+      events: [existing ?? createGroomEventEntry(eventKey)],
+    },
+  };
+}
+
+export function setGroomDhotiPleating(
+  state: ConsultationState,
+  enabled: boolean
+): ConsultationState {
+  return {
+    ...state,
+    groom: {
+      ...state.groom,
+      dhotiPleating: enabled,
+    },
+  };
+}
+
+export function updateGroomEvent(
+  state: ConsultationState,
+  eventKey: GroomEventKey,
+  updater: (entry: GroomEventEntry) => GroomEventEntry
+): ConsultationState {
+  return {
+    ...state,
+    groom: {
+      ...state.groom,
+      events: state.groom.events.map((e) => (e.eventKey === eventKey ? updater(e) : e)),
+    },
+  };
+}
+
+export function getGroomBasePriceInr(
+  serviceId: GroomServiceId,
+  pairedWithBride: boolean
+): number {
+  const cfg = GROOM_SERVICE_BY_ID[serviceId];
+  return pairedWithBride ? cfg.pairedWithBridePriceInr : cfg.standalonePriceInr;
 }
 
 export function updatePersonEvent(
@@ -748,15 +870,19 @@ export function buildBookingSummary(
   const activeBride = state.includeBride ? state.bride : null;
   const activeBridesmaids = state.includeBridesmaids ? state.bridesmaids : [];
   const activeCustom = state.includeCustomMakeover ? state.customOccasions : [];
+  const activeGroom = state.includeGroom ? state.groom : null;
 
   const totalSelectedServices =
-    (activeBride ? 1 : 0) + activeBridesmaids.length + activeCustom.length;
+    (activeBride ? 1 : 0) +
+    activeBridesmaids.length +
+    activeCustom.length +
+    (activeGroom ? 1 : 0);
 
   if (totalSelectedServices === 0) {
     validationIssues.push({
       step: 1,
       message:
-        'Select at least one service overall (Bride, Bridesmaid, or Custom Makeover).',
+        'Select at least one service overall (Bride, Groom, Bridesmaid, or Custom Makeover).',
     });
   } else if (state.includeCustomMakeover && activeCustom.length === 0) {
     validationIssues.push({
@@ -977,6 +1103,58 @@ export function buildBookingSummary(
     });
   }
 
+  // Groom Makeover
+  if (activeGroom) {
+    const groomCfg = GROOM_SERVICE_BY_ID[activeGroom.serviceId];
+    const baseInr = getGroomBasePriceInr(activeGroom.serviceId, state.includeBride);
+    const dhotiAddonPerEventInr = activeGroom.dhotiPleating ? GROOM_DHOTI_PLEATING_ADDON_INR : 0;
+    const baseStyling = groomCfg.includedServices.join(', ');
+    const groomingLabel = activeGroom.dhotiPleating
+      ? `${baseStyling}, Dhoti/Veshti & Angavastram Pleating`
+      : baseStyling;
+
+    activeGroom.events.forEach((entry, eventIdx) => {
+      if (entry.date) {
+        allDates.push(entry.date);
+        const days = diffCalendarDays(todayIst, entry.date);
+        if (days !== null && days < 0) {
+          validationIssues.push({
+            step: 2,
+            message: `Groom (${EVENT_LABELS[entry.eventKey]}): Event date cannot be in the past.`,
+          });
+        }
+      }
+
+      const isPackageIncludedRow =
+        activeGroom.serviceId === 'groom-combo' && eventIdx > 0;
+      const rowEstimateInr = isPackageIncludedRow
+        ? dhotiAddonPerEventInr
+        : baseInr + dhotiAddonPerEventInr;
+
+      silentTotalInr += rowEstimateInr;
+      const slotCfg = TIME_SLOTS[entry.slot];
+      rows.push({
+        rowKey: `groom-${entry.eventKey}`,
+        sectionId: 'groom',
+        sectionLabel: SECTION_LABELS.groom,
+        person: 'Groom',
+        service: groomCfg.name,
+        event: EVENT_LABELS[entry.eventKey],
+        eventKey: entry.eventKey,
+        dateIso: entry.date,
+        dateDisplay: entry.date ? formatCalendarDate(entry.date) : 'Date not chosen',
+        slotLabel: slotCfg.label,
+        readyBy: entry.readyBy,
+        timeDisplay: `${slotCfg.label} · Ready by ${entry.readyBy}`,
+        stylingDisplay: groomingLabel,
+        drapeDisplay: '—',
+        amountInr: rowEstimateInr,
+        amountDisplay: formatRowAmount(rowEstimateInr, isPackageIncludedRow),
+        isPackageIncludedRow,
+      });
+    });
+  }
+
   const actualTotalInr = silentTotalInr;
   const { advancePercent, advanceInr, balanceInr } = computeConfirmationSplit(actualTotalInr);
   let actualBudgetDisplay: string;
@@ -1084,7 +1262,7 @@ export function buildWhatsAppNoteModel(summary: BookingSummary): WhatsAppNoteMod
   }
   clientDetails.push({ label: 'Venue / City', value: summary.venueDisplay });
 
-  const sectionOrder: BookingSectionId[] = ['bride', 'bridesmaid', 'custom'];
+  const sectionOrder: BookingSectionId[] = ['bride', 'groom', 'bridesmaid', 'custom'];
   const sectionBlocks: WhatsAppSectionBlock[] = [];
 
   for (const secId of sectionOrder) {

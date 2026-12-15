@@ -17,8 +17,10 @@ import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedCont
 import { NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import {
+  GROOM_PRESET_TO_SERVICE_ID,
   PRESET_TO_SERVICE_ID,
   SERVICE_BY_ID,
+  type BookingSectionId,
   type BridesmaidServiceId,
 } from './config/bookingConfig';
 import {
@@ -27,7 +29,9 @@ import {
   createInitialConsultationState,
   setBrideService,
   setBridesmaidService,
+  setGroomService,
   setIncludeBridesmaids,
+  setIncludeGroom,
   type ConsultationState,
 } from './utils/bookingLogic';
 
@@ -45,6 +49,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [bookingStep, setBookingStep] = useState<number>(1);
+  const [plannerTab, setPlannerTab] = useState<BookingSectionId>('bride');
   const [consultationState, setConsultationState] = useState<ConsultationState>(() =>
     createInitialConsultationState('bridal-muhurtham')
   );
@@ -189,6 +194,15 @@ export default function App() {
   };
 
   const choosePresetAndScroll = (preset: string) => {
+    const groomId = GROOM_PRESET_TO_SERVICE_ID[preset];
+    if (groomId) {
+      setConsultationState((prev) => setGroomService(setIncludeGroom(prev, true), groomId));
+      setPlannerTab('groom');
+      setBookingStep(1);
+      scrollToSection('consultation');
+      return;
+    }
+
     const resolvedId = PRESET_TO_SERVICE_ID[preset] ?? 'bridal-muhurtham';
     const svc = SERVICE_BY_ID[resolvedId];
     if (svc?.bridesmaidEligible && !svc.brideEligible) {
@@ -196,8 +210,10 @@ export default function App() {
         const enabled = setIncludeBridesmaids(prev, true, resolvedId as BridesmaidServiceId);
         return setBridesmaidService(enabled, 0, resolvedId);
       });
+      setPlannerTab('bridesmaid');
     } else {
       setConsultationState((prev) => setBrideService(prev, resolvedId));
+      setPlannerTab('bride');
     }
     setBookingStep(1);
     scrollToSection('consultation');
@@ -264,6 +280,8 @@ export default function App() {
             whatsappHref={consultationWhatsappHref}
             bookingStep={bookingStep}
             onBookingStepChange={setBookingStep}
+            plannerTab={plannerTab}
+            onPlannerTabChange={setPlannerTab}
           />
         </AnimatedContent>
       </main>

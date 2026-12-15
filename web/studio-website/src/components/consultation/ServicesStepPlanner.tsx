@@ -11,6 +11,7 @@ import {
   Plus,
   Scissors,
   Sparkles,
+  UserCheck,
   Users,
   Wand2,
 } from 'lucide-react';
@@ -30,21 +31,33 @@ import {
   BRIDE_SERVICES,
   CUSTOM_MAKEOVER_OCCASIONS,
   EVENT_LABELS,
+  GROOM_DHOTI_PLEATING_ADDON_INR,
+  GROOM_EVENT_OPTIONS,
+  GROOM_SERVICES,
+  GROOM_SERVICE_BY_ID,
   SERVICE_BY_ID,
+  formatInr,
   type BookingSectionId,
   type BridesmaidEventKey,
   type CustomOccasionId,
+  type GroomEventKey,
+  type GroomServiceId,
   type ServiceId,
   type StylingOptionKey,
 } from '../../config/bookingConfig';
 import {
+  getGroomBasePriceInr,
   isReceptionSangeetSameDate,
   setBrideService,
   setBridesmaidCount,
   setBridesmaidService,
+  setGroomDhotiPleating,
+  setGroomService,
+  setGroomSingleEvent,
   setIncludeBride,
   setIncludeBridesmaids,
   setIncludeCustomMakeover,
+  setIncludeGroom,
   toggleBridesmaidEvent,
   toggleCustomOccasion,
   toggleCustomOccasionStyling,
@@ -63,10 +76,22 @@ const STYLING_OPTION_LABELS: { key: StylingOptionKey; label: string }[] = [
 interface ServicesStepPlannerProps {
   state: ConsultationState;
   onStateChange: React.Dispatch<React.SetStateAction<ConsultationState>>;
+  activeTab?: BookingSectionId;
+  onActiveTabChange?: (tab: BookingSectionId) => void;
 }
 
-export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlannerProps) {
-  const [activeTab, setActiveTab] = useState<BookingSectionId>('bride');
+export function ServicesStepPlanner({
+  state,
+  onStateChange,
+  activeTab: controlledTab,
+  onActiveTabChange,
+}: ServicesStepPlannerProps) {
+  const [internalTab, setInternalTab] = useState<BookingSectionId>('bride');
+  const activeTab = controlledTab ?? internalTab;
+  const setActiveTab = (next: BookingSectionId) => {
+    setInternalTab(next);
+    onActiveTabChange?.(next);
+  };
   const [activeBridesmaidIdx, setActiveBridesmaidIdx] = useState<number>(0);
 
   // Keep activeBridesmaidIdx in bounds if bridesmaid count shrinks
@@ -77,16 +102,20 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
   }, [state.bridesmaids.length, activeBridesmaidIdx]);
 
   const brideSvc = SERVICE_BY_ID[state.bride.serviceId];
+  const groomSvc = GROOM_SERVICE_BY_ID[state.groom.serviceId];
   const sameDateRecSangeet = isReceptionSangeetSameDate(state.bride, state.includeBride);
 
   const anySectionSelected =
     state.includeBride ||
+    state.includeGroom ||
     (state.includeBridesmaids && state.bridesmaids.length > 0) ||
     (state.includeCustomMakeover && state.customOccasions.length > 0);
 
   const handleToggleSection = (section: BookingSectionId, enabled: boolean) => {
     if (section === 'bride') {
       onStateChange((prev) => setIncludeBride(prev, enabled));
+    } else if (section === 'groom') {
+      onStateChange((prev) => setIncludeGroom(prev, enabled));
     } else if (section === 'bridesmaid') {
       onStateChange((prev) => setIncludeBridesmaids(prev, enabled));
       if (enabled) setActiveBridesmaidIdx(0);
@@ -108,6 +137,11 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
   const handleConnectBrideLook = (serviceId: string) => {
     onStateChange((prev) => setBrideService(setIncludeBride(prev, true), serviceId as ServiceId));
     setActiveTab('bride');
+  };
+
+  const handleConnectGroomLook = (serviceId: string) => {
+    onStateChange((prev) => setGroomService(setIncludeGroom(prev, true), serviceId as GroomServiceId));
+    setActiveTab('groom');
   };
 
   const handleConnectBridesmaidLook = (serviceId: string) => {
@@ -182,6 +216,18 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
       ),
   }));
 
+  const groomQuickSources: ConnectSourceOption[] = GROOM_SERVICES.map((svc) => ({
+    id: svc.id,
+    title: svc.name,
+    subtitle:
+      svc.id === 'groom-hd'
+        ? state.includeBride
+          ? `${formatInr(svc.pairedWithBridePriceInr)} with Bride (${formatInr(svc.standalonePriceInr)} solo)`
+          : `${formatInr(svc.standalonePriceInr)} solo · ${formatInr(svc.pairedWithBridePriceInr)} with Bride`
+        : `${formatInr(svc.standalonePriceInr)} · Muhurtham + Reception`,
+    icon: <UserCheck size={15} />,
+  }));
+
   const activeBridesmaid =
     state.includeBridesmaids && state.bridesmaids.length > 0
       ? state.bridesmaids[Math.min(activeBridesmaidIdx, state.bridesmaids.length - 1)]
@@ -194,7 +240,8 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
           <AlertTriangle size={16} aria-hidden="true" />
           <span>
             Select at least one service overall across <strong>Bride</strong>,{' '}
-            <strong>Bridesmaid</strong>, or <strong>Custom Makeover</strong>.
+            <strong>Groom</strong>, <strong>Bridesmaid</strong>, or{' '}
+            <strong>Custom Makeover</strong>.
           </span>
         </div>
       )}
@@ -324,6 +371,43 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                 checked={state.includeCustomMakeover}
                 onChange={(checked) => handleToggleSection('custom', checked)}
                 label={state.includeCustomMakeover ? 'On' : 'Off'}
+              />
+            </div>
+
+            {/* Tab 4: Groom */}
+            <div
+              className={`planner-cat-tab${activeTab === 'groom' ? ' is-active' : ''}${
+                state.includeGroom ? ' is-enabled' : ''
+              }`}
+              data-section="groom"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'groom'}
+                className="planner-cat-tab__main"
+                onClick={() => setActiveTab('groom')}
+              >
+                <span className="planner-cat-tab__icon" aria-hidden="true">
+                  <UserCheck size={15} />
+                </span>
+                <span className="planner-cat-tab__copy">
+                  <span className="planner-cat-tab__title-row">
+                    <span className="planner-cat-tab__title">Groom</span>
+                    <span
+                      className={`planner-cat-tab__dot${state.includeGroom ? ' is-live' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="planner-cat-tab__sub">
+                    {state.includeGroom ? groomSvc.shortTag : 'Optional'}
+                  </span>
+                </span>
+              </button>
+              <GooeySwitch
+                checked={state.includeGroom}
+                onChange={(checked) => handleToggleSection('groom', checked)}
+                label={state.includeGroom ? 'On' : 'Off'}
               />
             </div>
           </div>
@@ -817,6 +901,129 @@ export function ServicesStepPlanner({ state, onStateChange }: ServicesStepPlanne
                         );
                       })}
                     </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* PANEL 4: GROOM */}
+            {activeTab === 'groom' && (
+              <div className="planner-panel-stack">
+                <ConnectSourceEmptyState
+                  hubIcon={<UserCheck size={16} />}
+                  eyebrow={state.includeGroom ? groomSvc.shortTag : 'Connect Groom Styling'}
+                  heading={
+                    state.includeGroom
+                      ? 'Groom · HD Matte & Hairstyling'
+                      : 'Add Groom HD Matte styling to your plan'
+                  }
+                  description={
+                    state.includeGroom
+                      ? 'Sweat-resistant matte finish and hairstyling active below. Switch package, ceremony, or add Dhoti pleating anytime.'
+                      : 'Choose single-event HD Matte Makeover (₹3,999 paired with Bride / ₹4,500 solo) or the 2-Look Wedding Combo.'
+                  }
+                  sources={groomQuickSources}
+                  connectedIds={state.includeGroom ? [state.groom.serviceId] : []}
+                  compact={state.includeGroom}
+                  onConnectSource={handleConnectGroomLook}
+                />
+
+                {state.includeGroom && (
+                  <>
+                    <div className="planner-inline-row">
+                      <span className="field-label field-label--sub">Included Styling</span>
+                      <div className="inline-pills-row" aria-label="Included styling for Groom">
+                        {groomSvc.includedServices.map((label) => (
+                          <span key={label} className="service-chip is-locked">
+                            <Check size={12} aria-hidden="true" />
+                            <span>{label}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {groomSvc.allowSingleEventSwitch && (
+                      <div className="planner-inline-row">
+                        <span className="field-label field-label--sub">Ceremony</span>
+                        <div className="inline-pills-row" role="group" aria-label="Groom ceremony">
+                          {GROOM_EVENT_OPTIONS.filter(
+                            (evOpt) =>
+                              !groomSvc.eventOptions || groomSvc.eventOptions.includes(evOpt.key)
+                          ).map((evOpt) => {
+                            const isSelected = state.groom.events[0]?.eventKey === evOpt.key;
+                            return (
+                              <button
+                                key={evOpt.key}
+                                type="button"
+                                className={`service-chip service-chip--toggle${
+                                  isSelected ? ' is-active' : ''
+                                }`}
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                  onStateChange((prev) =>
+                                    setGroomSingleEvent(prev, evOpt.key as GroomEventKey)
+                                  )
+                                }
+                              >
+                                {isSelected && <Check size={12} aria-hidden="true" />}
+                                <span>{evOpt.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="planner-inline-row">
+                      <span className="field-label field-label--sub">Optional Add-On</span>
+                      <div className="inline-pills-row">
+                        <button
+                          type="button"
+                          className={`service-chip service-chip--toggle${
+                            state.groom.dhotiPleating ? ' is-active' : ''
+                          }`}
+                          aria-pressed={state.groom.dhotiPleating}
+                          onClick={() =>
+                            onStateChange((prev) =>
+                              setGroomDhotiPleating(prev, !prev.groom.dhotiPleating)
+                            )
+                          }
+                        >
+                          {state.groom.dhotiPleating ? (
+                            <Check size={12} aria-hidden="true" />
+                          ) : (
+                            <Plus size={12} aria-hidden="true" />
+                          )}
+                          <span>
+                            Dhoti / Veshti &amp; Angavastram Pleating (+{' '}
+                            {formatInr(GROOM_DHOTI_PLEATING_ADDON_INR)} / event)
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="inline-helper-note">
+                      Active rate:{' '}
+                      <strong>
+                        {formatInr(
+                          getGroomBasePriceInr(state.groom.serviceId, state.includeBride)
+                        )}
+                      </strong>
+                      {groomSvc.pairedWithBridePriceInr < groomSvc.standalonePriceInr &&
+                      state.includeBride
+                        ? ' (Paired with Bride rate applied)'
+                        : groomSvc.pairedWithBridePriceInr < groomSvc.standalonePriceInr
+                          ? ` (Standalone rate · ${formatInr(
+                              groomSvc.pairedWithBridePriceInr
+                            )} when paired with Bride)`
+                          : ' (Muhurtham + Reception)'}
+                      {state.groom.dhotiPleating
+                        ? ` + ${formatInr(
+                            GROOM_DHOTI_PLEATING_ADDON_INR * state.groom.events.length
+                          )} Dhoti pleating`
+                        : ''}
+                      .
+                    </p>
                   </>
                 )}
               </div>
