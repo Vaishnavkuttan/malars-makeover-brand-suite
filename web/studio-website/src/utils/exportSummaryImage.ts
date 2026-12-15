@@ -297,9 +297,23 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
   return canvas;
 }
 
+function buildSummaryFilename(clientNameDisplay: string): string {
+  const raw = clientNameDisplay.trim();
+  if (!raw || raw === 'Not provided') {
+    return 'Malar-booking-summary.png';
+  }
+  const safeName = raw
+    .replace(/[\\/:*?"<>|]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[.-]+|[.-]+$/g, '')
+    .slice(0, 48);
+  return safeName ? `Malar-booking-summary_${safeName}.png` : 'Malar-booking-summary.png';
+}
+
 export async function downloadSummaryAsPng(summary: BookingSummary): Promise<void> {
   const canvas = renderSummaryCanvas(summary);
-  const filename = 'malars-booking-summary.png';
+  const filename = buildSummaryFilename(summary.clientNameDisplay);
 
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob((result) => resolve(result), 'image/png')

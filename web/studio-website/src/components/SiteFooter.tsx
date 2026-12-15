@@ -6,7 +6,6 @@ import {
   STUDIO_LOCATION,
   WHATSAPP_NUMBER,
 } from '../data/studioData';
-import { BrandWordmarkName } from './BrandWordmarkName';
 
 interface SiteFooterProps {
   whatsappHref: string;
@@ -18,9 +17,7 @@ export function SiteFooter({ whatsappHref }: SiteFooterProps) {
       <footer className="site-footer">
         <div className="footer-brand-col">
           <a className="footer-wordmark" href="#top" translate="no">
-            <span>
-              <BrandWordmarkName />
-            </span>
+            <span>Malar’s</span>
             <span>Makeover · Studio</span>
           </a>
           <p className="footer-location">{STUDIO_LOCATION}</p>
