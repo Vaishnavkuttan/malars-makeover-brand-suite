@@ -74,6 +74,56 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawRoundBrandBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
+  ctx.save();
+
+  // Outer round disc with subtle gold double-ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#2B070C';
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#D4AF37';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+  ctx.stroke();
+
+  // Official butterfly-"M" crest centered inside the round badge (source center 200,145)
+  if (typeof Path2D !== 'undefined') {
+    const crestScale = (radius * 1.15) / 140;
+    ctx.translate(cx, cy);
+    ctx.scale(crestScale, crestScale);
+    ctx.translate(-200, -145);
+
+    const antennae = new Path2D(
+      'M197 133C195 113 189 96 178 83C176 80 172 81 173 84C178 94 190 110 197 133ZM203 133C205 113 211 96 222 83C224 80 228 81 227 84C222 94 210 110 203 133Z'
+    );
+    const upperWings = new Path2D(
+      'M200 165C185 130 158 106 120 100C118 122 130 144 158 148C134 140 125 125 127 109C158 114 182 136 197 176L200 198L203 176C218 136 242 114 273 109C275 125 266 140 242 148C270 144 282 122 280 100C242 106 215 130 200 165Z'
+    );
+    const lowerWings = new Path2D(
+      'M136 119C168 129 183 151 179 175C175 191 165 199 150 202C142 183 146 163 162 153C151 163 148 179 154 193C167 190 173 181 174 169C175 150 161 132 136 119ZM264 119C232 129 217 151 221 175C225 191 235 199 250 202C258 183 254 163 238 153C249 163 252 179 246 193C233 190 227 181 226 169C225 150 239 132 264 119Z'
+    );
+
+    ctx.fillStyle = '#D4AF37';
+    ctx.fill(antennae);
+    ctx.fill(lowerWings);
+    ctx.fillStyle = '#FAF6F0';
+    ctx.fill(upperWings);
+
+    ctx.beginPath();
+    ctx.arc(200, 208, 3.1, 0, Math.PI * 2);
+    ctx.fillStyle = '#D4AF37';
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement {
   const measureCanvas = document.createElement('canvas');
   const mctx = measureCanvas.getContext('2d');
@@ -138,17 +188,21 @@ export function renderSummaryCanvas(summary: BookingSummary): HTMLCanvasElement 
   ctx.fillStyle = '#D4AF37';
   ctx.fillRect(0, headerH - 3, CANVAS_WIDTH, 3);
 
+  // Round logo badge on the left of the header
+  drawRoundBrandBadge(ctx, PAD_X + 36, (headerH - 3) / 2, 35);
+  const headerTextX = PAD_X + 88;
+
   ctx.fillStyle = '#F4DB84';
   ctx.font = '700 12px "Montserrat", "Segoe UI", Arial, sans-serif';
-  ctx.fillText('CONSULTATION BOOKING SUMMARY', PAD_X, 38);
+  ctx.fillText('CONSULTATION BOOKING SUMMARY', headerTextX, 38);
 
   ctx.fillStyle = '#FAF6F0';
   ctx.font = '600 28px "Cinzel", Georgia, serif';
-  ctx.fillText("MALAR'S MAKEOVER STUDIO", PAD_X, 74);
+  ctx.fillText("MALAR'S MAKEOVER STUDIO", headerTextX, 74);
 
   ctx.fillStyle = 'rgba(250, 246, 240, 0.84)';
   ctx.font = '500 13px "Montserrat", "Segoe UI", Arial, sans-serif';
-  ctx.fillText('Guduvanchery, Chennai · Studio & Venue Travel Across Tamil Nadu', PAD_X, 100);
+  ctx.fillText('Guduvanchery, Chennai · Studio & Venue Travel Across Tamil Nadu', headerTextX, 100);
 
   // Right contact info
   ctx.textAlign = 'right';

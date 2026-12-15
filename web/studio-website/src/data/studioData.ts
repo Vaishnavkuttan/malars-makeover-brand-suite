@@ -9,6 +9,7 @@ import igMuhurthamBride from '../assets/ig/ig-muhurtham-bride.jpg';
 import igJasmineHairstyle from '../assets/ig/ig-jasmine-hairstyle.jpg';
 import igKanjeevaramDrape from '../assets/ig/ig-kanjeevaram-drape.jpg';
 import igReceptionGlam from '../assets/ig/ig-reception-glam.jpg';
+import igKanjeevaramBridalShoot from '../assets/ig/ig-kanjeevaram-bridal-shoot.jpg';
 
 export const WHATSAPP_NUMBER = '916382196722';
 export const PHONE_DISPLAY = '+91 6382196722';
@@ -142,6 +143,22 @@ export const LOOKBOOK_FILTERS: { key: LookCategory; label: string }[] = [
 ];
 
 export const LOOKBOOK_ITEMS: LookbookItem[] = [
+  {
+    id: 'ig-kanjeevaram-bridal-shoot',
+    category: 'makeup',
+    tag: 'Bridal Shoot',
+    title: 'Crimson Kanjivaram Bridal Portrait',
+    caption:
+      'Rich crimson silk, antique gold jewellery, and soft-sculpted bridal makeup—draped in tradition.',
+    details:
+      'Real bridal shoot collaboration from @malarsmakeover. Crafted with luminous skin-matched coverage, defined eyes, and deep maroon lip harmony.',
+    image: igKanjeevaramBridalShoot,
+    width: 1222,
+    height: 1629,
+    objectPosition: '50% 18%',
+    preset: 'Bridal Muhurtham (Full Package)',
+    igUrl: 'https://www.instagram.com/ft_sakthi.s__/p/Dg5XBOqEkS-/',
+  },
   {
     id: 'ig-classic-bridal',
     category: 'makeup',

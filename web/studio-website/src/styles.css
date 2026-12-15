@@ -2809,34 +2809,82 @@ a {
   gap: var(--space-5);
 }
 
-/* ===== React Bits Guided Stepper (Soft Rose-Maroon & Gold in Light Mode) ===== */
+/* ===== React Bits Guided Stepper (Ivory Frame with Maroon & Gold Inner Cards) ===== */
 .booking-stepper {
   width: 100% !important;
   color: var(--ink-on-dark);
-  --stepper-frame: linear-gradient(160deg, #762837 0%, #5c1c29 100%);
-  --stepper-frame-edge: rgba(212, 175, 55, 0.42);
-  --stepper-frame-highlight: rgba(250, 246, 240, 0.16);
-  --stepper-frame-shadow: 0 20px 44px -18px rgba(74, 14, 23, 0.28);
-  --stepper-tile: linear-gradient(180deg, rgba(138, 42, 60, 0.96) 0%, rgba(92, 28, 41, 0.98) 100%);
+  --stepper-frame: linear-gradient(160deg, #fdfaf5 0%, #f7f1e7 100%);
+  --stepper-frame-edge: rgba(212, 175, 55, 0.52);
+  --stepper-frame-highlight: rgba(255, 255, 255, 0.85);
+  --stepper-frame-shadow: 0 20px 44px -18px rgba(43, 7, 12, 0.34);
+  --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
   --stepper-tile-edge: rgba(212, 175, 55, 0.62);
   --stepper-tile-highlight: rgba(247, 232, 180, 0.28);
   --stepper-tile-shadow: 0 6px 16px -4px rgba(43, 7, 12, 0.35);
-  --stepper-well: rgba(48, 12, 20, 0.42);
+  --stepper-well: rgba(74, 14, 23, 0.94);
   --stepper-track: rgba(212, 175, 55, 0.26);
   --stepper-ink: #faf6f0;
-  --stepper-muted: rgba(250, 246, 240, 0.82);
+  --stepper-muted: rgba(250, 246, 240, 0.84);
   --stepper-faint: rgba(212, 175, 55, 0.32);
   --stepper-ring: rgba(212, 175, 55, 0.58);
-  --stepper-solid: #d4af37;
-  --stepper-solid-ink: #2b070c;
+  --stepper-solid: #4a0e17;
+  --stepper-solid-ink: #faf6f0;
   --stepper-accent: #d4af37;
   --stepper-accent-ink: #2b070c;
 }
 
 :root[data-theme='dark'] .booking-stepper {
-  --stepper-frame: linear-gradient(160deg, var(--brand-maroon) 0%, var(--brand-maroon-deep) 100%);
+  --stepper-frame: linear-gradient(160deg, #fdfaf5 0%, #f7f1e7 100%);
   --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
-  --stepper-well: rgba(20, 4, 8, 0.62);
+  --stepper-well: rgba(58, 12, 20, 0.96);
+}
+
+/* Keep direct Step 2 / Step 3 / Footer text & ghost buttons readable on the Ivory stepper frame */
+.booking-stepper .stepper-fields-stack > .field-group > .field-label,
+.booking-stepper .stepper-fields-stack > .field-group > .field-hint,
+.booking-stepper .stepper-complete-box h3,
+.booking-stepper .stepper-complete-box .field-hint,
+.booking-stepper .stepper-complete-box .field-hint strong,
+.booking-stepper .consultation-privacy-note,
+.booking-stepper .consultation-privacy-note a {
+  color: #4a0e17;
+}
+
+.booking-stepper .stepper-complete-kicker {
+  color: #8a6a12;
+}
+
+.booking-stepper .stepper__btn--ghost {
+  color: #4a0e17;
+  border: 1px solid rgba(74, 14, 23, 0.22);
+  background: rgba(74, 14, 23, 0.04);
+}
+
+.booking-stepper .stepper__btn--ghost:hover:not(:disabled) {
+  background: rgba(74, 14, 23, 0.09);
+  border-color: rgba(74, 14, 23, 0.38);
+}
+
+.booking-stepper .stepper-edit-btn {
+  color: #4a0e17;
+  background: #ffffff;
+  border-color: rgba(74, 14, 23, 0.24);
+}
+
+.booking-stepper .stepper-edit-btn:hover {
+  background: #4a0e17;
+  color: #faf6f0;
+}
+
+.booking-stepper .stepper-download-btn {
+  color: #4a0e17;
+  background: #ffffff;
+  border-color: rgba(212, 175, 55, 0.65);
+}
+
+.booking-stepper .stepper-download-btn:hover:not(:disabled) {
+  background: #4a0e17;
+  color: #faf6f0;
 }
 
 /* Prevent GlideSelect listbox dropdown clipping inside Step 1 when settled, while preserving full 560ms spring height bounce */
