@@ -15,6 +15,7 @@ import { ToastProvider } from './components/spectrum-ui/ToastStack';
 import { FeedbackWidget } from './components/spectrum-ui/FeedbackWidget';
 import AnimatedContent from './components/reactbits/AnimatedContent/AnimatedContent';
 import { NAV_LINKS, WHATSAPP_NUMBER } from './data/studioData';
+import { useLenisScroll } from './hooks/useLenisScroll';
 import {
   PRESET_TO_SERVICE_ID,
   SERVICE_BY_ID,
@@ -40,6 +41,7 @@ export default function App() {
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
     return !hash || hash === '#top';
   });
+  const lenisRef = useLenisScroll(showIntro);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [bookingStep, setBookingStep] = useState<number>(1);
@@ -172,8 +174,16 @@ export default function App() {
 
     const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const targetTop = Math.max(0, layoutTop - headerHeight);
+    if (lenisRef.current && !reduceMotion) {
+      lenisRef.current.scrollTo(targetTop, {
+        immediate: instant,
+        duration: instant ? 0 : 1.05,
+      });
+      return;
+    }
     window.scrollTo({
-      top: Math.max(0, layoutTop - headerHeight),
+      top: targetTop,
       behavior: instant || reduceMotion ? 'instant' : 'smooth',
     });
   };
