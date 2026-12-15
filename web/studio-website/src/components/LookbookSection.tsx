@@ -185,6 +185,17 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                     <p>{look.caption}</p>
                   </div>
 
+                  <div className="look-breakdown" aria-label="In this look">
+                    <span className="look-breakdown__label">In This Look</span>
+                    <ul className="look-breakdown__pills">
+                      {look.inThisLook.map((item) => (
+                        <li key={item} className="look-breakdown__pill">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
                   <div className="look-card__footer">
                     <button
                       type="button"

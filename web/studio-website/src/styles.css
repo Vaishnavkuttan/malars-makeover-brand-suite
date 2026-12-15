@@ -1467,11 +1467,12 @@ a {
   width: 100%;
 }
 
+.book-album__media-btn,
 .book-page__media-btn {
   aspect-ratio: auto;
   height: clamp(220px, 34vh, 320px);
-  border-radius: 10px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
+  border: 1px solid var(--border-gold);
 }
 
 .book-page__content {
@@ -1538,6 +1539,64 @@ a {
 
 .book-page .look-card__ig-link:hover {
   color: var(--book-page-ink);
+}
+
+/* "In This Look" Service Breakdown */
+.look-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.look-breakdown__label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-antique-gold);
+}
+
+.book-page .look-breakdown__label {
+  color: var(--book-page-accent);
+}
+
+.look-breakdown__pills {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.look-breakdown__pill {
+  padding: 0.22rem 0.58rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(120, 91, 15, 0.28);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+:root[data-theme='dark'] .look-breakdown__pill {
+  border-color: rgba(212, 175, 55, 0.34);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--brand-gold-soft);
+}
+
+.look-breakdown--lightbox {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.look-breakdown--lightbox .look-breakdown__label {
+  color: var(--brand-gold-soft);
+}
+
+.look-breakdown--lightbox .look-breakdown__pill {
+  border-color: rgba(212, 175, 55, 0.36);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--brand-ivory);
 }
 
 .book-page--colophon {
@@ -1884,6 +1943,7 @@ a {
 }
 
 @media (max-width: 859px) {
+  .book-album__media-btn,
   .book-page__media-btn {
     height: auto;
     aspect-ratio: 4 / 5;
@@ -1932,9 +1992,10 @@ a {
   flex-direction: column;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: rgba(250, 246, 240, 0.045);
-  border: 1px solid rgba(212, 175, 55, 0.26);
-  transition: border-color 200ms ease;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  transition: border-color 200ms ease, box-shadow 220ms ease;
 }
 
 .look-card:hover {
@@ -1947,10 +2008,22 @@ a {
   width: 100%;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: none;
+  border: 1px solid var(--border-gold);
+  border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
   padding: 0;
   background: var(--brand-maroon-deep);
   cursor: pointer;
+  transition:
+    transform 280ms var(--studio-spring),
+    box-shadow 260ms ease,
+    border-color 220ms ease;
+}
+
+.look-card__media-btn:hover,
+.look-card__media-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brand-gold);
+  box-shadow: 0 14px 28px -12px rgba(212, 175, 55, 0.35);
 }
 
 .look-card__media-btn img {
@@ -1967,7 +2040,7 @@ a {
 
 .look-card__badge {
   position: absolute;
-  top: var(--space-3);
+  bottom: var(--space-3);
   left: var(--space-3);
   padding: 5px 12px;
   border-radius: var(--radius-pill);
@@ -2013,16 +2086,16 @@ a {
 .look-card__body h3 {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--ink-on-dark);
+  color: var(--ink-primary);
 }
 
 .look-card__body p {
   margin-top: var(--space-2);
   font-size: 0.875rem;
   line-height: 1.7;
-  color: var(--ink-on-dark-muted);
+  color: var(--ink-secondary);
 }
 
 .look-card__footer {
@@ -2032,7 +2105,7 @@ a {
   gap: var(--space-3);
   flex-wrap: wrap;
   padding-top: var(--space-3);
-  border-top: 1px solid rgba(212, 175, 55, 0.18);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .look-card__cta {
@@ -2042,7 +2115,7 @@ a {
   background: none;
   border: none;
   padding: var(--space-1) 0;
-  color: var(--brand-gold-soft);
+  color: var(--brand-antique-gold);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -2050,7 +2123,7 @@ a {
 }
 
 .look-card__cta:hover {
-  color: var(--brand-ivory);
+  color: var(--ink-primary);
 }
 
 .look-card__ig-link {
@@ -2061,13 +2134,118 @@ a {
   padding-block: 0.15rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: rgba(250, 246, 240, 0.82);
+  color: var(--ink-secondary);
   text-decoration: none;
 }
 
 .look-card__ig-link:hover {
-  color: var(--brand-gold-soft);
+  color: var(--brand-antique-gold);
   text-decoration: underline;
+}
+
+/* ===== Maroon & Gold Specialty Ticker ===== */
+.specialty-ticker {
+  overflow: hidden;
+  overflow-x: clip;
+  border-top: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+  background: var(--brand-maroon);
+  color: var(--brand-ivory);
+}
+
+:root[data-theme='dark'] .specialty-ticker {
+  background: #1c0409;
+}
+
+.specialty-ticker__viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.specialty-ticker__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  -webkit-animation: specialty-marquee 34s linear infinite;
+  animation: specialty-marquee 34s linear infinite;
+}
+
+.specialty-ticker:hover .specialty-ticker__track,
+.specialty-ticker:focus-within .specialty-ticker__track {
+  -webkit-animation-play-state: paused;
+  animation-play-state: paused;
+}
+
+.specialty-ticker__list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.72rem 1.5rem 0.72rem 0;
+  flex-shrink: 0;
+}
+
+.specialty-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  color: var(--brand-ivory);
+}
+
+.specialty-ticker__sep {
+  color: var(--brand-gold);
+  font-size: 0.7rem;
+}
+
+@-webkit-keyframes specialty-marquee {
+  0% {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes specialty-marquee {
+  0% {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    -webkit-transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specialty-ticker__track {
+    -webkit-animation: none !important;
+    animation: none !important;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .specialty-ticker__list[aria-hidden='true'] {
+    display: none;
+  }
+
+  .specialty-ticker__list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem 1.25rem;
+    padding: 0.72rem var(--gutter-inline);
+  }
+
+  .specialty-ticker__item {
+    gap: 1.25rem;
+  }
 }
 
 /* ===== Accessible Photo Lightbox ===== */
@@ -2810,93 +2988,96 @@ a {
   gap: var(--space-5);
 }
 
-/* ===== React Bits Guided Stepper (Ivory Frame with Maroon & Gold Inner Cards) ===== */
+/* ===== React Bits Guided Stepper (Rich Royal Maroon Frame with Ivory & Gold Ink) ===== */
 .booking-stepper {
   width: 100% !important;
   color: var(--ink-on-dark);
-  --stepper-frame: linear-gradient(160deg, #fdfaf5 0%, #f7f1e7 100%);
-  --stepper-frame-edge: rgba(212, 175, 55, 0.52);
-  --stepper-frame-highlight: rgba(255, 255, 255, 0.85);
-  --stepper-frame-shadow: 0 20px 44px -18px rgba(43, 7, 12, 0.34);
+  --stepper-frame: linear-gradient(160deg, #3a0a12 0%, #26060b 100%);
+  --stepper-frame-edge: rgba(212, 175, 55, 0.44);
+  --stepper-frame-highlight: rgba(244, 219, 132, 0.16);
+  --stepper-frame-shadow: 0 22px 48px -18px rgba(22, 4, 8, 0.52);
   --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
   --stepper-tile-edge: rgba(212, 175, 55, 0.62);
   --stepper-tile-highlight: rgba(247, 232, 180, 0.28);
   --stepper-tile-shadow: 0 6px 16px -4px rgba(43, 7, 12, 0.35);
-  --stepper-well: rgba(74, 14, 23, 0.94);
+  --stepper-well: rgba(24, 5, 9, 0.72);
   --stepper-track: rgba(212, 175, 55, 0.26);
   --stepper-ink: #faf6f0;
   --stepper-muted: rgba(250, 246, 240, 0.84);
   --stepper-faint: rgba(212, 175, 55, 0.32);
   --stepper-ring: rgba(212, 175, 55, 0.58);
-  --stepper-solid: #4a0e17;
-  --stepper-solid-ink: #faf6f0;
+  --stepper-solid: #d4af37;
+  --stepper-solid-ink: #2b070c;
   --stepper-accent: #d4af37;
   --stepper-accent-ink: #2b070c;
 }
 
 :root[data-theme='dark'] .booking-stepper {
-  --stepper-frame: linear-gradient(160deg, #fdfaf5 0%, #f7f1e7 100%);
+  --stepper-frame: linear-gradient(160deg, #3a0a12 0%, #26060b 100%);
   --stepper-tile: linear-gradient(180deg, rgba(126, 28, 44, 0.96) 0%, rgba(74, 14, 23, 0.98) 100%);
-  --stepper-well: rgba(58, 12, 20, 0.96);
+  --stepper-well: rgba(24, 5, 9, 0.78);
 }
 
 .booking-stepper.stepper--framed {
-  background: linear-gradient(160deg, #fdfaf5 0%, #f7f1e7 100%) !important;
-  box-shadow: 0 20px 44px -18px rgba(43, 7, 12, 0.34) !important;
+  background: linear-gradient(160deg, #3a0a12 0%, #26060b 100%) !important;
+  box-shadow: 0 22px 48px -18px rgba(22, 4, 8, 0.52) !important;
 }
 
 .booking-stepper .stepper__rim {
   box-shadow:
-    inset 0 0 0 1px rgba(212, 175, 55, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    inset 0 0 0 1px rgba(212, 175, 55, 0.44),
+    inset 0 1px 0 rgba(244, 219, 132, 0.16) !important;
 }
 
-/* Keep direct Step 2 / Step 3 / Footer text & ghost buttons readable on the Ivory stepper frame */
+/* Keep direct Step 2 / Step 3 / Footer text & ghost buttons crisp Ivory/Gold on the Royal Maroon frame */
 .booking-stepper .stepper-fields-stack > .field-group > .field-label,
-.booking-stepper .stepper-fields-stack > .field-group > .field-hint,
 .booking-stepper .stepper-complete-box h3,
-.booking-stepper .stepper-complete-box .field-hint,
 .booking-stepper .stepper-complete-box .field-hint strong,
-.booking-stepper .consultation-privacy-note,
 .booking-stepper .consultation-privacy-note a {
-  color: #4a0e17;
+  color: #faf6f0;
+}
+
+.booking-stepper .stepper-fields-stack > .field-group > .field-hint,
+.booking-stepper .stepper-complete-box .field-hint,
+.booking-stepper .consultation-privacy-note {
+  color: rgba(250, 246, 240, 0.84);
 }
 
 .booking-stepper .stepper-complete-kicker {
-  color: #8a6a12;
+  color: #f4db84;
 }
 
 .booking-stepper .stepper__btn--ghost {
-  color: #4a0e17;
-  border: 1px solid rgba(74, 14, 23, 0.22);
-  background: rgba(74, 14, 23, 0.04);
+  color: #faf6f0;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: rgba(250, 246, 240, 0.06);
 }
 
 .booking-stepper .stepper__btn--ghost:hover:not(:disabled) {
-  background: rgba(74, 14, 23, 0.09);
-  border-color: rgba(74, 14, 23, 0.38);
+  background: rgba(212, 175, 55, 0.16);
+  border-color: rgba(212, 175, 55, 0.62);
 }
 
 .booking-stepper .stepper-edit-btn {
-  color: #4a0e17;
-  background: #ffffff;
-  border-color: rgba(74, 14, 23, 0.24);
+  color: #faf6f0;
+  background: rgba(250, 246, 240, 0.08);
+  border-color: rgba(212, 175, 55, 0.38);
 }
 
 .booking-stepper .stepper-edit-btn:hover {
-  background: #4a0e17;
-  color: #faf6f0;
+  background: #d4af37;
+  color: #2b070c;
 }
 
 .booking-stepper .stepper-download-btn {
-  color: #4a0e17;
-  background: #ffffff;
-  border-color: rgba(212, 175, 55, 0.65);
+  color: #f4db84;
+  background: rgba(43, 7, 12, 0.9);
+  border-color: rgba(212, 175, 55, 0.56);
 }
 
 .booking-stepper .stepper-download-btn:hover:not(:disabled) {
-  background: #4a0e17;
-  color: #faf6f0;
+  background: #d4af37;
+  color: #2b070c;
 }
 
 /* Prevent GlideSelect listbox dropdown clipping inside Step 1 when settled, while preserving full 560ms spring height bounce */

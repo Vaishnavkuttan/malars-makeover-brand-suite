@@ -252,7 +252,7 @@ export function LookbookBookAlbum({
         <div className="book-page__media-wrap">
           <button
             type="button"
-            className="look-card__media-btn book-page__media-btn"
+            className="look-card__media-btn book-page__media-btn book-album__media-btn"
             aria-label={`Inspect ${look.title} full size`}
             tabIndex={isDecorativeBack ? -1 : undefined}
             onMouseEnter={onPreloadLightbox}
@@ -275,7 +275,7 @@ export function LookbookBookAlbum({
           </button>
         </div>
 
-        <div className="book-page__content">
+        <div className="book-page__content book-album__body">
           <div className="book-page__meta">
             <span className="book-page__chapter">{look.tag}</span>
             <span className="book-page__folio" aria-hidden="true">
@@ -286,6 +286,17 @@ export function LookbookBookAlbum({
           <div className="book-page__text">
             <h3>{look.title}</h3>
             <p>{look.caption}</p>
+          </div>
+
+          <div className="look-breakdown" aria-label="In this look">
+            <span className="look-breakdown__label">In This Look</span>
+            <ul className="look-breakdown__pills">
+              {look.inThisLook.map((item) => (
+                <li key={item} className="look-breakdown__pill">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="look-card__footer book-page__footer">

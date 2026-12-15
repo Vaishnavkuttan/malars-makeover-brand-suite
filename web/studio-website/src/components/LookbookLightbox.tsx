@@ -147,6 +147,17 @@ export function LookbookLightbox({
                     {activeLook.details}
                   </CardItem>
 
+                  <CardItem translateZ={28} className="look-breakdown look-breakdown--lightbox" aria-label="In this look">
+                    <span className="look-breakdown__label">In This Look</span>
+                    <ul className="look-breakdown__pills">
+                      {activeLook.inThisLook.map((item) => (
+                        <li key={item} className="look-breakdown__pill">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardItem>
+
                   <div className="lightbox-3d-card__footer">
                     <CardItem translateZ={34}>
                       <a

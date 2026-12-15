@@ -126,6 +126,7 @@ export interface LookbookItem {
   title: string;
   caption: string;
   details: string;
+  inThisLook: string[];
   image: string;
   width: number;
   height: number;
@@ -152,6 +153,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Rich crimson silk, antique gold jewellery, and soft-sculpted bridal makeup—draped in tradition.',
     details:
       'Real bridal shoot collaboration from @malarsmakeover. Crafted with luminous skin-matched coverage, defined eyes, and deep maroon lip harmony.',
+    inThisLook: ['Skin-Matched Base', 'Defined Eyes & Maroon Lip', 'Crimson Silk & Gold'],
     image: igKanjeevaramBridalShoot,
     width: 965,
     height: 1286,
@@ -168,6 +170,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Warm luminous skin, sculpted kohl eyes, temple gold jewellery, and pink-emerald silk harmony.',
     details:
       'Real client showcase from @malarsmakeover. Crafted with breathable undertone-matched base and balanced blush to let natural features and heritage gold stand out.',
+    inThisLook: ['Undertone-Matched Base', 'Sculpted Kohl Eyes', 'Temple Gold Harmony'],
     image: igClassicBridal,
     width: 1440,
     height: 1440,
@@ -184,6 +187,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Soft makeup with strong presence—crafted for dawn Muhurtham rituals, gold netti chutti, and heritage silks.',
     details:
       'Real client showcase from @malarsmakeover. Designed to stay fresh and radiant through warm mandapam lighting and hours of traditional rituals.',
+    inThisLook: ['Dawn Muhurtham Finish', 'Mandapam-Ready Hold', 'Netti Chutti & Silks'],
     image: igMuhurthamBride,
     width: 640,
     height: 640,
@@ -200,6 +204,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Crisp pleated draping with temple gold layering—traditional, secure, and comfortable all day.',
     details:
       'Real client showcase from @malarsmakeover. Pre-pleated silk pallu engineered to frame heirloom necklaces cleanly without slipping.',
+    inThisLook: ['Pre-Pleated Silk Pallu', 'Crisp All-Day Pleats', 'Heirloom Necklace Frame'],
     image: igKanjeevaramDrape,
     width: 360,
     height: 640,
@@ -216,6 +221,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Traditional half-saree and festive textured braid adorned with fresh mallipoo blossoms.',
     details:
       'Real client showcase from @malarsmakeover. Hand-secured volume braiding paired with fresh jasmine florals that hold shape throughout the ceremony.',
+    inThisLook: ['Hand-Secured Volume Braid', 'Fresh Mallipoo Florals', 'Ceremony-Ready Hold'],
     image: igJasmineHairstyle,
     width: 1440,
     height: 1440,
@@ -232,6 +238,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Skin that looks like skin—just a little more luminous. Soft sculpted reception finish for evening lighting.',
     details:
       'Real client showcase from @malarsmakeover. Paired with pastel beaded blouse styling, stone jewellery, and soft dew-lit cheek highlights.',
+    inThisLook: ['Dew-Lit Cheek Highlights', 'Soft Sculpted Finish', 'Evening Lighting Glow'],
     image: igReceptionGlam,
     width: 640,
     height: 640,
@@ -248,6 +255,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
       'Neat border alignment and waist-sculpted pleating tailored to stay crisp through every ceremony.',
     details:
       'Studio drape study showing a neatly pleated maroon silk pallu with a low-bun jasmine finish.',
+    inThisLook: ['Neat Border Alignment', 'Waist-Sculpted Pleats', 'Low-Bun Jasmine Finish'],
     image: silkDrapeLook,
     width: 819,
     height: 1024,
