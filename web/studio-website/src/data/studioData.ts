@@ -153,11 +153,11 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     details:
       'Real bridal shoot collaboration from @malarsmakeover. Crafted with luminous skin-matched coverage, defined eyes, and deep maroon lip harmony.',
     image: igKanjeevaramBridalShoot,
-    width: 1222,
-    height: 1629,
+    width: 965,
+    height: 1286,
     objectPosition: '50% 18%',
     preset: 'Bridal Muhurtham (Full Package)',
-    igUrl: 'https://www.instagram.com/ft_sakthi.s__/p/Dg5XBOqEkS-/',
+    igUrl: 'https://www.instagram.com/ft_sakthi.s__/p/Dg5XBOqEkS-/?img_index=5',
   },
   {
     id: 'ig-classic-bridal',
