@@ -575,54 +575,72 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
   },
 ];
 
+export type FaqCategory = 'Travel & Booking' | 'Saree & Hair' | 'Family & Groom';
+
 export interface FaqItem {
   id: string;
+  category: FaqCategory;
   question: string;
   answer: string;
+  keywords: string[];
 }
 
 export const BRIDAL_FAQS: FaqItem[] = [
   {
     id: 'faq-travel',
+    category: 'Travel & Booking',
     question: 'Do you travel to homes, mandapams, and outstation wedding venues?',
     answer:
       'Yes. We are based in Guduvanchery, Chennai and regularly travel across Chennai and outstation venues across Tamil Nadu. We bring our own portable lighting, hygiene-sanitised kits, and draping tools so you can get ready calmly at your home, hotel suite, or marriage hall.',
+    keywords: ['outstation', 'chennai', 'guduvanchery', 'mandapam', 'home', 'venue', 'travel'],
   },
   {
     id: 'faq-lead-time',
+    category: 'Travel & Booking',
     question: 'How early should I reserve my wedding or engagement date?',
     answer:
       'For auspicious Muhurtham dates, we recommend reaching out 2 to 4 months in advance so your preferred slot is blocked exclusively. For party looks, saree draping, or last-minute family bookings, message us on WhatsApp to check immediate availability.',
+    keywords: ['advance', 'muhurtham', 'early', 'reserve', 'date', 'timeline'],
   },
   {
     id: 'faq-prepleating',
+    category: 'Saree & Hair',
     question: 'Can you pre-pleat and box-fold my saree before the wedding day?',
     answer:
       'Yes. Pre-ironed box-folding makes wedding morning dressing faster and keeps the pleats and borders sharp throughout the ceremony. Let us know when you message on WhatsApp so we can coordinate saree drop-off or on-venue steaming.',
+    keywords: ['pre-pleat', 'box-fold', 'kanjeevaram', 'silk', 'saree', 'draping'],
   },
   {
     id: 'faq-flowers',
+    category: 'Saree & Hair',
     question: 'Are fresh flowers (mallipoo), temple jewellery, or hair ornaments included?',
     answer:
       'No. Our packages cover makeup artistry, hairstyling, and saree draping only—lashes, hair padding, and drape pins are part of our kit, while fresh flowers (mallipoo/roses), temple jewellery, netti chutti, and jada ornaments are client-arranged.',
+    keywords: ['mallipoo', 'flowers', 'temple jewellery', 'jadai', 'hair ornaments', 'netti chutti'],
   },
   {
     id: 'faq-entourage',
+    category: 'Family & Groom',
     question: 'Can we book bridesmaids, mothers, and sisters along with the bride?',
     answer:
-      'Yes. In the Book a Consultation section below, toggle on the optional Bridesmaids block to add 1 to 3 bridesmaids—each with their own service, events, dates, and styling preferences. For larger family groups, mention your headcount when messaging us on WhatsApp.',
+      'Yes. In the Book a Consultation section below, simply switch to the Bridesmaid tab (to add 1 to 3 bridesmaids individually) or the Custom Makeover tab (to add extra family heads for makeup, hairstyling, or saree draping). For larger wedding groups, message us directly on WhatsApp.',
+    keywords: ['bridesmaids', 'mothers', 'sisters', 'family', 'group', 'headcount'],
   },
   {
     id: 'faq-pricing',
+    category: 'Travel & Booking',
     question: 'How do I receive a quote and confirm my booking?',
     answer:
       'Select your services, dates, ready-by time slots, and styling preferences in Book a Consultation below. You will receive an itemized booking summary, your exact actual budget, the 30% booking advance needed to confirm your order on WhatsApp, and your cancellation cutoff date—ready to download as an image or share directly.',
+    keywords: ['quote', 'price', 'budget', '30%', 'advance', 'confirm', 'payment'],
   },
   {
     id: 'faq-groom',
+    category: 'Family & Groom',
     question: 'Do you offer natural, non-cakey Groom makeup and dhoti pleating?',
     answer:
       'Yes. We offer Groom Engagement & Party Grooming (₹2,999 standalone, or ₹2,499 paired with Bride), Groom HD Matte Makeover (₹4,499 standalone, or ₹3,999 paired with Bride) for Muhurtham or Reception, and a Groom 2-Look Wedding Combo (₹7,999 standalone, or ₹7,499 paired with Bride) for Muhurtham and Reception. The finish is lightweight, sweat-resistant, and matte—never heavy or cakey—and includes hairstyling plus optional Dhoti/Veshti & Angavastram pleating (₹500 per event).',
+    keywords: ['groom', 'hd matte', 'dhoti', 'veshti', 'angavastram', 'non-cakey'],
   },
 ];
 
