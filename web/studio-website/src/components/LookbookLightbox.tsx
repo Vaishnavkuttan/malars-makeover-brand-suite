@@ -1,7 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Instagram, Move3d, X } from 'lucide-react';
-import { CardBody, CardContainer, CardItem } from './aceternity/ThreeDCard';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Instagram,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import type { LookbookItem } from '../data/studioData';
 
 interface LookbookLightboxProps {
@@ -21,9 +28,16 @@ export function LookbookLightbox({
 }: LookbookLightboxProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 24 });
 
   const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
   const activeLook = isOpen ? items[activeIndex!] : null;
+
+  useEffect(() => {
+    setIsZoomed(false);
+    setZoomOrigin({ x: 50, y: 24 });
+  }, [activeIndex, isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -34,9 +48,9 @@ export function LookbookLightbox({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && items.length > 1) {
         onNavigate((activeIndex + 1) % items.length);
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && items.length > 1) {
         onNavigate((activeIndex - 1 + items.length) % items.length);
       } else if (e.key === 'Tab' && panelRef.current) {
         const focusable = Array.from(
@@ -64,12 +78,20 @@ export function LookbookLightbox({
     };
   }, [isOpen, activeIndex, items.length, onClose, onNavigate]);
 
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isZoomed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin({ x, y });
+  };
+
   return (
     <AnimatePresence>
       {activeLook && activeIndex !== null && (
         <motion.div
-          key="lookbook-3d-backdrop"
-          className="lightbox-backdrop lightbox-backdrop--3d"
+          key="lookbook-inspection-backdrop"
+          className="lookbook-lightbox-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
@@ -80,142 +102,154 @@ export function LookbookLightbox({
             if (e.target === e.currentTarget) onClose();
           }}
         >
-          <div className="lightbox-3d-shell" ref={panelRef}>
+          <div className="lookbook-lightbox-shell" ref={panelRef}>
             {items.length > 1 && (
               <button
                 type="button"
-                className="lightbox-3d-side-arrow lightbox-3d-side-arrow--prev"
+                className="lookbook-lightbox-arrow lookbook-lightbox-arrow--side"
                 aria-label="Previous look"
                 onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
               >
-                <ChevronLeft size={22} aria-hidden="true" />
+                <ChevronLeft size={20} aria-hidden="true" />
               </button>
             )}
 
             <motion.div
               key={activeLook.id}
-              className="lightbox-3d-card-wrap"
-              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              className="lookbook-lightbox-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
-              transition={{ type: 'spring', stiffness: 400, damping: 30, mass: 0.85 }}
+              exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.14 } }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
             >
-              <CardContainer>
-                <CardBody className="lightbox-3d-card">
-                  <div className="lightbox-3d-card__topbar">
-                    <CardItem translateZ={30} className="lightbox-3d-card__tag-wrap">
-                      <span className="lightbox-3d-card__tag">{activeLook.tag}</span>
-                      <span className="lightbox-3d-card__counter">
-                        {activeIndex + 1} / {items.length}
-                      </span>
-                    </CardItem>
+              <div className="lookbook-lightbox-topbar">
+                <div className="lookbook-lightbox-meta">
+                  <span className="lookbook-lightbox-badge">{activeLook.tag}</span>
+                  <span className="lookbook-lightbox-counter">
+                    {activeIndex + 1} / {items.length}
+                  </span>
+                </div>
 
-                    <button
-                      ref={closeBtnRef}
-                      type="button"
-                      className="lightbox-3d-card__close"
-                      aria-label="Close lookbook preview"
-                      onClick={onClose}
-                    >
-                      <X size={18} aria-hidden="true" />
-                    </button>
-                  </div>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="lookbook-lightbox-close"
+                  aria-label="Close lookbook inspection"
+                  onClick={onClose}
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
+              </div>
 
-                  <CardItem as="h3" id="lightbox-title" translateZ={42} className="lightbox-3d-card__title">
-                    {activeLook.title}
-                  </CardItem>
+              <h3 id="lightbox-title" className="lookbook-lightbox-title">
+                {activeLook.title}
+              </h3>
+              <p className="lookbook-lightbox-caption">{activeLook.caption}</p>
 
-                  <CardItem as="p" translateZ={26} className="lightbox-3d-card__caption">
-                    {activeLook.caption}
-                  </CardItem>
+              <div
+                className={`lookbook-lightbox-stage${isZoomed ? ' is-zoomed' : ''}`}
+                onClick={() => setIsZoomed((prev) => !prev)}
+                onMouseMove={handleStageMouseMove}
+              >
+                <img
+                  src={activeLook.image}
+                  alt={activeLook.title}
+                  width={activeLook.width}
+                  height={activeLook.height}
+                  style={{
+                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                  }}
+                />
+                <button
+                  type="button"
+                  className="lookbook-lightbox-zoom-pill"
+                  aria-pressed={isZoomed}
+                  aria-label={isZoomed ? 'Reset image zoom' : 'Zoom in to inspect detail'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsZoomed((prev) => !prev);
+                  }}
+                >
+                  {isZoomed ? (
+                    <>
+                      <ZoomOut size={13} aria-hidden="true" />
+                      <span>Reset zoom</span>
+                    </>
+                  ) : (
+                    <>
+                      <ZoomIn size={13} aria-hidden="true" />
+                      <span>Click to zoom</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-                  <CardItem translateZ={64} className="lightbox-3d-card__media">
-                    <img
-                      src={activeLook.image}
-                      alt={activeLook.title}
-                      width={activeLook.width}
-                      height={activeLook.height}
-                      style={{ objectPosition: activeLook.objectPosition }}
-                    />
-                    <span className="lightbox-3d-card__tilt-badge" aria-hidden="true">
-                      <Move3d size={13} />
-                      <span>3D Inspect</span>
+              <p className="lookbook-lightbox-details">{activeLook.details}</p>
+
+              <div className="lookbook-lightbox-tags" aria-label="In this look">
+                <span className="lookbook-lightbox-tags__label">In This Look</span>
+                <div className="lookbook-lightbox-tags__list">
+                  {activeLook.inThisLook.map((tag) => (
+                    <span key={tag} className="lookbook-lightbox-tag">
+                      {tag}
                     </span>
-                  </CardItem>
+                  ))}
+                </div>
+              </div>
 
-                  <CardItem as="p" translateZ={24} className="lightbox-3d-card__details">
-                    {activeLook.details}
-                  </CardItem>
+              <div className="lookbook-lightbox-footer">
+                <a
+                  className="lookbook-lightbox-ig"
+                  href={activeLook.igUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Instagram size={15} aria-hidden="true" />
+                  <span>View on Instagram</span>
+                </a>
 
-                  <CardItem translateZ={28} className="look-breakdown look-breakdown--lightbox" aria-label="In this look">
-                    <span className="look-breakdown__label">In This Look</span>
-                    <ul className="look-breakdown__pills">
-                      {activeLook.inThisLook.map((item) => (
-                        <li key={item} className="look-breakdown__pill">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </CardItem>
-
-                  <div className="lightbox-3d-card__footer">
-                    <CardItem translateZ={34}>
-                      <a
-                        className="lightbox-3d-card__ig"
-                        href={activeLook.igUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <Instagram size={15} aria-hidden="true" />
-                        <span>View on Instagram</span>
-                      </a>
-                    </CardItem>
-
-                    <CardItem translateZ={44}>
-                      <button
-                        type="button"
-                        className="lightbox-3d-card__cta"
-                        onClick={() => {
-                          onClose();
-                          onRequestLook(activeLook.preset);
-                        }}
-                      >
-                        <span>Request this look</span>
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </button>
-                    </CardItem>
-                  </div>
-                </CardBody>
-              </CardContainer>
+                <button
+                  type="button"
+                  className="lookbook-lightbox-cta"
+                  onClick={() => {
+                    onClose();
+                    onRequestLook(activeLook.preset);
+                  }}
+                >
+                  <span>Request this look</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+              </div>
             </motion.div>
 
             {items.length > 1 && (
               <button
                 type="button"
-                className="lightbox-3d-side-arrow lightbox-3d-side-arrow--next"
+                className="lookbook-lightbox-arrow lookbook-lightbox-arrow--side"
                 aria-label="Next look"
                 onClick={() => onNavigate((activeIndex + 1) % items.length)}
               >
-                <ChevronRight size={22} aria-hidden="true" />
+                <ChevronRight size={20} aria-hidden="true" />
               </button>
             )}
 
             {items.length > 1 && (
-              <div className="lightbox-3d-mobile-nav">
+              <div className="lookbook-lightbox-mobile-nav">
                 <button
                   type="button"
-                  className="lightbox-arrow"
+                  className="lookbook-lightbox-arrow"
                   aria-label="Previous look"
                   onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
                 >
                   <ChevronLeft size={18} aria-hidden="true" />
                 </button>
-                <span className="lightbox-counter">
+                <span className="lookbook-lightbox-counter">
                   {activeIndex + 1} / {items.length}
                 </span>
                 <button
                   type="button"
-                  className="lightbox-arrow"
+                  className="lookbook-lightbox-arrow"
                   aria-label="Next look"
                   onClick={() => onNavigate((activeIndex + 1) % items.length)}
                 >

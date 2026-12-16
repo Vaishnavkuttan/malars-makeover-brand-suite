@@ -58,6 +58,12 @@ export interface PersonBooking {
   events: PersonEventEntry[];
 }
 
+export interface CustomGuestAddons {
+  makeup: number;
+  hairstyling: number;
+  sareeDraping: number;
+}
+
 export interface CustomOccasionBooking {
   occasionId: CustomOccasionId;
   date: string;
@@ -65,6 +71,7 @@ export interface CustomOccasionBooking {
   readyBy: string;
   styling: EventStylingState;
   drapes: DrapeSelection;
+  guestAddons: CustomGuestAddons;
 }
 
 export interface GroomEventEntry {
@@ -77,6 +84,7 @@ export interface GroomEventEntry {
 export interface GroomBooking {
   serviceId: GroomServiceId;
   dhotiPleating: boolean;
+  dhotiCount: number;
   events: GroomEventEntry[];
 }
 
@@ -223,16 +231,16 @@ export function createPersonBooking(
 }
 
 export function createCustomOccasionBooking(occasionId: CustomOccasionId): CustomOccasionBooking {
-  const cfg = CUSTOM_OCCASION_BY_ID[occasionId];
   const slotDefault = DEFAULT_SLOT_BY_EVENT[occasionId];
-  const styling: EventStylingState = { ...cfg.defaultStyling };
+  const styling: EventStylingState = { makeup: true, hairstyling: true, sareeDraping: true };
   return {
     occasionId,
     date: '',
     slot: slotDefault.slot,
     readyBy: slotDefault.readyBy,
     styling,
-    drapes: styling.sareeDraping ? createDefaultActiveDrapes() : createEmptyDrapes(),
+    drapes: createDefaultActiveDrapes(),
+    guestAddons: { makeup: 0, hairstyling: 0, sareeDraping: 0 },
   };
 }
 
@@ -248,12 +256,16 @@ export function createGroomEventEntry(eventKey: GroomEventKey): GroomEventEntry 
 
 export function createGroomBooking(
   serviceId: GroomServiceId = 'groom-hd',
-  dhotiPleating = false
+  dhotiPleating = false,
+  dhotiCount?: number
 ): GroomBooking {
   const cfg = GROOM_SERVICE_BY_ID[serviceId];
+  const resolvedCount =
+    typeof dhotiCount === 'number' ? clampInt(dhotiCount, 0, 5) : dhotiPleating ? 1 : 0;
   return {
     serviceId,
-    dhotiPleating,
+    dhotiPleating: resolvedCount > 0,
+    dhotiCount: resolvedCount,
     events: cfg.defaultEvents.map((ev) => createGroomEventEntry(ev)),
   };
 }
@@ -411,7 +423,7 @@ export function setIncludeCustomMakeover(
       : [createCustomOccasionBooking('babyshower')];
   return {
     ...state,
-    includeCustomMakeover: true,
+    includeCustomMakeover: nextOccasions.length > 0,
     customOccasions: nextOccasions,
   };
 }
@@ -432,8 +444,31 @@ export function toggleCustomOccasion(
   }
   return {
     ...state,
-    includeCustomMakeover: true,
+    includeCustomMakeover: nextOccasions.length > 0,
     customOccasions: nextOccasions,
+  };
+}
+
+export function setCustomOccasionAddonQty(
+  state: ConsultationState,
+  occasionId: CustomOccasionId,
+  key: StylingOptionKey,
+  qty: number
+): ConsultationState {
+  const nextQty = Number.isFinite(qty) ? clampInt(qty, 0, 10) : 0;
+  return {
+    ...state,
+    customOccasions: state.customOccasions.map((o) =>
+      o.occasionId === occasionId
+        ? {
+            ...o,
+            guestAddons: {
+              ...(o.guestAddons ?? { makeup: 0, hairstyling: 0, sareeDraping: 0 }),
+              [key]: nextQty,
+            },
+          }
+        : o
+    ),
   };
 }
 
@@ -518,11 +553,28 @@ export function setGroomDhotiPleating(
   state: ConsultationState,
   enabled: boolean
 ): ConsultationState {
+  const nextCount = enabled ? Math.max(1, state.groom.dhotiCount ?? 0) : 0;
   return {
     ...state,
     groom: {
       ...state.groom,
       dhotiPleating: enabled,
+      dhotiCount: nextCount,
+    },
+  };
+}
+
+export function setGroomDhotiCount(
+  state: ConsultationState,
+  count: number
+): ConsultationState {
+  const clamped = Number.isFinite(count) ? clampInt(count, 0, 5) : 0;
+  return {
+    ...state,
+    groom: {
+      ...state.groom,
+      dhotiCount: clamped,
+      dhotiPleating: clamped > 0,
     },
   };
 }
@@ -1081,6 +1133,30 @@ export function buildBookingSummary(
       rowEstimateInr = partial;
     }
 
+    const addons = entry.guestAddons ?? { makeup: 0, hairstyling: 0, sareeDraping: 0 };
+    const addonTotalInr =
+      addons.makeup * cfg.pricing.makeupInr +
+      addons.hairstyling * cfg.pricing.hairstylingInr +
+      addons.sareeDraping * 800;
+    rowEstimateInr += addonTotalInr;
+
+    const addonParts: string[] = [];
+    if (addons.makeup > 0) addonParts.push(`${addons.makeup} Makeup`);
+    if (addons.hairstyling > 0) addonParts.push(`${addons.hairstyling} Hair`);
+    if (addons.sareeDraping > 0) addonParts.push(`${addons.sareeDraping} Drape`);
+    const baseLabel = allThree
+      ? 'Base: Makeup, Hairstyle, Saree Drape'
+      : `Base: ${formatStylingSelection(entry.styling)}`;
+    const customStylingDisplay =
+      addonParts.length > 0 ? `${baseLabel} · Add-Ons: ${addonParts.join(', ')}` : baseLabel;
+    const baseDrapeDisplay = entry.styling.sareeDraping ? formatDrapeSelection(entry.drapes) : '—';
+    const customDrapeDisplay =
+      addons.sareeDraping > 0
+        ? baseDrapeDisplay === '—'
+          ? `Add-On Drape × ${addons.sareeDraping}`
+          : `${baseDrapeDisplay} + ${addons.sareeDraping} Add-On`
+        : baseDrapeDisplay;
+
     silentTotalInr += rowEstimateInr;
     const slotCfg = TIME_SLOTS[entry.slot];
     rows.push({
@@ -1096,8 +1172,8 @@ export function buildBookingSummary(
       slotLabel: slotCfg.label,
       readyBy: entry.readyBy,
       timeDisplay: `${slotCfg.label} · Ready by ${entry.readyBy}`,
-      stylingDisplay: formatStylingSelection(entry.styling),
-      drapeDisplay: entry.styling.sareeDraping ? formatDrapeSelection(entry.drapes) : '—',
+      stylingDisplay: customStylingDisplay,
+      drapeDisplay: customDrapeDisplay,
       amountInr: rowEstimateInr,
       amountDisplay: formatRowAmount(rowEstimateInr, false),
     });
@@ -1107,11 +1183,13 @@ export function buildBookingSummary(
   if (activeGroom) {
     const groomCfg = GROOM_SERVICE_BY_ID[activeGroom.serviceId];
     const baseInr = getGroomBasePriceInr(activeGroom.serviceId, state.includeBride);
-    const dhotiAddonPerEventInr = activeGroom.dhotiPleating ? GROOM_DHOTI_PLEATING_ADDON_INR : 0;
+    const dhotiCount = activeGroom.dhotiCount ?? (activeGroom.dhotiPleating ? 1 : 0);
+    const dhotiAddonPerEventInr = GROOM_DHOTI_PLEATING_ADDON_INR * dhotiCount;
     const baseStyling = groomCfg.includedServices.join(', ');
-    const groomingLabel = activeGroom.dhotiPleating
-      ? `${baseStyling}, Dhoti/Veshti & Angavastram Pleating`
-      : baseStyling;
+    const groomingLabel =
+      dhotiCount > 0
+        ? `${baseStyling}, Dhoti/Veshti & Angavastram Pleating${dhotiCount > 1 ? ` × ${dhotiCount}` : ''}`
+        : baseStyling;
 
     activeGroom.events.forEach((entry, eventIdx) => {
       if (entry.date) {

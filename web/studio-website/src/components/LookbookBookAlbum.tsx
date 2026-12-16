@@ -1,510 +1,484 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import HTMLFlipBook, { type HTMLFlipBookRef } from 'react-pageflip';
 import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Expand,
   Instagram,
   Sparkles,
+  ZoomIn,
 } from 'lucide-react';
 import { INSTAGRAM_URL, type LookbookItem } from '../data/studioData';
+import './LookbookFlipAlbum.css';
 
 interface LookbookBookAlbumProps {
+  filterKey: string;
   looks: LookbookItem[];
   onOpenLightbox: (index: number, trigger: HTMLButtonElement) => void;
   onPreloadLightbox: () => void;
   onSelectPreset: (preset: string) => void;
 }
 
-type FlipDirection = 'next' | 'prev';
-
-interface FlipState {
-  fromSpread: number;
-  toSpread: number;
-  direction: FlipDirection;
+interface PlateProps {
+  look: LookbookItem;
+  index: number;
+  isLeftPage: boolean;
+  isSinglePage: boolean;
+  onZoom: (index: number, trigger: HTMLButtonElement) => void;
+  onPreloadLightbox: () => void;
+  onBookStyle: (preset: string) => void;
 }
 
-const FLIP_DURATION_MS = 620;
-const REDUCED_FLIP_MS = 140;
+interface ColophonProps {
+  isSinglePage: boolean;
+  onBookConsultation: () => void;
+}
 
 function padTwo(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-function getPreferredReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopFlipDrag(e: React.SyntheticEvent) {
+  e.stopPropagation();
 }
 
-export function LookbookBookAlbum({
-  looks,
-  onOpenLightbox,
-  onPreloadLightbox,
-  onSelectPreset,
-}: LookbookBookAlbumProps) {
-  const [isSinglePage, setIsSinglePage] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(max-width: 859px)').matches;
-  });
-  const [currentSpread, setCurrentSpread] = useState(0);
-  const [flipState, setFlipState] = useState<FlipState | null>(null);
-
-  const flipTimerRef = useRef<number | null>(null);
-  const swipeStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
-
-  const perSpread = isSinglePage ? 1 : 2;
-  const totalSpreads = Math.max(1, Math.ceil(looks.length / perSpread));
-  const safeSpread = Math.min(currentSpread, totalSpreads - 1);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const mq = window.matchMedia('(max-width: 859px)');
-    const sync = () => setIsSinglePage(mq.matches);
-    sync();
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', sync);
-      return () => mq.removeEventListener('change', sync);
-    }
-    mq.addListener(sync);
-    return () => mq.removeListener(sync);
-  }, []);
-
-  useEffect(() => {
-    if (flipTimerRef.current !== null) {
-      window.clearTimeout(flipTimerRef.current);
-      flipTimerRef.current = null;
-    }
-    setCurrentSpread(0);
-    setFlipState(null);
-  }, [looks]);
-
-  useEffect(() => {
-    setCurrentSpread((prev) => Math.min(prev, Math.max(0, totalSpreads - 1)));
-    setFlipState(null);
-  }, [totalSpreads]);
-
-  useEffect(() => {
-    return () => {
-      if (flipTimerRef.current !== null) {
-        window.clearTimeout(flipTimerRef.current);
-      }
-    };
-  }, []);
-
-  const goToSpread = useCallback(
-    (targetIdx: number) => {
-      const clamped = Math.max(0, Math.min(totalSpreads - 1, targetIdx));
-      const activeIdx = flipState ? flipState.toSpread : safeSpread;
-      if (clamped === activeIdx) return;
-
-      if (flipTimerRef.current !== null) {
-        window.clearTimeout(flipTimerRef.current);
-        flipTimerRef.current = null;
-      }
-
-      const direction: FlipDirection = clamped > activeIdx ? 'next' : 'prev';
-      const reduceMotion = getPreferredReducedMotion();
-
-      if (reduceMotion) {
-        setCurrentSpread(clamped);
-        setFlipState(null);
-        return;
-      }
-
-      const startIdx = flipState ? flipState.toSpread : safeSpread;
-      setCurrentSpread(startIdx);
-      setFlipState({ fromSpread: startIdx, toSpread: clamped, direction });
-
-      flipTimerRef.current = window.setTimeout(() => {
-        setCurrentSpread(clamped);
-        setFlipState(null);
-        flipTimerRef.current = null;
-      }, FLIP_DURATION_MS);
-    },
-    [flipState, safeSpread, totalSpreads]
-  );
-
-  const activeDisplaySpread = flipState ? flipState.toSpread : safeSpread;
-  const canGoPrev = activeDisplaySpread > 0;
-  const canGoNext = activeDisplaySpread < totalSpreads - 1;
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const tag = (e.target as HTMLElement | null)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      if (canGoNext) goToSpread(activeDisplaySpread + 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (canGoPrev) goToSpread(activeDisplaySpread - 1);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      goToSpread(0);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      goToSpread(totalSpreads - 1);
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    swipeStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      pointerId: e.pointerId,
-    };
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const start = swipeStartRef.current;
-    swipeStartRef.current = null;
-    if (!start || start.pointerId !== e.pointerId) return;
-
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
-
-    if (dx < 0 && canGoNext) {
-      goToSpread(activeDisplaySpread + 1);
-    } else if (dx > 0 && canGoPrev) {
-      goToSpread(activeDisplaySpread - 1);
-    }
-  };
-
-  const handlePointerCancel = () => {
-    swipeStartRef.current = null;
-  };
-
-  const getSpreadItems = useCallback(
-    (spreadIdx: number): { left: LookbookItem | null; leftIdx: number; right: LookbookItem | null; rightIdx: number } => {
-      if (isSinglePage) {
-        const idx = spreadIdx;
-        return {
-          left: looks[idx] ?? null,
-          leftIdx: idx,
-          right: null,
-          rightIdx: -1,
-        };
-      }
-      const leftIdx = spreadIdx * 2;
-      const rightIdx = leftIdx + 1;
-      return {
-        left: looks[leftIdx] ?? null,
-        leftIdx,
-        right: looks[rightIdx] ?? null,
-        rightIdx,
-      };
-    },
-    [isSinglePage, looks]
-  );
-
-  const renderLookPage = (
-    look: LookbookItem | null,
-    actualIndex: number,
-    side: 'left' | 'right' | 'single',
-    isDecorativeBack = false
-  ) => {
-    const pageNumber = actualIndex >= 0 ? padTwo(actualIndex + 1) : '';
-    const sideClass = `book-page book-page--${side}`;
-
-    if (!look) {
-      return (
-        <div className={`${sideClass} book-page--colophon`} aria-hidden={isDecorativeBack || undefined}>
-          <div className="book-page__colophon-inner">
-            <span className="book-page__colophon-icon" aria-hidden="true">
-              <Sparkles size={18} />
-            </span>
-            <p className="book-page__chapter">Atelier Signature</p>
-            <h3 className="book-page__colophon-title">Tailored to Your Silk &amp; Ceremony Light</h3>
-            <p className="book-page__colophon-copy">
-              Every bridal, engagement, and festive look is custom-blended for your undertone,
-              jewellery, and saree drape—calmly timed for your ceremony.
-            </p>
-            {!isDecorativeBack && (
-              <div className="book-page__colophon-actions">
-                <button
-                  type="button"
-                  className="look-card__cta"
-                  onClick={() => onSelectPreset('Bridal Muhurtham (Full Package)')}
-                >
-                  Book a consultation <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
-                <a
-                  className="look-card__ig-link"
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Instagram size={13} aria-hidden="true" />
-                  <span>@malarsmakeover</span>
-                </a>
-              </div>
-            )}
-          </div>
-          <span className="book-page__folio">Atelier Note</span>
-        </div>
-      );
-    }
+/**
+ * Mandatory React.forwardRef wrapper with data-density="soft" required by
+ * StPageFlip (react-pageflip) to measure and curl pages cleanly.
+ */
+const LookbookPlate = React.forwardRef<HTMLDivElement, PlateProps>(
+  ({ look, index, isLeftPage, isSinglePage, onZoom, onPreloadLightbox, onBookStyle }, ref) => {
+    const pageClass = isSinglePage
+      ? 'lookbook-plate lookbook-plate--single'
+      : `lookbook-plate ${isLeftPage ? 'lookbook-plate--left' : 'lookbook-plate--right'}`;
 
     return (
-      <article className={sideClass} aria-hidden={isDecorativeBack || undefined}>
-        <div className="book-page__media-wrap">
-          <button
-            type="button"
-            className="look-card__media-btn book-page__media-btn book-album__media-btn"
-            aria-label={`Inspect ${look.title} full size`}
-            tabIndex={isDecorativeBack ? -1 : undefined}
-            onMouseEnter={onPreloadLightbox}
-            onFocus={onPreloadLightbox}
-            onClick={(e) => onOpenLightbox(actualIndex, e.currentTarget)}
-          >
+      <div ref={ref} data-density="soft" className={pageClass}>
+        <div className="lookbook-plate__top">
+          <div className="lookbook-plate__arch">
             <img
               src={look.image}
               alt={look.title}
               width={look.width}
               height={look.height}
-              style={{ objectPosition: look.objectPosition }}
+              className="lookbook-plate__img"
+              draggable={false}
               loading="lazy"
               decoding="async"
             />
-            <span className="look-card__badge">{look.tag}</span>
-            <span className="look-card__zoom-hint" aria-hidden="true">
-              <Expand size={14} /> Inspect
-            </span>
-          </button>
-        </div>
 
-        <div className="book-page__content book-album__body">
-          <div className="book-page__meta">
-            <span className="book-page__chapter">{look.tag}</span>
-            <span className="book-page__folio" aria-hidden="true">
-              Plate {pageNumber}
-            </span>
+            <span className="lookbook-plate__badge">{look.tag}</span>
+
+            <button
+              type="button"
+              className="lookbook-plate__zoom-btn"
+              aria-label={`Inspect ${look.title} up close`}
+              onMouseEnter={onPreloadLightbox}
+              onFocus={onPreloadLightbox}
+              onMouseDown={stopFlipDrag}
+              onTouchStart={stopFlipDrag}
+              onPointerDown={stopFlipDrag}
+              onClick={(e) => {
+                e.stopPropagation();
+                onZoom(index, e.currentTarget);
+              }}
+            >
+              <ZoomIn size={12} aria-hidden="true" />
+              <span>+ Tap to Zoom</span>
+            </button>
           </div>
 
-          <div className="book-page__text">
-            <h3>{look.title}</h3>
-            <p>{look.caption}</p>
+          <div className="lookbook-plate__meta">
+            <span className="lookbook-plate__category">{look.tag}</span>
+            <span className="lookbook-plate__number">Plate {padTwo(index + 1)}</span>
           </div>
 
-          <div className="look-breakdown" aria-label="In this look">
-            <span className="look-breakdown__label">In This Look</span>
-            <ul className="look-breakdown__pills">
+          <h3 className="lookbook-plate__title">{look.title}</h3>
+          <p className="lookbook-plate__caption">{look.caption}</p>
+
+          <div className="lookbook-plate__breakdown" aria-label="In this look">
+            <span className="lookbook-plate__breakdown-label">In This Look</span>
+            <ul className="lookbook-plate__pills">
               {look.inThisLook.map((item) => (
-                <li key={item} className="look-breakdown__pill">
+                <li key={item} className="lookbook-plate__pill">
                   {item}
                 </li>
               ))}
             </ul>
           </div>
-
-          <div className="look-card__footer book-page__footer">
-            <button
-              type="button"
-              className="look-card__cta"
-              tabIndex={isDecorativeBack ? -1 : undefined}
-              onClick={() => onSelectPreset(look.preset)}
-            >
-              Book this style <ArrowUpRight size={14} aria-hidden="true" />
-            </button>
-            <a
-              className="look-card__ig-link"
-              href={look.igUrl}
-              target="_blank"
-              rel="noreferrer"
-              tabIndex={isDecorativeBack ? -1 : undefined}
-            >
-              <Instagram size={13} aria-hidden="true" />
-              <span>Instagram</span>
-            </a>
-          </div>
         </div>
-      </article>
+
+        <div className="lookbook-plate__footer">
+          <button
+            type="button"
+            className="lookbook-plate__cta"
+            onMouseDown={stopFlipDrag}
+            onTouchStart={stopFlipDrag}
+            onPointerDown={stopFlipDrag}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBookStyle(look.preset);
+            }}
+          >
+            <span>Book this style</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </button>
+
+          <a
+            href={look.igUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="lookbook-plate__ig"
+            onMouseDown={stopFlipDrag}
+            onTouchStart={stopFlipDrag}
+            onPointerDown={stopFlipDrag}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Instagram size={13} aria-hidden="true" />
+            <span>Instagram</span>
+          </a>
+        </div>
+      </div>
     );
-  };
+  }
+);
 
-  const spreadContent = useMemo(() => {
-    if (!flipState) {
-      const staticSpread = getSpreadItems(safeSpread);
-      return {
-        baseLeft: staticSpread.left,
-        baseLeftIdx: staticSpread.leftIdx,
-        baseRight: staticSpread.right,
-        baseRightIdx: staticSpread.rightIdx,
-        flipping: null as null | {
-          direction: FlipDirection;
-          frontLook: LookbookItem | null;
-          frontIdx: number;
-          backLook: LookbookItem | null;
-          backIdx: number;
-        },
+LookbookPlate.displayName = 'LookbookPlate';
+
+const AtelierColophonPlate = React.forwardRef<HTMLDivElement, ColophonProps>(
+  ({ isSinglePage, onBookConsultation }, ref) => (
+    <div
+      ref={ref}
+      data-density="soft"
+      className={`lookbook-plate lookbook-plate--colophon ${
+        isSinglePage ? 'lookbook-plate--single' : 'lookbook-plate--right'
+      }`}
+    >
+      <div className="lookbook-plate__meta">
+        <span className="lookbook-plate__category">Atelier Signature</span>
+        <span className="lookbook-plate__number">Atelier Note</span>
+      </div>
+
+      <div className="lookbook-plate__colophon-card">
+        <span className="lookbook-plate__colophon-icon" aria-hidden="true">
+          <Sparkles size={18} />
+        </span>
+        <h3 className="lookbook-plate__title">Tailored to Your Silk &amp; Ceremony Light</h3>
+        <p className="lookbook-plate__colophon-copy">
+          Every bridal, engagement, and reception look is custom-blended for your undertone,
+          temple gold, and saree drape—calmly timed for your ceremony.
+        </p>
+      </div>
+
+      <div className="lookbook-plate__footer">
+        <button
+          type="button"
+          className="lookbook-plate__cta"
+          onMouseDown={stopFlipDrag}
+          onTouchStart={stopFlipDrag}
+          onPointerDown={stopFlipDrag}
+          onClick={(e) => {
+            e.stopPropagation();
+            onBookConsultation();
+          }}
+        >
+          <span>Book a consultation</span>
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </button>
+
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="lookbook-plate__ig"
+          onMouseDown={stopFlipDrag}
+          onTouchStart={stopFlipDrag}
+          onPointerDown={stopFlipDrag}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Instagram size={13} aria-hidden="true" />
+          <span>@malarsmakeover</span>
+        </a>
+      </div>
+    </div>
+  )
+);
+
+AtelierColophonPlate.displayName = 'AtelierColophonPlate';
+
+export function LookbookBookAlbum({
+  filterKey,
+  looks,
+  onOpenLightbox,
+  onPreloadLightbox,
+  onSelectPreset,
+}: LookbookBookAlbumProps) {
+  const bookRef = useRef<HTMLFlipBookRef>(null);
+  const albumRef = useRef<HTMLDivElement>(null);
+
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768;
+  });
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [hasFlipped, setHasFlipped] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+
+    const viewportMq = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobile(viewportMq.matches);
+    syncViewport();
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => setPrefersReducedMotion(motionMq.matches);
+    syncMotion();
+
+    if (typeof viewportMq.addEventListener === 'function') {
+      viewportMq.addEventListener('change', syncViewport);
+      motionMq.addEventListener('change', syncMotion);
+      return () => {
+        viewportMq.removeEventListener('change', syncViewport);
+        motionMq.removeEventListener('change', syncMotion);
       };
     }
 
-    const from = getSpreadItems(flipState.fromSpread);
-    const to = getSpreadItems(flipState.toSpread);
-
-    if (isSinglePage) {
-      return {
-        baseLeft: to.left,
-        baseLeftIdx: to.leftIdx,
-        baseRight: null,
-        baseRightIdx: -1,
-        flipping: {
-          direction: flipState.direction,
-          frontLook: from.left,
-          frontIdx: from.leftIdx,
-          backLook: null,
-          backIdx: -1,
-        },
-      };
-    }
-
-    if (flipState.direction === 'next') {
-      return {
-        baseLeft: from.left,
-        baseLeftIdx: from.leftIdx,
-        baseRight: to.right,
-        baseRightIdx: to.rightIdx,
-        flipping: {
-          direction: 'next' as const,
-          frontLook: from.right,
-          frontIdx: from.rightIdx,
-          backLook: to.left,
-          backIdx: to.leftIdx,
-        },
-      };
-    }
-
-    return {
-      baseLeft: to.left,
-      baseLeftIdx: to.leftIdx,
-      baseRight: from.right,
-      baseRightIdx: from.rightIdx,
-      flipping: {
-        direction: 'prev' as const,
-        frontLook: from.left,
-        frontIdx: from.leftIdx,
-        backLook: to.right,
-        backIdx: to.rightIdx,
-      },
+    viewportMq.addListener(syncViewport);
+    motionMq.addListener(syncMotion);
+    return () => {
+      viewportMq.removeListener(syncViewport);
+      motionMq.removeListener(syncMotion);
     };
-  }, [flipState, getSpreadItems, isSinglePage, safeSpread]);
+  }, []);
 
-  const counterLabel = isSinglePage
-    ? `Page ${padTwo(activeDisplaySpread + 1)} / ${padTwo(totalSpreads)}`
-    : `Spread ${padTwo(activeDisplaySpread + 1)} / ${padTwo(totalSpreads)}`;
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [filterKey, isMobile]);
+
+  const totalSpreads = Math.max(1, isMobile ? looks.length : Math.ceil(looks.length / 2));
+  const activeSpread = Math.min(
+    totalSpreads,
+    Math.max(1, isMobile ? currentPage + 1 : Math.floor(currentPage / 2) + 1)
+  );
+  const canGoPrev = activeSpread > 1;
+  const canGoNext = activeSpread < totalSpreads;
+
+  const handleFlip = useCallback((e: { data: number }) => {
+    setCurrentPage(e.data);
+    setHasFlipped(true);
+  }, []);
+
+  const goToSpread = useCallback(
+    (spreadIndex: number) => {
+      const clampedSpread = Math.max(0, Math.min(totalSpreads - 1, spreadIndex));
+      const targetPage = isMobile ? clampedSpread : clampedSpread * 2;
+
+      if (prefersReducedMotion) {
+        setCurrentPage(targetPage);
+        setHasFlipped(true);
+        return;
+      }
+
+      bookRef.current?.pageFlip()?.flip(targetPage);
+    },
+    [isMobile, prefersReducedMotion, totalSpreads]
+  );
+
+  const flipPrev = useCallback(() => {
+    if (!canGoPrev) return;
+    if (prefersReducedMotion) {
+      goToSpread(activeSpread - 2);
+      return;
+    }
+    bookRef.current?.pageFlip()?.flipPrev();
+  }, [activeSpread, canGoPrev, goToSpread, prefersReducedMotion]);
+
+  const flipNext = useCallback(() => {
+    if (!canGoNext) return;
+    if (prefersReducedMotion) {
+      goToSpread(activeSpread);
+      return;
+    }
+    bookRef.current?.pageFlip()?.flipNext();
+  }, [activeSpread, canGoNext, goToSpread, prefersReducedMotion]);
+
+  useEffect(() => {
+    const handleWindowKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        activeEl?.isContentEditable
+      ) {
+        return;
+      }
+
+      const albumEl = albumRef.current;
+      if (!albumEl) return;
+      const rect = albumEl.getBoundingClientRect();
+      const isVisible = rect.bottom > 80 && rect.top < window.innerHeight - 80;
+      const isFocusedInside = activeEl ? albumEl.contains(activeEl) : false;
+      if (!isVisible && !isFocusedInside) return;
+
+      if (e.key === 'ArrowRight' && canGoNext) {
+        e.preventDefault();
+        flipNext();
+      } else if (e.key === 'ArrowLeft' && canGoPrev) {
+        e.preventDefault();
+        flipPrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleWindowKeyDown);
+    return () => window.removeEventListener('keydown', handleWindowKeyDown);
+  }, [canGoNext, canGoPrev, flipNext, flipPrev]);
+
+  const counterLabel = isMobile
+    ? `PLATE ${padTwo(activeSpread)} / ${padTwo(totalSpreads)}`
+    : `SPREAD ${padTwo(activeSpread)} / ${padTwo(totalSpreads)}`;
+
+  const microHint = isMobile
+    ? 'Swipe left or tap Next to turn the page'
+    : 'Drag a page corner or tap Next to turn the page';
+
+  const reducedStartIdx = isMobile ? activeSpread - 1 : (activeSpread - 1) * 2;
+  const reducedLeftLook = looks[reducedStartIdx] ?? null;
+  const reducedRightLook = isMobile ? null : (looks[reducedStartIdx + 1] ?? null);
+
+  const flipPages: React.ReactElement[] = looks.map((look, index) => (
+    <LookbookPlate
+      key={look.id}
+      look={look}
+      index={index}
+      isLeftPage={index % 2 === 0}
+      isSinglePage={isMobile}
+      onZoom={onOpenLightbox}
+      onPreloadLightbox={onPreloadLightbox}
+      onBookStyle={onSelectPreset}
+    />
+  ));
+
+  if (!isMobile && looks.length % 2 === 1) {
+    flipPages.push(
+      <AtelierColophonPlate
+        key="atelier-colophon"
+        isSinglePage={false}
+        onBookConsultation={() => onSelectPreset('Bridal Muhurtham (Full Package)')}
+      />
+    );
+  }
 
   return (
     <div
-      className={`book-album${isSinglePage ? ' is-single-page' : ''}`}
+      ref={albumRef}
+      className="lookbook-flip-album"
       role="region"
-      aria-roledescription="bridal album"
+      aria-roledescription="bridal lookbook"
       aria-label="Interactive bridal lookbook album"
       tabIndex={0}
-      onKeyDown={handleKeyDown}
     >
-      <div className="book-album__frame">
-        <div
-          className="book-album__stage"
-          style={{ ['--book-flip-ms' as string]: `${FLIP_DURATION_MS || REDUCED_FLIP_MS}ms` }}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-        >
-          {isSinglePage ? (
-            <div className="book-album__single-shell">
-              <div className="book-album__slot book-album__slot--single">
-                {renderLookPage(spreadContent.baseLeft, spreadContent.baseLeftIdx, 'single')}
-              </div>
-
-              {spreadContent.flipping && (
-                <div
-                  key={`${flipState?.fromSpread}-${flipState?.toSpread}-${spreadContent.flipping.direction}`}
-                  className={`book-flip-sheet book-flip-sheet--single book-flip-sheet--${spreadContent.flipping.direction}`}
-                  aria-hidden="true"
-                >
-                  <div className="book-flip-sheet__face book-flip-sheet__face--front">
-                    {renderLookPage(
-                      spreadContent.flipping.frontLook,
-                      spreadContent.flipping.frontIdx,
-                      'single',
-                      true
-                    )}
-                  </div>
-                  <div className="book-flip-sheet__face book-flip-sheet__face--back book-flip-sheet__face--linen" />
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="book-album__spread-shell">
-              <div className="book-album__slot book-album__slot--left">
-                {renderLookPage(spreadContent.baseLeft, spreadContent.baseLeftIdx, 'left')}
-              </div>
-
-              <div className="book-album__spine" aria-hidden="true">
-                <span className="book-album__spine-thread" />
-              </div>
-
-              <div className="book-album__slot book-album__slot--right">
-                {renderLookPage(spreadContent.baseRight, spreadContent.baseRightIdx, 'right')}
-              </div>
-
-              {spreadContent.flipping && (
-                <div
-                  key={`${flipState?.fromSpread}-${flipState?.toSpread}-${spreadContent.flipping.direction}`}
-                  className={`book-flip-sheet book-flip-sheet--${spreadContent.flipping.direction}`}
-                  aria-hidden="true"
-                >
-                  <div className="book-flip-sheet__face book-flip-sheet__face--front">
-                    {renderLookPage(
-                      spreadContent.flipping.frontLook,
-                      spreadContent.flipping.frontIdx,
-                      spreadContent.flipping.direction === 'next' ? 'right' : 'left',
-                      true
-                    )}
-                  </div>
-                  <div className="book-flip-sheet__face book-flip-sheet__face--back">
-                    {renderLookPage(
-                      spreadContent.flipping.backLook,
-                      spreadContent.flipping.backIdx,
-                      spreadContent.flipping.direction === 'next' ? 'left' : 'right',
-                      true
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+      <div className="lookbook-hardcover">
+        {prefersReducedMotion ? (
+          <div
+            key={`${filterKey}-${activeSpread}-${isMobile ? 'm' : 'd'}`}
+            className={`lookbook-reduced-spread${isMobile ? ' is-mobile' : ''}`}
+          >
+            {reducedLeftLook && (
+              <LookbookPlate
+                look={reducedLeftLook}
+                index={reducedStartIdx}
+                isLeftPage={!isMobile}
+                isSinglePage={isMobile}
+                onZoom={onOpenLightbox}
+                onPreloadLightbox={onPreloadLightbox}
+                onBookStyle={onSelectPreset}
+              />
+            )}
+            {!isMobile &&
+              (reducedRightLook ? (
+                <LookbookPlate
+                  look={reducedRightLook}
+                  index={reducedStartIdx + 1}
+                  isLeftPage={false}
+                  isSinglePage={false}
+                  onZoom={onOpenLightbox}
+                  onPreloadLightbox={onPreloadLightbox}
+                  onBookStyle={onSelectPreset}
+                />
+              ) : (
+                <AtelierColophonPlate
+                  isSinglePage={false}
+                  onBookConsultation={() => onSelectPreset('Bridal Muhurtham (Full Package)')}
+                />
+              ))}
+          </div>
+        ) : (
+          <HTMLFlipBook
+            key={`${filterKey}-${isMobile ? 'mobile' : 'desktop'}`}
+            ref={bookRef}
+            width={460}
+            height={640}
+            size="stretch"
+            minWidth={290}
+            maxWidth={540}
+            minHeight={480}
+            maxHeight={700}
+            usePortrait={true}
+            showCover={false}
+            drawShadow={!prefersReducedMotion}
+            maxShadowOpacity={0.45}
+            flippingTime={prefersReducedMotion ? 250 : 850}
+            showPageCorners={!prefersReducedMotion}
+            mobileScrollSupport={true}
+            onFlip={handleFlip}
+            className="lookbook-flipbook"
+          >
+            {flipPages}
+          </HTMLFlipBook>
+        )}
       </div>
 
-      <div className="book-album__controls">
+      <div className="lookbook-flip-controls">
         <button
           type="button"
-          className="book-album__nav-btn"
+          className="lookbook-flip-nav-btn"
           disabled={!canGoPrev}
-          aria-label={isSinglePage ? 'Previous page' : 'Previous spread'}
-          onClick={() => goToSpread(activeDisplaySpread - 1)}
+          aria-label={isMobile ? 'Previous plate' : 'Previous spread'}
+          onClick={flipPrev}
         >
-          <ChevronLeft size={16} aria-hidden="true" />
+          <ChevronLeft size={15} aria-hidden="true" />
           <span>Previous</span>
         </button>
 
-        <div className="book-album__status">
-          <span className="book-album__counter" aria-live="polite">
+        <div className="lookbook-flip-status">
+          <span className="lookbook-flip-counter" aria-live="polite">
             {counterLabel}
           </span>
-          <div className="book-album__dots" role="group" aria-label={isSinglePage ? 'Choose page' : 'Choose spread'}>
+
+          <div
+            className="lookbook-flip-dots"
+            role="group"
+            aria-label={isMobile ? 'Select plate' : 'Select spread'}
+          >
             {Array.from({ length: totalSpreads }, (_, idx) => {
-              const isActive = idx === activeDisplaySpread;
+              const isActive = idx + 1 === activeSpread;
               return (
                 <button
                   key={idx}
                   type="button"
-                  className={`book-album__dot${isActive ? ' is-active' : ''}`}
-                  aria-label={isSinglePage ? `Go to page ${idx + 1}` : `Go to spread ${idx + 1}`}
+                  className={`lookbook-flip-dot${isActive ? ' is-active' : ''}`}
+                  aria-label={isMobile ? `Go to plate ${idx + 1}` : `Go to spread ${idx + 1}`}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => goToSpread(idx)}
                 />
@@ -515,15 +489,17 @@ export function LookbookBookAlbum({
 
         <button
           type="button"
-          className="book-album__nav-btn"
+          className="lookbook-flip-nav-btn"
           disabled={!canGoNext}
-          aria-label={isSinglePage ? 'Next page' : 'Next spread'}
-          onClick={() => goToSpread(activeDisplaySpread + 1)}
+          aria-label={isMobile ? 'Next plate' : 'Next spread'}
+          onClick={flipNext}
         >
           <span>Next</span>
-          <ChevronRight size={16} aria-hidden="true" />
+          <ChevronRight size={15} aria-hidden="true" />
         </button>
       </div>
+
+      <p className={`lookbook-flip-hint${hasFlipped ? ' is-hidden' : ''}`}>{microHint}</p>
     </div>
   );
 }

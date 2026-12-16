@@ -8,6 +8,7 @@ import { LookbookSection } from './components/LookbookSection';
 import { PackagesSection } from './components/PackagesSection';
 import { FaqSection } from './components/FaqSection';
 import { ConsultationSection } from './components/ConsultationSection';
+import { StudioSignatureBar } from './components/StudioSignatureBar';
 import { SiteFooter } from './components/SiteFooter';
 import { LogoRevealIntro } from './components/LogoRevealIntro';
 import { useStudioTheme } from './components/animate-ui/ThemeTogglerButton';
@@ -283,6 +284,10 @@ export default function App() {
             plannerTab={plannerTab}
             onPlannerTabChange={setPlannerTab}
           />
+        </AnimatedContent>
+
+        <AnimatedContent distance={20} duration={0.5} ease="power3.out" once>
+          <StudioSignatureBar />
         </AnimatedContent>
       </main>
 

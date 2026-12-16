@@ -77,28 +77,45 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
               <a className="inline-gold-link" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
                 @malarsmakeover
               </a>
-              —click any portrait to inspect skin finish, hairstyling, and saree pleating
+              —tap any portrait to inspect bridal finish, hairstyling, and saree pleating
               up close.
             </p>
           </div>
 
           <div className="filter-group">
-            <div className="filter-pills" role="tablist" aria-label="Filter lookbook by specialty">
+            <div
+              className="filter-pills lookbook-filter-pills"
+              role="tablist"
+              aria-label="Filter lookbook by specialty"
+            >
               {LOOKBOOK_FILTERS.map(({ key, label }) => {
                 const count =
                   key === 'all'
                     ? LOOKBOOK_ITEMS.length
                     : LOOKBOOK_ITEMS.filter((item) => item.category === key).length;
+                const isActive = lookFilter === key;
                 return (
                   <button
                     key={key}
                     type="button"
                     role="tab"
-                    aria-selected={lookFilter === key}
+                    aria-selected={isActive}
                     aria-controls="lookbook-gallery"
-                    className={`filter-pill${lookFilter === key ? ' is-active' : ''}`}
-                    onClick={() => setLookFilter(key)}
+                    className={`filter-pill${isActive ? ' is-active' : ''}`}
+                    onClick={(e) => {
+                      setLookFilter(key);
+                      const reduceMotion =
+                        typeof window !== 'undefined' &&
+                        typeof window.matchMedia === 'function' &&
+                        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                      e.currentTarget.scrollIntoView({
+                        behavior: reduceMotion ? 'auto' : 'smooth',
+                        block: 'nearest',
+                        inline: 'center',
+                      });
+                    }}
                   >
+                    {isActive && <span className="filter-pill__indicator" aria-hidden="true" />}
                     <span>{label}</span>
                     <span className="filter-pill__count">{count}</span>
                   </button>
@@ -148,6 +165,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
             </div>
           ) : viewMode === 'book' ? (
             <LookbookBookAlbum
+              filterKey={lookFilter}
               looks={filteredLooks}
               onOpenLightbox={openLightbox}
               onPreloadLightbox={preloadLightbox}
@@ -169,7 +187,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                     alt={look.title}
                     width={look.width}
                     height={look.height}
-                    style={{ objectPosition: look.objectPosition }}
+                    style={{ objectPosition: 'top' }}
                     loading="lazy"
                     decoding="async"
                   />

@@ -167,7 +167,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     tag: 'Bridal Makeup',
     title: 'Classic Bridal & Engagement Glow',
     caption:
-      'Warm luminous skin, sculpted kohl eyes, temple gold jewellery, and pink-emerald silk harmony.',
+      'Warm luminous complexion, sculpted kohl eyes, temple gold jewellery, and pink-emerald silk harmony.',
     details:
       'Real client showcase from @malarsmakeover. Crafted with breathable undertone-matched base and balanced blush to let natural features and heritage gold stand out.',
     inThisLook: ['Undertone-Matched Base', 'Sculpted Kohl Eyes', 'Temple Gold Harmony'],
@@ -235,7 +235,7 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     tag: 'Reception Glam',
     title: 'Luminous Reception & Festive Look',
     caption:
-      'Skin that looks like skin—just a little more luminous. Soft sculpted reception finish for evening lighting.',
+      'Dewy, flash-balanced bridal finish—soft sculpted reception radiance for evening stage lighting.',
     details:
       'Real client showcase from @malarsmakeover. Paired with pastel beaded blouse styling, stone jewellery, and soft dew-lit cheek highlights.',
     inThisLook: ['Dew-Lit Cheek Highlights', 'Soft Sculpted Finish', 'Evening Lighting Glow'],

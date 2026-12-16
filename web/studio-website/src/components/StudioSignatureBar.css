@@ -1,0 +1,357 @@
+/* ===== Ultra-Clean Studio Signature Bar ===== */
+.studio-sig-wrap {
+  padding-block: clamp(1rem, 2.2vw, 1.75rem) clamp(2rem, 3.8vw, 3rem);
+}
+
+.studio-sig-card {
+  position: relative;
+  border-radius: 16px;
+  background: radial-gradient(circle at 88% 88%, #4E111B 0%, #140608 72%);
+  border: 1px solid rgba(230, 199, 156, 0.24);
+  padding: 1.25rem 1.125rem;
+  color: #FAF7F2;
+  box-shadow:
+    0 18px 40px rgba(43, 7, 12, 0.18),
+    0 2px 10px rgba(20, 6, 8, 0.12);
+}
+
+:root[data-theme='dark'] .studio-sig-card {
+  border-color: rgba(230, 199, 156, 0.3);
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(230, 199, 156, 0.08);
+}
+
+.studio-sig-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Identity Zone */
+.studio-sig-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.studio-sig-avatar-ring {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(230, 199, 156, 0.85);
+  background: linear-gradient(135deg, rgba(212, 168, 67, 0.28), rgba(20, 6, 8, 0.9));
+  box-shadow:
+    0 0 0 2px #140608,
+    0 0 0 3.5px rgba(212, 168, 67, 0.55);
+}
+
+.studio-sig-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.studio-sig-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.studio-sig-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #D4A843 0%, #E11D48 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.studio-sig-title {
+  margin: 0.05rem 0 0;
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: #FAF7F2;
+}
+
+.studio-sig-subtitle {
+  margin: 0;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(250, 247, 242, 0.78);
+}
+
+/* Action Zone (Mobile 3rd row, Desktop right zone) */
+.studio-sig-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  order: 2;
+}
+
+/* Subtle champagne-gold shimmer border + gentle hover lift */
+.studio-sig-follow-shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: linear-gradient(
+    110deg,
+    rgba(230, 199, 156, 0.35) 0%,
+    rgba(244, 219, 132, 0.92) 38%,
+    rgba(212, 168, 67, 0.85) 52%,
+    rgba(230, 199, 156, 0.35) 100%
+  );
+  background-size: 220% 100%;
+  animation: studio-sig-shimmer 5s ease-in-out infinite;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-sig-follow-shell:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(230, 199, 156, 0.22);
+}
+
+.studio-sig-follow-shell:active {
+  transform: translateY(0);
+}
+
+.studio-sig-follow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #140608;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: background-color 180ms ease;
+}
+
+.studio-sig-follow:hover {
+  background: #FFFDF9;
+}
+
+.studio-sig-follow:focus-visible {
+  outline: 2px solid #F4DB84;
+  outline-offset: 3px;
+}
+
+/* Circular 40px Share Button + Animated Tooltip */
+.studio-sig-share-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-sig-share {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FAF7F2;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-sig-share:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(230, 199, 156, 0.45);
+  transform: translateY(-1px);
+}
+
+.studio-sig-share:focus-visible {
+  outline: 2px solid #F4DB84;
+  outline-offset: 3px;
+}
+
+.studio-sig-share.is-copied {
+  background: rgba(212, 168, 67, 0.22);
+  border-color: rgba(230, 199, 156, 0.72);
+  color: #E6C79C;
+}
+
+.studio-sig-tooltip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  right: 0;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #FAF7F2;
+  color: #140608;
+  border: 1px solid rgba(230, 199, 156, 0.65);
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  z-index: 4;
+}
+
+/* Trust Credentials Row */
+.studio-sig-credentials {
+  list-style: none;
+  margin: 0.95rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid rgba(230, 199, 156, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.studio-sig-credential {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(250, 247, 242, 0.88);
+  white-space: nowrap;
+}
+
+.studio-sig-sparkle {
+  color: #E6C79C;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+@keyframes studio-sig-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Mobile exact 3-row order: 1. Identity, 2. Trust row, 3. Follow + Share */
+@media (max-width: 1023px) {
+  .studio-sig-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .studio-sig-top {
+    display: contents;
+  }
+
+  .studio-sig-identity {
+    order: 1;
+  }
+
+  .studio-sig-credentials {
+    order: 2;
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid rgba(230, 199, 156, 0.14);
+    gap: 0.45rem 0.9rem;
+  }
+
+  .studio-sig-actions {
+    order: 3;
+    margin-top: 0.9rem;
+  }
+}
+
+/* Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .studio-sig-card {
+    padding: 1.35rem 1.75rem 1.15rem;
+  }
+
+  .studio-sig-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .studio-sig-actions {
+    width: auto;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    order: initial;
+  }
+
+  .studio-sig-follow-shell {
+    flex: 0 0 auto;
+  }
+
+  .studio-sig-follow {
+    width: auto;
+    padding-inline: 1.35rem;
+  }
+
+  .studio-sig-credentials {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    gap: 0.5rem 2.25rem;
+  }
+
+  .studio-sig-credential {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-sig-follow-shell {
+    animation: none;
+    transition: none;
+  }
+
+  .studio-sig-follow-shell:hover,
+  .studio-sig-share:hover {
+    transform: none;
+  }
+}
