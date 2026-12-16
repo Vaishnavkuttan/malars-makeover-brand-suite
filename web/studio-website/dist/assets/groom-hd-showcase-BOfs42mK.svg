@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" width="720" height="960" role="img" aria-labelledby="groom-showcase-title">
+  <title id="groom-showcase-title">Groom Atelier — HD Matte Grooming &amp; Silk Veshti Showcase</title>
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#58121D" />
+      <stop offset="55%" stop-color="#350911" />
+      <stop offset="100%" stop-color="#190408" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E3BA" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9A7422" />
+    </linearGradient>
+    <linearGradient id="silkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8" />
+      <stop offset="100%" stop-color="#EFE3D0" />
+    </linearGradient>
+    <linearGradient id="angavastramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF3E6" />
+      <stop offset="100%" stop-color="#DFCFAF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Burgundy Backdrop -->
+  <rect width="720" height="960" fill="url(#bgGlow)" />
+
+  <!-- Outer & Inner Antique Zari Border Frame -->
+  <rect x="28" y="28" width="664" height="904" rx="22" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.55" />
+  <rect x="40" y="40" width="640" height="880" rx="16" fill="none" stroke="url(#goldGrad)" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.35" />
+
+  <!-- Subtle Temple Mandapam Arch Behind Crest (kept in y=70..520 for 4:3 crop safety) -->
+  <path
+    d="M170 480 L170 250 C170 140 265 96 360 72 C455 96 550 140 550 250 L550 480"
+    fill="none"
+    stroke="url(#goldGrad)"
+    stroke-width="1.5"
+    opacity="0.28"
+  />
+  <path
+    d="M192 480 L192 256 C192 162 278 122 360 100 C442 122 528 162 528 256 L528 480"
+    fill="none"
+    stroke="url(#goldGrad)"
+    stroke-width="0.9"
+    opacity="0.2"
+  />
+
+  <!-- Top Gold Four-Point Star Finial -->
+  <path d="M360 56 C363 72 370 79 386 82 C370 85 363 92 360 108 C357 92 350 85 334 82 C350 79 357 72 360 56 Z" fill="url(#goldGrad)" opacity="0.88" />
+
+  <!-- Minimalist Editorial Illustration: Groom Ivory Silk Attire & Zari Angavastram (y=145..470) -->
+  <g transform="translate(0, 8)">
+    <!-- Soft Neckline & Stylized Groom Head Silhouette Outline -->
+    <circle cx="360" cy="182" r="34" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" opacity="0.72" />
+    <path d="M332 172 C336 146 384 146 388 172" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.82" />
+    <path d="M342 214 L342 238 M378 214 L378 238" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.7" />
+
+    <!-- Crisp Ivory Silk Shirt / Kurta Shoulders -->
+    <path
+      d="M225 462 L242 292 C246 264 292 242 336 236 L360 254 L384 236 C428 242 474 264 478 292 L495 462 Z"
+      fill="url(#silkGrad)"
+      fill-opacity="0.1"
+      stroke="url(#goldGrad)"
+      stroke-width="2"
+    />
+
+    <!-- Mandarin Collar & Button Placket -->
+    <path d="M334 236 L360 264 L386 236" fill="none" stroke="url(#goldGrad)" stroke-width="2" />
+    <line x1="360" y1="264" x2="360" y2="392" stroke="url(#goldGrad)" stroke-width="1.4" opacity="0.78" />
+    <circle cx="360" cy="288" r="3" fill="#E6C79C" />
+    <circle cx="360" cy="316" r="3" fill="#E6C79C" />
+    <circle cx="360" cy="344" r="3" fill="#E6C79C" />
+
+    <!-- Folded Diagonal Kanchipuram Silk Angavastram Across Left Shoulder -->
+    <path
+      d="M276 244 L318 236 L448 462 L396 462 Z"
+      fill="url(#angavastramGrad)"
+      fill-opacity="0.16"
+      stroke="url(#goldGrad)"
+      stroke-width="1.8"
+    />
+    <!-- Dual Antique Zari Border Stripes on Angavastram -->
+    <line x1="286" y1="242" x2="412" y2="462" stroke="#D4AF37" stroke-width="2.2" opacity="0.9" />
+    <line x1="308" y1="238" x2="434" y2="462" stroke="#9B1C31" stroke-width="3" opacity="0.85" />
+    <line x1="312" y1="238" x2="438" y2="462" stroke="#E6C79C" stroke-width="1.4" opacity="0.85" />
+  </g>
+
+  <!-- Subtle Divider -->
+  <line x1="220" y1="504" x2="500" y2="504" stroke="url(#goldGrad)" stroke-width="1" opacity="0.45" />
+
+  <!-- Editorial Typography Centered in Upper-Mid Safe Zone (y=535..615) -->
+  <text
+    x="360"
+    y="548"
+    text-anchor="middle"
+    fill="#FAF7F2"
+    font-family="Cinzel, Georgia, serif"
+    font-size="30"
+    font-weight="600"
+    letter-spacing="6"
+  >
+    GROOM ATELIER
+  </text>
+  <text
+    x="360"
+    y="586"
+    text-anchor="middle"
+    fill="#E6C79C"
+    font-family="Montserrat, 'Segoe UI', Arial, sans-serif"
+    font-size="16"
+    font-weight="500"
+    letter-spacing="1.4"
+  >
+    HD Matte Grooming · Hairstyling · Silk Veshti Pleating
+  </text>
+</svg>

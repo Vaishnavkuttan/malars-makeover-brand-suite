@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import igMuhurthamBride from '../assets/ig/ig-muhurtham-bride.jpg';
 import { BRANCH_OCCASIONS, SERVICES } from '../data/studioData';
 import './StudioServicesSection.css';
 
@@ -13,8 +13,12 @@ export function StudioServicesSection({
   selectedOccasion,
   onSelectPreset,
 }: StudioServicesSectionProps) {
-  const [openServiceIndex, setOpenServiceIndex] = useState<number | null>(0);
+  const [openId, setOpenId] = useState<string | null>(() => SERVICES[0]?.id ?? null);
   const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  });
   const [headingRevealed, setHeadingRevealed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -23,6 +27,26 @@ export function StudioServicesSection({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const instanceId = useId();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
+  }, []);
+
+  useEffect(() => {
+    SERVICES.forEach((svc) => {
+      const preload = new Image();
+      preload.src = svc.imageUrl;
+    });
+  }, []);
 
   useEffect(() => {
     if (headingRevealed) return;
@@ -46,12 +70,13 @@ export function StudioServicesSection({
     return () => observer.disconnect();
   }, [headingRevealed]);
 
+  const activeService = SERVICES.find((s) => s.id === openId) || SERVICES[0];
   const occasionGroups = BRANCH_OCCASIONS.slice(0, 2);
   const activeGroup = occasionGroups[activeTabIndex] ?? occasionGroups[0];
   const activeShortcuts = activeGroup?.children ?? [];
 
-  const handleAccordionToggle = (index: number) => {
-    setOpenServiceIndex((prev) => (prev === index ? null : index));
+  const handleAccordionToggle = (serviceId: string) => {
+    setOpenId((prev) => (prev === serviceId ? null : serviceId));
   };
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -99,14 +124,24 @@ export function StudioServicesSection({
         </div>
 
         <figure className="atelier-services__portrait">
-          <img
-            src={igMuhurthamBride}
-            alt="South Indian bride in a burgundy silk saree and gold temple jewellery by Malar's Makeover Studio"
-            className="atelier-services__portrait-img"
-            width={640}
-            height={640}
-            loading="lazy"
-          />
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={activeService.id}
+              src={activeService.imageUrl}
+              alt={activeService.imageAlt}
+              className="atelier-services__portrait-img"
+              width={640}
+              height={853}
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: 'easeOut' }}
+            />
+          </AnimatePresence>
+          <figcaption className="atelier-services__portrait-pill">
+            <span className="atelier-services__portrait-num">{activeService.badgeLabel}</span>
+            <span>{activeService.title}</span>
+          </figcaption>
         </figure>
       </div>
 
@@ -115,8 +150,8 @@ export function StudioServicesSection({
           <p className="atelier-card__badge">Select a specialty to inspect inclusions</p>
 
           <div className="atelier-acc">
-            {SERVICES.map((svc, index) => {
-              const isOpen = openServiceIndex === index;
+            {SERVICES.map((svc) => {
+              const isOpen = openId === svc.id;
               const triggerId = `${instanceId}-acc-trigger-${svc.id}`;
               const panelId = `${instanceId}-acc-panel-${svc.id}`;
 
@@ -131,7 +166,7 @@ export function StudioServicesSection({
                     className="atelier-acc__trigger"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={() => handleAccordionToggle(index)}
+                    onClick={() => handleAccordionToggle(svc.id)}
                   >
                     <span className="atelier-acc__title-group">
                       <span className="atelier-acc__title-row">

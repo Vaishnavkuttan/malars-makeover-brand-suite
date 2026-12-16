@@ -3,6 +3,8 @@ import type { MagicBentoItem } from '../components/reactbits/MagicBento/MagicBen
 import { GROOM_SERVICE_BY_ID, SERVICE_BY_ID, formatInr } from '../config/bookingConfig';
 
 import silkDrapeLook from '../assets/silk-drape-look.jpg';
+import jasmineBraidLook from '../assets/jasmine-braid-look.jpg';
+import groomHdShowcase from '../assets/groom-hd-showcase.svg';
 
 import igClassicBridal from '../assets/ig/ig-classic-bridal.jpg';
 import igMuhurthamBride from '../assets/ig/ig-muhurtham-bride.jpg';
@@ -39,6 +41,9 @@ export interface ServiceDetail {
   duration: string;
   includes: string[];
   presetValue: string;
+  imageUrl: string;
+  imageAlt: string;
+  badgeLabel: string;
 }
 
 export const SERVICES: ServiceDetail[] = [
@@ -52,6 +57,10 @@ export const SERVICES: ServiceDetail[] = [
     duration: '2.5 – 3 hrs',
     includes: ['Custom skin prep', 'Undertone-matched HD base', 'Waterproof eye & lash styling'],
     presetValue: 'Bridal Engagement Makeover',
+    imageUrl: igClassicBridal,
+    imageAlt:
+      "South Indian bridal engagement makeover portrait with undertone-matched HD finish by Malar's Makeover Studio",
+    badgeLabel: '01',
   },
   {
     id: 'draping',
@@ -67,6 +76,10 @@ export const SERVICES: ServiceDetail[] = [
       'Comfort-locked pinning',
     ],
     presetValue: 'Saree Draping (Traditional/Modern)',
+    imageUrl: silkDrapeLook,
+    imageAlt:
+      "Precision Kanjeevaram silk saree draping and crisp pleating detail by Malar's Makeover Studio",
+    badgeLabel: '02',
   },
   {
     id: 'hairstyling',
@@ -78,6 +91,10 @@ export const SERVICES: ServiceDetail[] = [
     duration: '60 – 90 mins',
     includes: ['Natural party makeup finish', 'Braid, bun & wave hairstyling', 'Long-wear hair styling'],
     presetValue: 'Party Makeup & Hairstyling',
+    imageUrl: jasmineBraidLook,
+    imageAlt:
+      "Party makeup and traditional braided hairstyling portrait by Malar's Makeover Studio",
+    badgeLabel: '03',
   },
   {
     id: 'party',
@@ -89,6 +106,10 @@ export const SERVICES: ServiceDetail[] = [
     duration: '45 – 75 mins / event',
     includes: ['Optional Makeup, Hair & Draping per event', 'Muhurtham, Reception & Sangeet support', 'Synchronised bridal timeline'],
     presetValue: 'Bridesmaid Looks',
+    imageUrl: igReceptionGlam,
+    imageAlt:
+      "Coordinated bridesmaid and festive entourage styling portrait by Malar's Makeover Studio",
+    badgeLabel: '04',
   },
   {
     id: 'groom',
@@ -104,6 +125,10 @@ export const SERVICES: ServiceDetail[] = [
       'Optional dhoti & angavastram pleating',
     ],
     presetValue: 'Groom HD Matte Makeover',
+    imageUrl: groomHdShowcase,
+    imageAlt:
+      "Groom HD matte makeover, hairstyling, and traditional silk veshti pleating showcase by Malar's Makeover Studio",
+    badgeLabel: '05',
   },
 ];
 
