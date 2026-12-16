@@ -16,7 +16,7 @@ interface LookbookBookAlbumProps {
   looks: LookbookItem[];
   onOpenLightbox: (index: number, trigger: HTMLButtonElement) => void;
   onPreloadLightbox: () => void;
-  onSelectPreset: (preset: string) => void;
+  onSelectPreset: (preset: string, look?: LookbookItem) => void;
 }
 
 interface PlateProps {
@@ -26,7 +26,7 @@ interface PlateProps {
   isSinglePage: boolean;
   onZoom: (index: number, trigger: HTMLButtonElement) => void;
   onPreloadLightbox: () => void;
-  onBookStyle: (preset: string) => void;
+  onBookStyle: (preset: string, look: LookbookItem) => void;
 }
 
 interface ColophonProps {
@@ -36,6 +36,13 @@ interface ColophonProps {
 
 function padTwo(n: number): string {
   return String(n).padStart(2, '0');
+}
+
+function formatPlateLabel(look: LookbookItem, index: number): string {
+  if (look.plateNumber) {
+    return look.plateNumber.startsWith('Plate') ? look.plateNumber : `Plate ${look.plateNumber}`;
+  }
+  return `Plate ${padTwo(index + 1)}`;
 }
 
 function stopFlipDrag(e: React.SyntheticEvent) {
@@ -83,14 +90,14 @@ const LookbookPlate = React.forwardRef<HTMLDivElement, PlateProps>(
                 onZoom(index, e.currentTarget);
               }}
             >
-              <ZoomIn size={12} aria-hidden="true" />
-              <span>+ Tap to Zoom</span>
+              <ZoomIn size={13} aria-hidden="true" />
+              <span>Tap to Zoom</span>
             </button>
           </div>
 
           <div className="lookbook-plate__meta">
             <span className="lookbook-plate__category">{look.tag}</span>
-            <span className="lookbook-plate__number">Plate {padTwo(index + 1)}</span>
+            <span className="lookbook-plate__number">{formatPlateLabel(look, index)}</span>
           </div>
 
           <h3 className="lookbook-plate__title">{look.title}</h3>
@@ -98,7 +105,12 @@ const LookbookPlate = React.forwardRef<HTMLDivElement, PlateProps>(
 
           <div className="lookbook-plate__breakdown" aria-label="In this look">
             <span className="lookbook-plate__breakdown-label">In This Look</span>
-            <ul className="lookbook-plate__pills">
+            <ul
+              className="lookbook-plate__pills"
+              onMouseDown={stopFlipDrag}
+              onTouchStart={stopFlipDrag}
+              onPointerDown={stopFlipDrag}
+            >
               {look.inThisLook.map((item) => (
                 <li key={item} className="lookbook-plate__pill">
                   {item}
@@ -117,7 +129,7 @@ const LookbookPlate = React.forwardRef<HTMLDivElement, PlateProps>(
             onPointerDown={stopFlipDrag}
             onClick={(e) => {
               e.stopPropagation();
-              onBookStyle(look.preset);
+              onBookStyle(look.preset, look);
             }}
           >
             <span>Book this style</span>
@@ -213,8 +225,9 @@ export function LookbookBookAlbum({
   onPreloadLightbox,
   onSelectPreset,
 }: LookbookBookAlbumProps) {
-  const bookRef = useRef<HTMLFlipBookRef>(null);
+  const bookRef = useRef<HTMLFlipBookRef | null>(null);
   const albumRef = useRef<HTMLDivElement>(null);
+  const looksKey = looks.map((l) => l.id).join('-');
 
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -259,7 +272,7 @@ export function LookbookBookAlbum({
 
   useEffect(() => {
     setCurrentPage(0);
-  }, [filterKey, isMobile]);
+  }, [filterKey, isMobile, looksKey]);
 
   const totalSpreads = Math.max(1, isMobile ? looks.length : Math.ceil(looks.length / 2));
   const activeSpread = Math.min(
@@ -425,15 +438,15 @@ export function LookbookBookAlbum({
           </div>
         ) : (
           <HTMLFlipBook
-            key={`${filterKey}-${isMobile ? 'mobile' : 'desktop'}`}
+            key={`${filterKey}-${isMobile ? 'mobile' : 'desktop'}-${looksKey}`}
             ref={bookRef}
             width={460}
-            height={640}
+            height={690}
             size="stretch"
             minWidth={290}
             maxWidth={540}
-            minHeight={480}
-            maxHeight={700}
+            minHeight={540}
+            maxHeight={760}
             usePortrait={true}
             showCover={false}
             drawShadow={!prefersReducedMotion}

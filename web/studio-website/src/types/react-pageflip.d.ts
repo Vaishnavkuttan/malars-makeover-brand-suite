@@ -3,11 +3,13 @@ declare module "react-pageflip" {
 
   export type FlipCorner = "top" | "bottom";
   export type BookSize = "fixed" | "stretch";
+  export type PageState = "user_fold" | "fold_corner" | "flipping" | "read";
+  export type PageOrientation = "portrait" | "landscape";
 
   export interface FlipBookEvents {
     onFlip?: (event: { data: number }) => void;
-    onChangeOrientation?: (event: { data: "portrait" | "landscape" }) => void;
-    onChangeState?: (event: { data: string }) => void;
+    onChangeOrientation?: (event: { data: PageOrientation }) => void;
+    onChangeState?: (event: { data: PageState | string }) => void;
     onInit?: (event: { data: unknown }) => void;
     onUpdate?: (event: { data: unknown }) => void;
   }
@@ -34,6 +36,7 @@ declare module "react-pageflip" {
     showPageCorners?: boolean;
     disableFlipByClick?: boolean;
     startPage?: number;
+    renderOnlyPageLengthChange?: boolean;
     className?: string;
     style?: React.CSSProperties;
     children: React.ReactNode;

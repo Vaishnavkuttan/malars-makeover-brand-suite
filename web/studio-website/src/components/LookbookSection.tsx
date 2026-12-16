@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Expand, Instagram, LayoutGrid } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BookOpen, Instagram, LayoutGrid, ZoomIn } from 'lucide-react';
 import {
   INSTAGRAM_URL,
   LOOKBOOK_FILTERS,
   LOOKBOOK_ITEMS,
+  WHATSAPP_NUMBER,
   type LookCategory,
+  type LookbookItem,
 } from '../data/studioData';
 import { LookbookBookAlbum } from './LookbookBookAlbum';
 
@@ -12,8 +14,10 @@ const LazyLookbookLightbox = React.lazy(() =>
   import('./LookbookLightbox').then((m) => ({ default: m.LookbookLightbox }))
 );
 
-interface LookbookSectionProps {
-  onSelectPreset: (preset: string) => void;
+export interface LookbookSectionProps {
+  looks?: LookbookItem[];
+  onSelectPreset?: (preset: string) => void;
+  consultationSectionId?: string;
 }
 
 const VALID_CATEGORIES = new Set<LookCategory>(LOOKBOOK_FILTERS.map((f) => f.key));
@@ -24,7 +28,11 @@ function readInitialFilter(): LookCategory {
   return param && VALID_CATEGORIES.has(param) ? param : 'all';
 }
 
-export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
+export function LookbookSection({
+  looks = LOOKBOOK_ITEMS,
+  onSelectPreset,
+  consultationSectionId = 'consultation',
+}: LookbookSectionProps) {
   const [lookFilter, setLookFilter] = useState<LookCategory>(readInitialFilter);
   const [viewMode, setViewMode] = useState<'book' | 'grid'>('book');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -48,10 +56,52 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
 
   const filteredLooks = useMemo(
     () =>
-      lookFilter === 'all'
-        ? LOOKBOOK_ITEMS
-        : LOOKBOOK_ITEMS.filter((item) => item.category === lookFilter),
-    [lookFilter]
+      lookFilter === 'all' ? looks : looks.filter((item) => item.category === lookFilter),
+    [lookFilter, looks]
+  );
+
+  const handleBookLook = useCallback(
+    (preset: string, look?: LookbookItem) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('malars:select-look', {
+            detail: {
+              preset,
+              lookId: look?.id,
+              title: look?.title,
+              bookingPreset: look?.bookingPreset,
+            },
+          })
+        );
+      }
+
+      if (onSelectPreset) {
+        onSelectPreset(preset);
+        return;
+      }
+
+      if (typeof document !== 'undefined') {
+        const targetEl = document.getElementById(consultationSectionId);
+        if (targetEl) {
+          const reduceMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          targetEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          return;
+        }
+      }
+
+      if (typeof window !== 'undefined') {
+        const message = `Hello Malar's Makeover Studio, I would like to book "${preset}" from your lookbook.`;
+        window.open(
+          `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      }
+    },
+    [consultationSectionId, onSelectPreset]
   );
 
   const openLightbox = (index: number, trigger: HTMLButtonElement) => {
@@ -91,8 +141,8 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
               {LOOKBOOK_FILTERS.map(({ key, label }) => {
                 const count =
                   key === 'all'
-                    ? LOOKBOOK_ITEMS.length
-                    : LOOKBOOK_ITEMS.filter((item) => item.category === key).length;
+                    ? looks.length
+                    : looks.filter((item) => item.category === key).length;
                 const isActive = lookFilter === key;
                 return (
                   <button
@@ -169,7 +219,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
               looks={filteredLooks}
               onOpenLightbox={openLightbox}
               onPreloadLightbox={preloadLightbox}
-              onSelectPreset={onSelectPreset}
+              onSelectPreset={handleBookLook}
             />
           ) : (
             filteredLooks.map((look, idx) => (
@@ -193,12 +243,22 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                   />
                   <span className="look-card__badge">{look.tag}</span>
                   <span className="look-card__zoom-hint" aria-hidden="true">
-                    <Expand size={14} /> Inspect
+                    <ZoomIn size={13} /> <span>Tap to Zoom</span>
                   </span>
                 </button>
 
                 <div className="look-card__body">
                   <div>
+                    <div className="look-card__meta">
+                      <span className="look-card__category">{look.tag}</span>
+                      <span className="look-card__plate">
+                        {look.plateNumber
+                          ? look.plateNumber.startsWith('Plate')
+                            ? look.plateNumber
+                            : `Plate ${look.plateNumber}`
+                          : `Plate ${String(idx + 1).padStart(2, '0')}`}
+                      </span>
+                    </div>
                     <h3>{look.title}</h3>
                     <p>{look.caption}</p>
                   </div>
@@ -218,7 +278,7 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
                     <button
                       type="button"
                       className="look-card__cta"
-                      onClick={() => onSelectPreset(look.preset)}
+                      onClick={() => handleBookLook(look.preset, look)}
                     >
                       Book this style <ArrowUpRight size={14} aria-hidden="true" />
                     </button>
@@ -246,10 +306,13 @@ export function LookbookSection({ onSelectPreset }: LookbookSectionProps) {
             activeIndex={lightboxIdx}
             onClose={closeLightbox}
             onNavigate={setLightboxIdx}
-            onRequestLook={onSelectPreset}
+            onRequestLook={handleBookLook}
+            consultationSectionId={consultationSectionId}
           />
         </React.Suspense>
       )}
     </section>
   );
 }
+
+export const LookbookFlipSection = LookbookSection;

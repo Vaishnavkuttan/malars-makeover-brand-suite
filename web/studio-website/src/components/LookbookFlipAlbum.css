@@ -78,15 +78,22 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.25rem;
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: clamp(0.9rem, 1.8vw, 1.45rem);
+  padding: 1rem;
   background: #faf7f2;
   color: #221a1b;
   user-select: none;
   overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .lookbook-plate {
+    gap: 0.55rem;
+    padding: 1.35rem 1.45rem;
+  }
 }
 
 .lookbook-plate--left {
@@ -112,24 +119,33 @@
   flex: 1 1 auto;
 }
 
-/* Arched Bridal Portrait */
+/* Arched Bridal Portrait (full-portrait uncropped framing) */
 .lookbook-plate__arch {
   position: relative;
   width: 100%;
-  flex: 1 1 0;
-  min-height: 175px;
-  max-height: 290px;
-  border-radius: 150px 150px 12px 12px / 34% 34% 12px 12px;
-  border: 1px solid rgba(59, 13, 20, 0.16);
-  background: #ede6dc;
+  aspect-ratio: 4 / 4.3;
+  max-height: 295px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 140px 140px 12px 12px;
+  border: 1px solid rgba(59, 13, 20, 0.15);
+  background: #F3ECE2;
   overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .lookbook-plate__arch {
+    max-height: 325px;
+  }
 }
 
 .lookbook-plate__img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: top;
 }
 
@@ -190,11 +206,11 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: 0.35rem;
 }
 
 .lookbook-plate__category {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -204,25 +220,25 @@
 .lookbook-plate__number {
   font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
   font-style: italic;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: #6e5d5f;
 }
 
 .lookbook-plate__title {
-  margin: 0.22rem 0 0;
+  margin: 0.1rem 0 0;
   font-family: var(--font-display, 'Cinzel', Georgia, serif);
-  font-size: clamp(0.95rem, 1.35vw, 1.16rem);
+  font-size: 0.88rem;
   font-weight: 500;
-  line-height: 1.26;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   color: #221a1b;
 }
 
 .lookbook-plate__caption {
-  margin: 0.35rem 0 0;
-  font-size: 0.76rem;
-  line-height: 1.5;
+  margin: 0.16rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.34;
   color: #4a3b3d;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -232,12 +248,12 @@
 
 /* In This Look Pills */
 .lookbook-plate__breakdown {
-  margin-top: 0.6rem;
+  margin-top: 0.28rem;
 }
 
 .lookbook-plate__breakdown-label {
   display: block;
-  font-size: 0.625rem;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -246,20 +262,28 @@
 
 .lookbook-plate__pills {
   list-style: none;
-  margin: 0.32rem 0 0;
+  margin: 0.18rem 0 0;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.32rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0.25rem;
+}
+
+.lookbook-plate__pills::-webkit-scrollbar {
+  display: none;
 }
 
 .lookbook-plate__pill {
-  padding: 0.18rem 0.55rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.13rem 0.48rem;
   border-radius: 999px;
   border: 1px solid rgba(59, 13, 20, 0.15);
   background: #f2ece3;
   color: #3a2e30;
-  font-size: 0.6875rem;
+  font-size: 0.64rem;
   font-weight: 500;
   line-height: 1.3;
 }
@@ -270,7 +294,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-top: 0.6rem;
+  padding-top: 0.35rem;
   border-top: 1px solid rgba(59, 13, 20, 0.12);
   flex-shrink: 0;
 }
@@ -279,12 +303,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.25rem 0;
+  padding: 0.14rem 0;
   border: none;
   background: transparent;
   color: #7a5c38;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   transition: color 150ms ease;
@@ -298,12 +322,70 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.25rem 0;
+  padding: 0.14rem 0;
   color: #6e5d5f;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
   text-decoration: none;
   transition: color 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .lookbook-plate__meta {
+    margin-top: 0.55rem;
+  }
+
+  .lookbook-plate__category {
+    font-size: 0.6875rem;
+  }
+
+  .lookbook-plate__number {
+    font-size: 0.82rem;
+  }
+
+  .lookbook-plate__title {
+    margin-top: 0.18rem;
+    font-size: clamp(0.95rem, 1.35vw, 1.14rem);
+    line-height: 1.24;
+  }
+
+  .lookbook-plate__caption {
+    margin-top: 0.28rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .lookbook-plate__breakdown {
+    margin-top: 0.48rem;
+  }
+
+  .lookbook-plate__breakdown-label {
+    font-size: 0.625rem;
+  }
+
+  .lookbook-plate__pills {
+    margin-top: 0.26rem;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 0.28rem;
+  }
+
+  .lookbook-plate__pill {
+    flex-shrink: 1;
+    white-space: normal;
+    padding: 0.16rem 0.52rem;
+    font-size: 0.675rem;
+  }
+
+  .lookbook-plate__footer {
+    padding-top: 0.5rem;
+  }
+
+  .lookbook-plate__cta,
+  .lookbook-plate__ig {
+    padding: 0.25rem 0;
+    font-size: 0.76rem;
+  }
 }
 
 .lookbook-plate__ig:hover {
@@ -495,15 +577,6 @@
     padding: 0.5rem;
   }
 
-  .lookbook-plate {
-    padding: 0.85rem;
-  }
-
-  .lookbook-plate__arch {
-    min-height: 190px;
-    max-height: 250px;
-  }
-
   .lookbook-flip-controls {
     gap: 0.5rem;
   }
@@ -512,6 +585,55 @@
     padding: 0.42rem 0.82rem;
     font-size: 0.74rem;
   }
+}
+
+/* ===== Grid View Card Overrides (Full-Portrait Uncropped Arch + Plate Meta) ===== */
+.lookbook-grid .look-card__media-btn {
+  aspect-ratio: 4 / 4.3;
+  border-radius: 130px 130px 12px 12px;
+  background: #F3ECE2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lookbook-grid .look-card__media-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+}
+
+.look-card__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.look-card__category {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #7a5c38;
+}
+
+:root[data-theme='dark'] .look-card__category {
+  color: #e6c79c;
+}
+
+.look-card__plate {
+  font-family: var(--font-serif, 'Cormorant Garamond', Georgia, serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #6e5d5f;
+}
+
+:root[data-theme='dark'] .look-card__plate {
+  color: rgba(250, 247, 242, 0.72);
 }
 
 /* ===== Dark Burgundy (#1B070A) Inspection Lightbox ===== */
@@ -632,6 +754,7 @@
   background: #120406;
   overflow: hidden;
   cursor: zoom-in;
+  touch-action: pan-y;
 }
 
 .lookbook-lightbox-stage.is-zoomed {
@@ -641,19 +764,45 @@
 .lookbook-lightbox-stage img {
   display: block;
   width: 100%;
-  height: min(48vh, 420px);
-  object-fit: cover;
-  object-position: top;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  object-position: center;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .lookbook-lightbox-stage:not(.is-zoomed):hover img {
-  transform: scale(1.04);
+  transform: scale(1.1);
 }
 
 .lookbook-lightbox-stage.is-zoomed img {
   transform: scale(1.65);
+}
+
+.lookbook-lightbox-swipe-pill {
+  display: none;
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  align-items: center;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 199, 156, 0.36);
+  background: rgba(27, 7, 10, 0.84);
+  color: rgba(250, 247, 242, 0.88);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 1;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.lookbook-lightbox-swipe-pill.is-hidden {
+  opacity: 0;
 }
 
 .lookbook-lightbox-zoom-pill {
@@ -816,7 +965,12 @@
   }
 
   .lookbook-lightbox-stage img {
-    height: min(38vh, 320px);
+    height: auto;
+    max-height: min(42vh, 340px);
+  }
+
+  .lookbook-lightbox-swipe-pill {
+    display: inline-flex;
   }
 }
 

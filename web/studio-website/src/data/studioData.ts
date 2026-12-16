@@ -136,8 +136,14 @@ export const BRANCH_OCCASIONS: BranchedMenuItem[] = [
 
 export type LookCategory = 'all' | 'makeup' | 'hair' | 'draping' | 'reception';
 
+export interface LookbookBookingPreset {
+  role: 'bride' | 'bridesmaid' | 'groom' | 'custom';
+  serviceName: string;
+}
+
 export interface LookbookItem {
   id: string;
+  plateNumber?: string;
   category: Exclude<LookCategory, 'all'>;
   tag: string;
   title: string;
@@ -149,6 +155,7 @@ export interface LookbookItem {
   height: number;
   objectPosition: string;
   preset: string;
+  bookingPreset?: LookbookBookingPreset;
   igUrl: string;
 }
 
@@ -163,6 +170,7 @@ export const LOOKBOOK_FILTERS: { key: LookCategory; label: string }[] = [
 export const LOOKBOOK_ITEMS: LookbookItem[] = [
   {
     id: 'ig-classic-bridal',
+    plateNumber: '01',
     category: 'makeup',
     tag: 'Bridal Makeup',
     title: 'Classic Bridal & Engagement Glow',
@@ -176,10 +184,12 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     height: 1440,
     objectPosition: '50% 18%',
     preset: 'Bridal Engagement Makeover',
+    bookingPreset: { role: 'bride', serviceName: 'Bridal Engagement Makeover' },
     igUrl: 'https://www.instagram.com/malarsmakeover/p/Dflu9q6EhbP/',
   },
   {
     id: 'ig-muhurtham-bride',
+    plateNumber: '02',
     category: 'makeup',
     tag: 'Muhurtham Bride',
     title: 'Traditional South Indian Muhurtham',
@@ -193,27 +203,12 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     height: 640,
     objectPosition: '50% 16%',
     preset: 'Bridal Muhurtham (Full Package)',
+    bookingPreset: { role: 'bride', serviceName: 'Bridal Muhurtham (Full Package)' },
     igUrl: 'https://www.instagram.com/malarsmakeover/p/De6OCBlDDTT/',
   },
   {
-    id: 'ig-kanjeevaram-drape',
-    category: 'draping',
-    tag: 'Saree Draping',
-    title: 'Graceful Silk Saree Draping',
-    caption:
-      'Crisp pleated draping with temple gold layering—traditional, secure, and comfortable all day.',
-    details:
-      'Real client showcase from @malarsmakeover. Pre-pleated silk pallu engineered to frame heirloom necklaces cleanly without slipping.',
-    inThisLook: ['Pre-Pleated Silk Pallu', 'Crisp All-Day Pleats', 'Heirloom Necklace Frame'],
-    image: igKanjeevaramDrape,
-    width: 360,
-    height: 640,
-    objectPosition: '50% 16%',
-    preset: 'Saree Draping (Traditional/Modern)',
-    igUrl: 'https://www.instagram.com/malarsmakeover/reel/DfPI-QWT4yh/',
-  },
-  {
     id: 'ig-jasmine-hairstyle',
+    plateNumber: '03',
     category: 'hair',
     tag: 'Hairstyling',
     title: 'Fresh Jasmine Textured Braid',
@@ -227,27 +222,31 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     height: 1440,
     objectPosition: '50% 20%',
     preset: 'Party Makeup & Hairstyling',
+    bookingPreset: { role: 'bride', serviceName: 'Party Makeup & Hairstyling' },
     igUrl: 'https://www.instagram.com/malarsmakeover/p/DemFRNTTpe1/',
   },
   {
-    id: 'ig-reception-glam',
-    category: 'reception',
-    tag: 'Reception Glam',
-    title: 'Luminous Reception & Festive Look',
+    id: 'ig-kanjeevaram-drape',
+    plateNumber: '04',
+    category: 'draping',
+    tag: 'Saree Draping',
+    title: 'Graceful Silk Saree Draping',
     caption:
-      'Dewy, flash-balanced bridal finish—soft sculpted reception radiance for evening stage lighting.',
+      'Crisp pleated draping with temple gold layering—traditional, secure, and comfortable all day.',
     details:
-      'Real client showcase from @malarsmakeover. Paired with pastel beaded blouse styling, stone jewellery, and soft dew-lit cheek highlights.',
-    inThisLook: ['Dew-Lit Cheek Highlights', 'Soft Sculpted Finish', 'Evening Lighting Glow'],
-    image: igReceptionGlam,
-    width: 640,
+      'Real client showcase from @malarsmakeover. Pre-pleated silk pallu engineered to frame heirloom necklaces cleanly without slipping.',
+    inThisLook: ['Pre-Pleated Silk Pallu', 'Crisp All-Day Pleats', 'Heirloom Necklace Frame'],
+    image: igKanjeevaramDrape,
+    width: 360,
     height: 640,
     objectPosition: '50% 16%',
-    preset: 'Reception & Sangeet Glam',
-    igUrl: 'https://www.instagram.com/malarsmakeover/p/DY1booOE49Z/',
+    preset: 'Saree Draping (Traditional/Modern)',
+    bookingPreset: { role: 'bridesmaid', serviceName: 'Saree Draping (Traditional/Modern)' },
+    igUrl: 'https://www.instagram.com/malarsmakeover/reel/DfPI-QWT4yh/',
   },
   {
     id: 'kanjeevaram-pleats',
+    plateNumber: '05',
     category: 'draping',
     tag: 'Editorial Drape',
     title: 'Royal Maroon Saree Drape',
@@ -261,7 +260,27 @@ export const LOOKBOOK_ITEMS: LookbookItem[] = [
     height: 1024,
     objectPosition: '50% 15%',
     preset: 'Saree Draping (Traditional/Modern)',
+    bookingPreset: { role: 'bridesmaid', serviceName: 'Saree Draping (Traditional/Modern)' },
     igUrl: INSTAGRAM_URL,
+  },
+  {
+    id: 'ig-reception-glam',
+    plateNumber: '06',
+    category: 'reception',
+    tag: 'Reception Glam',
+    title: 'Luminous Reception & Festive Look',
+    caption:
+      'Dewy, flash-balanced bridal finish—soft sculpted reception radiance for evening stage lighting.',
+    details:
+      'Real client showcase from @malarsmakeover. Paired with pastel beaded blouse styling, stone jewellery, and soft dew-lit cheek highlights.',
+    inThisLook: ['Dew-Lit Cheek Highlights', 'Soft Sculpted Finish', 'Evening Lighting Glow'],
+    image: igReceptionGlam,
+    width: 640,
+    height: 640,
+    objectPosition: '50% 16%',
+    preset: 'Reception & Sangeet Glam',
+    bookingPreset: { role: 'bride', serviceName: 'Reception & Sangeet Glam' },
+    igUrl: 'https://www.instagram.com/malarsmakeover/p/DY1booOE49Z/',
   },
 ];
 

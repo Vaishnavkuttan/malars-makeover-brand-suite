@@ -9,15 +9,18 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type { LookbookItem } from '../data/studioData';
+import { WHATSAPP_NUMBER, type LookbookItem } from '../data/studioData';
 
 interface LookbookLightboxProps {
   items: LookbookItem[];
   activeIndex: number | null;
   onClose: () => void;
   onNavigate: (nextIndex: number) => void;
-  onRequestLook: (preset: string) => void;
+  onRequestLook?: (preset: string, look?: LookbookItem) => void;
+  consultationSectionId?: string;
 }
+
+const SWIPE_THRESHOLD_PX = 45;
 
 export function LookbookLightbox({
   items,
@@ -25,11 +28,15 @@ export function LookbookLightbox({
   onClose,
   onNavigate,
   onRequestLook,
+  consultationSectionId = 'consultation',
 }: LookbookLightboxProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didSwipeRef = useRef(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 24 });
+  const [hasSwiped, setHasSwiped] = useState(false);
 
   const isOpen = activeIndex !== null && Boolean(items[activeIndex]);
   const activeLook = isOpen ? items[activeIndex!] : null;
@@ -38,6 +45,15 @@ export function LookbookLightbox({
     setIsZoomed(false);
     setZoomOrigin({ x: 50, y: 24 });
   }, [activeIndex, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setHasSwiped(false);
+    const timer = window.setTimeout(() => {
+      setHasSwiped(true);
+    }, 3600);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -49,8 +65,10 @@ export function LookbookLightbox({
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight' && items.length > 1) {
+        setHasSwiped(true);
         onNavigate((activeIndex + 1) % items.length);
       } else if (e.key === 'ArrowLeft' && items.length > 1) {
+        setHasSwiped(true);
         onNavigate((activeIndex - 1 + items.length) % items.length);
       } else if (e.key === 'Tab' && panelRef.current) {
         const focusable = Array.from(
@@ -86,6 +104,75 @@ export function LookbookLightbox({
     setZoomOrigin({ x, y });
   };
 
+  const handleStageTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    didSwipeRef.current = false;
+  };
+
+  const handleStageTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || activeIndex === null || items.length <= 1) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      didSwipeRef.current = true;
+      setHasSwiped(true);
+      if (dx < 0) {
+        onNavigate((activeIndex + 1) % items.length);
+      } else {
+        onNavigate((activeIndex - 1 + items.length) % items.length);
+      }
+    }
+  };
+
+  const handleRequestClick = (look: LookbookItem) => {
+    onClose();
+    if (onRequestLook) {
+      onRequestLook(look.preset, look);
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('malars:select-look', {
+          detail: {
+            preset: look.preset,
+            lookId: look.id,
+            title: look.title,
+            bookingPreset: look.bookingPreset,
+          },
+        })
+      );
+    }
+
+    if (typeof document !== 'undefined') {
+      const targetEl = document.getElementById(consultationSectionId);
+      if (targetEl) {
+        const reduceMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        targetEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      const message = `Hello Malar's Makeover Studio, I would like to book "${look.preset}" from your lookbook.`;
+      window.open(
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    }
+  };
+
   return (
     <AnimatePresence>
       {activeLook && activeIndex !== null && (
@@ -108,7 +195,11 @@ export function LookbookLightbox({
                 type="button"
                 className="lookbook-lightbox-arrow lookbook-lightbox-arrow--side"
                 aria-label="Previous look"
-                onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHasSwiped(true);
+                  onNavigate((activeIndex - 1 + items.length) % items.length);
+                }}
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
@@ -149,8 +240,16 @@ export function LookbookLightbox({
 
               <div
                 className={`lookbook-lightbox-stage${isZoomed ? ' is-zoomed' : ''}`}
-                onClick={() => setIsZoomed((prev) => !prev)}
+                onClick={() => {
+                  if (didSwipeRef.current) {
+                    didSwipeRef.current = false;
+                    return;
+                  }
+                  setIsZoomed((prev) => !prev);
+                }}
                 onMouseMove={handleStageMouseMove}
+                onTouchStart={handleStageTouchStart}
+                onTouchEnd={handleStageTouchEnd}
               >
                 <img
                   src={activeLook.image}
@@ -161,6 +260,14 @@ export function LookbookLightbox({
                     transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                   }}
                 />
+                {items.length > 1 && (
+                  <span
+                    className={`lookbook-lightbox-swipe-pill${hasSwiped ? ' is-hidden' : ''}`}
+                    aria-hidden="true"
+                  >
+                    Swipe to browse looks
+                  </span>
+                )}
                 <button
                   type="button"
                   className="lookbook-lightbox-zoom-pill"
@@ -212,10 +319,7 @@ export function LookbookLightbox({
                 <button
                   type="button"
                   className="lookbook-lightbox-cta"
-                  onClick={() => {
-                    onClose();
-                    onRequestLook(activeLook.preset);
-                  }}
+                  onClick={() => handleRequestClick(activeLook)}
                 >
                   <span>Request this look</span>
                   <ArrowUpRight size={15} aria-hidden="true" />
@@ -228,7 +332,11 @@ export function LookbookLightbox({
                 type="button"
                 className="lookbook-lightbox-arrow lookbook-lightbox-arrow--side"
                 aria-label="Next look"
-                onClick={() => onNavigate((activeIndex + 1) % items.length)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHasSwiped(true);
+                  onNavigate((activeIndex + 1) % items.length);
+                }}
               >
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
@@ -240,7 +348,11 @@ export function LookbookLightbox({
                   type="button"
                   className="lookbook-lightbox-arrow"
                   aria-label="Previous look"
-                  onClick={() => onNavigate((activeIndex - 1 + items.length) % items.length)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHasSwiped(true);
+                    onNavigate((activeIndex - 1 + items.length) % items.length);
+                  }}
                 >
                   <ChevronLeft size={18} aria-hidden="true" />
                 </button>
@@ -251,7 +363,11 @@ export function LookbookLightbox({
                   type="button"
                   className="lookbook-lightbox-arrow"
                   aria-label="Next look"
-                  onClick={() => onNavigate((activeIndex + 1) % items.length)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHasSwiped(true);
+                    onNavigate((activeIndex + 1) % items.length);
+                  }}
                 >
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
