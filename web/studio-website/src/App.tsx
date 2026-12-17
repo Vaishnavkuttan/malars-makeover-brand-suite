@@ -245,7 +245,10 @@ export default function App() {
       />
 
       <main id="main-content">
-        <HeroSection onBookClick={() => scrollToSection('consultation')} />
+        <HeroSection
+          onBookClick={() => scrollToSection('consultation')}
+          active={!showIntro}
+        />
 
         <BrandsStrip />
 

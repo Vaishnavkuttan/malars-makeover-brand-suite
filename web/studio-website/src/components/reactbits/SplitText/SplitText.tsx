@@ -16,6 +16,7 @@ export interface SplitTextProps {
   from?: gsap.TweenVars;
   to?: gsap.TweenVars;
   textAlign?: React.CSSProperties['textAlign'];
+  enabled?: boolean;
 }
 
 export function SplitText({
@@ -27,9 +28,10 @@ export function SplitText({
   duration = 0.85,
   ease = 'power3.out',
   splitType = 'chars',
-  from = { opacity: 0, y: 28 },
+  from = { opacity: 0, y: 40 },
   to = { opacity: 1, y: 0 },
   textAlign = 'left',
+  enabled = true,
 }: SplitTextProps) {
   const ref = useRef<HTMLElement>(null);
 
@@ -40,7 +42,15 @@ export function SplitText({
     const reduceMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
+    if (reduceMotion) {
+      el.style.opacity = '1';
+      return;
+    }
+
+    if (!enabled) {
+      el.style.opacity = '0';
+      return;
+    }
 
     let cancelled = false;
     let splitInstance: GSAPSplitText | null = null;
@@ -56,8 +66,10 @@ export function SplitText({
       }
       if (cancelled || !ref.current) return;
 
+      ref.current.style.opacity = '1';
       splitInstance = new GSAPSplitText(ref.current, {
-        type: splitType,
+        type: splitType === 'chars' ? 'chars,words' : splitType,
+        mask: splitType,
         smartWrap: true,
         autoSplit: false,
       });
@@ -91,7 +103,7 @@ export function SplitText({
       tween?.kill();
       splitInstance?.revert();
     };
-  }, [text, splitType, delay, duration, ease]);
+  }, [text, splitType, delay, duration, ease, enabled]);
 
   const Tag = tag as React.ElementType;
 

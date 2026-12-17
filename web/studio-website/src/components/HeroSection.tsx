@@ -9,9 +9,10 @@ import { STUDIO_LOCATION } from '../data/studioData';
 
 interface HeroSectionProps {
   onBookClick: () => void;
+  active?: boolean;
 }
 
-export function HeroSection({ onBookClick }: HeroSectionProps) {
+export function HeroSection({ onBookClick, active = true }: HeroSectionProps) {
   return (
     <>
       <section className="brand-hero" aria-labelledby="hero-title">
@@ -53,10 +54,11 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             className="hero-title"
             tag="h1"
             splitType="chars"
-            delay={35}
-            duration={0.85}
+            delay={38}
+            duration={0.9}
             ease="power3.out"
             textAlign="left"
+            enabled={active}
           />
 
           <p className="hero-tagline-serif">
