@@ -4,7 +4,7 @@ import SpecularButton from './reactbits/SpecularButton/SpecularButton';
 import Silk from './reactbits/Silk/Silk';
 import SplitText from './reactbits/SplitText/SplitText';
 import primaryDarkLogo from '../assets/malars-primary-dark.svg';
-import bridalPortraitHero from '../assets/bridal-portrait-hero.jpg';
+import bridalPortraitHero from '../assets/bridal-portrait-hero.png';
 import { STUDIO_LOCATION } from '../data/studioData';
 
 interface HeroSectionProps {
@@ -16,6 +16,10 @@ export function HeroSection({ onBookClick, active = true }: HeroSectionProps) {
   return (
     <>
       <section className="brand-hero" aria-labelledby="hero-title">
+        <div className="hero-silk-layer" aria-hidden="true">
+          <Silk color="#5e1321" sheenColor="#c9a26b" speed={1.8} sheen={0.28} />
+        </div>
+
         <div className="hero-media-frame" aria-hidden="true">
           <img
             className="hero-bg-photo"
@@ -27,10 +31,6 @@ export function HeroSection({ onBookClick, active = true }: HeroSectionProps) {
             decoding="sync"
           />
           <div className="hero-bg-scrim" />
-        </div>
-
-        <div className="hero-silk-layer" aria-hidden="true">
-          <Silk color="#5e1321" sheenColor="#c9a26b" speed={1.8} sheen={0.28} />
         </div>
 
         <div className="hero-content">

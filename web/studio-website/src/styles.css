@@ -607,6 +607,7 @@ a {
 .hero-media-frame {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -615,17 +616,15 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: 72% 18%;
-  opacity: 0.94;
+  opacity: 1;
 }
 
 .hero-bg-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,
-      rgba(52, 9, 16, 0.98) 0%,
-      rgba(64, 11, 20, 0.94) 37%,
-      rgba(74, 14, 23, 0.58) 59%,
-      rgba(43, 7, 12, 0.14) 100%);
+  background:
+    linear-gradient(180deg, transparent 72%, rgba(43, 7, 12, 0.58) 100%),
+    linear-gradient(90deg, rgba(43, 7, 12, 0.38) 0%, rgba(43, 7, 12, 0.16) 36%, transparent 56%);
 }
 
 .hero-silk-layer {
@@ -633,41 +632,7 @@ a {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.72;
-  mix-blend-mode: lighten;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.92) 34%,
-    rgba(0, 0, 0, 0.35) 45%,
-    transparent 54%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.92) 34%,
-    rgba(0, 0, 0, 0.35) 45%,
-    transparent 54%
-  );
-}
-
-@media (max-width: 767px) {
-  .hero-silk-layer {
-    -webkit-mask-image: linear-gradient(
-      180deg,
-      transparent 0%,
-      transparent 40%,
-      rgba(0, 0, 0, 0.88) 58%,
-      rgba(0, 0, 0, 1) 100%
-    );
-    mask-image: linear-gradient(
-      180deg,
-      transparent 0%,
-      transparent 40%,
-      rgba(0, 0, 0, 0.88) 58%,
-      rgba(0, 0, 0, 1) 100%
-    );
-  }
+  opacity: 0.94;
 }
 
 .brand-hero::before,
@@ -6093,13 +6058,11 @@ a {
 
   .hero-bg-scrim {
     background: linear-gradient(180deg,
-        rgba(43, 7, 12, 0.12) 0%,
-        rgba(43, 7, 12, 0) 16%,
-        rgba(43, 7, 12, 0) 36%,
-        rgba(52, 9, 16, 0.55) 48%,
-        rgba(52, 9, 16, 0.86) 60%,
-        rgba(43, 7, 12, 0.94) 74%,
-        rgba(43, 7, 12, 0.97) 100%);
+        transparent 0%,
+        transparent 38%,
+        rgba(43, 7, 12, 0.42) 52%,
+        rgba(43, 7, 12, 0.72) 70%,
+        rgba(43, 7, 12, 0.84) 100%);
   }
 
   .hero-content {
