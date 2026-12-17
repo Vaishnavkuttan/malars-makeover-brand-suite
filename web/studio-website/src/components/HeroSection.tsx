@@ -1,6 +1,8 @@
 import React from 'react';
 import { ArrowDown, MapPin } from 'lucide-react';
 import SpecularButton from './reactbits/SpecularButton/SpecularButton';
+import Silk from './reactbits/Silk/Silk';
+import SplitText from './reactbits/SplitText/SplitText';
 import primaryDarkLogo from '../assets/malars-primary-dark.svg';
 import bridalPortraitHero from '../assets/bridal-portrait-hero.jpg';
 import { STUDIO_LOCATION } from '../data/studioData';
@@ -26,6 +28,10 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
           <div className="hero-bg-scrim" />
         </div>
 
+        <div className="hero-silk-layer" aria-hidden="true">
+          <Silk color="#5e1321" sheenColor="#c9a26b" speed={1.8} sheen={0.28} />
+        </div>
+
         <div className="hero-content">
           <p className="hero-location-note">
             <MapPin size={13} aria-hidden="true" />
@@ -41,9 +47,17 @@ export function HeroSection({ onBookClick }: HeroSectionProps) {
             decoding="async"
           />
 
-          <h1 className="hero-title" id="hero-title">
-            Refine your natural beauty.
-          </h1>
+          <SplitText
+            text="Refine your natural beauty."
+            id="hero-title"
+            className="hero-title"
+            tag="h1"
+            splitType="chars"
+            delay={35}
+            duration={0.85}
+            ease="power3.out"
+            textAlign="left"
+          />
 
           <p className="hero-tagline-serif">
             Considered bridal artistry for the moments you remember forever.

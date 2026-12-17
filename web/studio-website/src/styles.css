@@ -628,6 +628,48 @@ a {
       rgba(43, 7, 12, 0.14) 100%);
 }
 
+.hero-silk-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.68;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.88) 38%,
+    rgba(0, 0, 0, 0.25) 60%,
+    transparent 82%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.88) 38%,
+    rgba(0, 0, 0, 0.25) 60%,
+    transparent 82%
+  );
+}
+
+@media (max-width: 767px) {
+  .hero-silk-layer {
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.18) 32%,
+      rgba(0, 0, 0, 0.88) 54%,
+      rgba(0, 0, 0, 0.96) 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.18) 32%,
+      rgba(0, 0, 0, 0.88) 54%,
+      rgba(0, 0, 0, 0.96) 100%
+    );
+  }
+}
+
 .brand-hero::before,
 .brand-hero::after {
   position: absolute;
